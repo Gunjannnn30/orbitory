@@ -85,7 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         className={cn(
           "fixed z-40 left-0 top-0 h-full w-64 border-r border-border bg-card/70 backdrop-blur-xl transition-transform duration-300",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
-          "md:relative md:translate-x-0 md:w-64 md:border-r md:border-border",
+          "md:translate-x-0 md:w-64 md:border-r md:border-border",
         )}
         aria-label="Main navigation"
       >

@@ -7,7 +7,9 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const includeEmpty = searchParams.get("includeEmpty") === "true";
     const industries = await prisma.industry.findMany({
-      where: includeEmpty ? {} : { companyCount: { gt: 0 } },
+      // Membership comes from the join table; the stored companyCount counter is
+      // not maintained by the seed and made this endpoint return nothing.
+      where: includeEmpty ? {} : { companies: { some: {} } },
       orderBy: { name: "asc" },
       include: {
         _count: { select: { children: true } },

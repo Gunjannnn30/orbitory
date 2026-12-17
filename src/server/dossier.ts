@@ -1,3 +1,4 @@
+import { reviewedProfile } from "@/data/reviewed-profiles";
 import { prisma } from '@/lib/prisma';
 import { zerodha, caseSources, retrieved } from '@/data/zerodha-research';
 
@@ -17,7 +18,14 @@ export async function loadDossier(slug: string) {
   const incoming = company.competitors.filter(r => r.relationshipType === 'DIRECT_COMPETITOR')
     .map(r => ({ ...r, competitorCompanyId: r.companyId, competitor: r.company }));
   const recorded = [...new Map([...incoming, ...outgoing].map(r => [r.competitor.slug, r])).values()];
-  const dossier = { ...company, asCompetitor: recorded };
+  const dossier = { ...reviewedProfile(company), asCompetitor: recorded };
+  if (slug === 'groww') {
+    dossier.products = dossier.products.map(p=>p.name === 'Groww Invest' ? {...p,description:'Stocks, mutual funds, and ETFs investing app.'} : p);
+  }
+  if (slug === 'wework') {
+    dossier.timelineEvents = dossier.timelineEvents.map(e=>e.title.includes('Chapter 11') ? {...e,eventType:'RESTRUCTURING'} : e);
+    dossier.strategicDecisions = dossier.strategicDecisions.map(d=>({...d,analysis:d.analysis?.replace(/a mismatch that became terminal when demand fell\.?/,'which amplified exposure when demand fell.') ?? null}));
+  }
   if (slug !== 'zerodha') return dossier;
   // Older deployed seeds predate this reviewed dossier. Do not repeat their
   // superseded claims in public reads; no destructive reseed is necessary.

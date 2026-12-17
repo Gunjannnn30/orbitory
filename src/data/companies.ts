@@ -615,21 +615,21 @@ export const companies: CompanySeed[] = [
   {
     slug: "groww",
     name: "Groww",
-    description: "Indian online investment platform offering stocks, mutual funds, ETFs, and US stocks, expanding rapidly into wealth management.",
+    description: "Indian brokerage and investing platform. Its parent listed in November 2025.",
     shortDescription: "Indian online investment platform.",
     foundedAt: "2016-01-01",
     headquarters: "Bengaluru, India",
     website: "https://groww.in/",
     logoUrl: null,
     companyStatus: "ACTIVE",
-    ownershipType: "PRIVATE",
+    ownershipType: "PUBLIC",
     businessModel: "BROKERAGE",
     researchStatus: "PARTIAL",
     industryIds: ["ind-fintech"],
     nicheIds: ["nich-discount-brokerage"],
     founders: [],
     products: [
-      { name: "Groww Invest", description: "Stocks, mutual funds, ETFs, and US stocks investing app.", status: "active", pricingModel: "Zero commission on direct mutual funds; brokerage on trades." },
+      { name: "Groww Invest", description: "Stocks, mutual funds, and ETFs investing app.", status: "active", pricingModel: "Zero commission on direct mutual funds; brokerage on trades." },
     ],
     timelineEvents: [
       { eventType: "FOUNDED", title: "Groww founded", description: "Founded by Lalit Keshne, Harsh Jain, Neeraj Singh, and Ishan Bansal.", eventDate: "2016-01-01", evidenceStatus: "REPORTED" },
@@ -1864,13 +1864,13 @@ export const companies: CompanySeed[] = [
   {
     slug: "wework",
     name: "WeWork",
-    description: "Coworking and flexible workspace company that filed for bankruptcy in 2023.",
+    description: "Flexible workspace provider that continued operating after its court-confirmed restructuring.",
     shortDescription: "Coworking and flexible workspace.",
     foundedAt: "2010-01-01",
     headquarters: "New York, New York, US",
     website: "https://www.wework.com/",
     logoUrl: null,
-    companyStatus: "CLOSED",
+    companyStatus: "ACTIVE",
     ownershipType: "PRIVATE",
     businessModel: "SUBSCRIPTION",
     researchStatus: "PARTIAL",
@@ -1879,7 +1879,7 @@ export const companies: CompanySeed[] = [
     founders: [],
     products: [],
     timelineEvents: [
-      { eventType: "CLOSURE", title: "Chapter 11 bankruptcy filing", description: "WeWork filed for Chapter 11 bankruptcy protection.", eventDate: "2023-11-01", evidenceStatus: "REPORTED" },
+      { eventType: "RESTRUCTURING", title: "Chapter 11 bankruptcy filing", description: "WeWork filed for Chapter 11 bankruptcy protection.", eventDate: "2023-11-01", evidenceStatus: "REPORTED" },
     ],
     strategicDecisions: [
       {
@@ -1887,7 +1887,7 @@ export const companies: CompanySeed[] = [
         context: "WeWork positioned itself as a tech platform but signed long-term real-estate leases.",
         decision: "Lease buildings long-term and sublet desks short-term, carrying the lease liability on the balance sheet.",
         documentedOutcome: "Maturity mismatch between long-term lease obligations and short-term member contracts created liquidity risk.",
-        analysis: "The company bore real-estate risk while offering customers flexibility, a mismatch that became terminal when demand fell.",
+        analysis: "The company bore real-estate risk while offering customers flexibility, amplifying exposure when demand fell.",
         limitations: "Governance and valuation factors also contributed; the lease model alone does not explain the failure.",
         evidenceStatus: "INTERPRETATION",
       },
@@ -1899,7 +1899,7 @@ export const companies: CompanySeed[] = [
   {
     slug: "quibi",
     name: "Quibi",
-    description: "Short-form streaming platform that launched in 2020 and shut down six months later.",
+    description: "Short-form streaming platform that launched in 2020 and announced its wind-down six months later.",
     shortDescription: "Short-form streaming platform.",
     foundedAt: "2018-01-01",
     headquarters: "Los Angeles, California, US",
@@ -1914,7 +1914,7 @@ export const companies: CompanySeed[] = [
     founders: [],
     products: [],
     timelineEvents: [
-      { eventType: "CLOSURE", title: "Service shut down", description: "Quibi shut down approximately six months after launch.", eventDate: "2020-12-01", evidenceStatus: "REPORTED" },
+      { eventType: "CLOSURE", title: "Service shut down", description: "Quibi announced its wind-down approximately six months after launch.", eventDate: "2020-12-01", evidenceStatus: "REPORTED" },
     ],
     strategicDecisions: [
       {

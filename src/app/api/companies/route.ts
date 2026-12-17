@@ -1,3 +1,4 @@
+import { reviewedProfile, ownershipWhere, statusWhere } from "@/data/reviewed-profiles";
 import { BusinessModel, CompanyStatus, OwnershipType, ResearchStatus, type Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { handleApi } from "@/server/http";
@@ -29,8 +30,10 @@ export async function GET(req: Request) {
     if (industry) where.industries = { some: { industry: { slug: industry } } };
     if (country) where.headquarters = { contains: country, mode: "insensitive" };
     if (niche) where.niches = { some: { niche: { slug: niche } } };
-    if (status && status in CompanyStatus) where.companyStatus = CompanyStatus[status as keyof typeof CompanyStatus];
-    if (ownership && ownership in OwnershipType) where.ownershipType = OwnershipType[ownership as keyof typeof OwnershipType];
+    const conditions: Prisma.CompanyWhereInput[] = [];
+    if (status && Object.hasOwn(CompanyStatus, status)) conditions.push(statusWhere(CompanyStatus[status as keyof typeof CompanyStatus]));
+    if (ownership && Object.hasOwn(OwnershipType, ownership)) conditions.push(ownershipWhere(OwnershipType[ownership as keyof typeof OwnershipType]));
+    if (conditions.length) where.AND = conditions;
     if (businessModel && businessModel in BusinessModel) where.businessModel = BusinessModel[businessModel as keyof typeof BusinessModel];
     if (researchStatus && researchStatus in ResearchStatus) where.researchStatus = ResearchStatus[researchStatus as keyof typeof ResearchStatus];
 
@@ -54,7 +57,7 @@ export async function GET(req: Request) {
     ]);
 
     return NextResponse.json({
-      companies: companies.map((c) => ({
+      companies: companies.map(reviewedProfile).map((c) => ({
         id: c.id,
         slug: c.slug,
         name: c.name,

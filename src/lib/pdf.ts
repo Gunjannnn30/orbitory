@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import { fieldNotes } from '@/data/field-notes';
+import { fieldNotes, growwListing } from '@/data/field-notes';
 import type { Dossier } from '@/server/dossier';
 import { brokerageMetricTree, caseSources, marginBook, retrieved, zerodha } from '@/data/zerodha-research';
 
@@ -83,6 +83,7 @@ export function generateCompanyReport(company: Dossier, type: ReportType, now = 
     } else line('No measured values in the current dossier.');
     heading('Sources and limits');
     if (note) { link(note.source, note.url); line(`Retrieved ${retrieved}. ${note.url}`); }
+    if (company.slug === "groww") { link(growwListing.name, growwListing.url); line(growwListing.url); }
     if (featured) {
       line(`Primary company material retrieved ${retrieved}. Company disclosures are labeled as reported, not independently audited by Orbitory. Interpretations are separate.`);
       Object.values(caseSources).forEach(s => { link(s.name, s.url); line(s.url); });

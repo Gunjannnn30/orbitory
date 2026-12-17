@@ -1,3 +1,4 @@
+import { reviewedProfile } from "@/data/reviewed-profiles";
 import { zerodha } from "@/data/zerodha-research";
 import { prisma } from "@/lib/prisma";
 import type { UniverseData, UniverseGalaxy, UniversePlanet, UniverseSystem } from "@/components/universe/types";
@@ -54,7 +55,7 @@ export async function getUniverse(): Promise<UniverseData> {
     const drift: UniversePlanet[] = [];
 
     for (const link of industry.companies) {
-      const company = link.company;
+      const company = reviewedProfile(link.company);
       const matchingNiches = company.niches.map(n => n.niche).filter(n =>
         n.industryId === industry.id && !(company.slug === "zerodha" && n.slug === "digital-payments"));
 

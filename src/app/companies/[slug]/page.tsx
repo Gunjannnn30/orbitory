@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { loadDossier, type Dossier } from "@/server/dossier";
 import { Evidence, BrokerageResearch, ResearchNote } from "@/components/brokerage-research";
 import { BookmarkToggle } from "@/components/bookmarks";
-import { fieldNotes } from "@/data/field-notes";
+import { fieldNotes, growwListing } from "@/data/field-notes";
 import { zerodha, retrieved } from "@/data/zerodha-research";
 import { Download } from "lucide-react";
 import { Badge } from "@/components/ui";
@@ -143,7 +143,7 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
             <p className="text-sm text-muted-foreground">{zerodha.origin}</p>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2">{zerodha.milestones.map(m => <li className="rounded-lg border border-border p-3" key={m.title}><p className="text-xs text-primary">{m.period}</p><h4 className="font-semibold">{m.title}</h4><p className="text-sm text-muted-foreground">{m.text}</p><Evidence cite={m.source} /></li>)}</ol>
           </section>}
-          {note && <article className="mb-4 space-y-2 rounded-xl border border-primary/20 bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">{note.kind ?? 'Primary company source'}</p><h3 className="font-display text-lg font-semibold">{note.title}</h3><p className="text-muted-foreground">{note.observation}</p><a className="text-sm text-primary underline" href={note.url} target="_blank" rel="noreferrer">{note.source}</a><p className="text-sm"><strong>PM research question:</strong> {note.question}</p></article>}
+          {note && <article className="mb-4 space-y-2 rounded-xl border border-primary/20 bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">{note.kind ?? 'Primary company source'}</p><h3 className="font-display text-lg font-semibold">{note.title}</h3><p className="text-muted-foreground">{note.observation}</p><a className="text-sm text-primary underline" href={note.url} target="_blank" rel="noreferrer">{note.source}</a>{slug === 'groww' && <a className="block text-sm text-primary underline" href={growwListing.url} target="_blank" rel="noreferrer">{growwListing.name}</a>}<p className="text-sm"><strong>PM research question:</strong> {note.question}</p></article>}
           {slug !== "zerodha" && <OverviewTab company={company} timelineByYear={timelineByYear} />}
         </TabsContent>
         <TabsContent value="story" className="border-none">

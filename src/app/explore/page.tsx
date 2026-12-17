@@ -1,3 +1,4 @@
+import { reviewedProfile, statusWhere } from "@/data/reviewed-profiles";
 import { BusinessModel, CompanyStatus, ResearchStatus, type Prisma } from "@prisma/client";
 import { zerodha } from "@/data/zerodha-research";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +28,7 @@ export default async function ExplorePage({
   }
   if (industry) where.industries = { some: { industry: { slug: industry } } };
   if (niche) where.niches = { some: { niche: { slug: niche } } };
-  if (Object.hasOwn(CompanyStatus,status)) where.companyStatus = CompanyStatus[status as keyof typeof CompanyStatus];
+  if (Object.hasOwn(CompanyStatus,status)) where.AND = [statusWhere(CompanyStatus[status as keyof typeof CompanyStatus])];
   if (Object.hasOwn(ResearchStatus,researchStatus)) where.researchStatus = ResearchStatus[researchStatus as keyof typeof ResearchStatus];
   if (Object.hasOwn(BusinessModel,business)) where.businessModel = BusinessModel[business as keyof typeof BusinessModel];
   if (region) where.headquarters = {contains:region, mode:"insensitive"};
@@ -129,7 +130,7 @@ export default async function ExplorePage({
             <p className="mt-1 text-sm text-muted-foreground">Try adjusting your search or filters.</p>
           </div>
         ) : (
-          companies.map((c) => (
+          companies.map(reviewedProfile).map((c) => (
             <Card key={c.id} className="p-4 hover:bg-accent/20 transition group">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2 mb-1">

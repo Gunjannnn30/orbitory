@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    /* Deep space palette */
-    --background: 240 16% 3.5%;
-    --foreground: 210 40% 97%;
-    --card: 240 14% 6%;
-    --card-foreground: 210 40% 97%;
-    --popover: 240 14% 6%;
-    --popover-foreground: 210 40% 97%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 240 20% 6%;
-    --secondary: 240 10% 11%;
-    --secondary-foreground: 210 40% 88%;
-    --muted: 240 10% 9%;
-    --muted-foreground: 215 20% 56%;
-    --accent: 263 100% 68%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 350 80% 55%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 240 10% 14%;
-    --input: 240 10% 12%;
-    --ring: 221 83% 53%;
+    /* Daylight research palette. The map keeps its own dark scheme. */
+    --background: 224 40% 97%;
+    --foreground: 228 36% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 228 36% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 228 36% 15%;
+    --primary: 232 63% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 35% 91%;
+    --secondary-foreground: 228 36% 15%;
+    --muted: 225 27% 91%;
+    --muted-foreground: 224 20% 36%;
+    --accent: 245 50% 86%;
+    --accent-foreground: 228 36% 15%;
+    --destructive: 350 80% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 226 21% 83%;
+    --input: 226 24% 85%;
+    --ring: 232 63% 40%;
     --radius: 0.8rem;
 
     /* Semantic */
@@ -48,19 +48,19 @@
     --card-foreground: 210 40% 97%;
     --popover: 240 14% 6%;
     --popover-foreground: 210 40% 97%;
-    --primary: 221 83% 53%;
+    --primary: 222 95% 73%;
     --primary-foreground: 240 20% 6%;
     --secondary: 240 10% 11%;
     --secondary-foreground: 210 40% 88%;
     --muted: 240 10% 9%;
-    --muted-foreground: 215 20% 56%;
+    --muted-foreground: 216 19% 71%;
     --accent: 263 100% 68%;
     --accent-foreground: 210 40% 98%;
     --destructive: 350 80% 55%;
     --destructive-foreground: 210 40% 98%;
     --border: 240 10% 14%;
     --input: 240 10% 12%;
-    --ring: 221 83% 53%;
+    --ring: 222 95% 73%;
     --success: 142 70% 45%;
     --success-foreground: 210 40% 98%;
     --warn: 38 92% 50%;

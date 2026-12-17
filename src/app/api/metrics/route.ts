@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
+import { NextResponse, type NextRequest } from "next/server";
 import { handleApi } from "@/server/http";
+import { requireResearchEditor } from "@/server/authorization";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -8,7 +10,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const q = searchParams.get("q");
-    const where: any = {};
+    const where: Prisma.MetricDefinitionWhereInput = {};
     if (category) where.category = category;
     if (q) where.name = { contains: q, mode: "insensitive" };
     const metrics = await prisma.metricDefinition.findMany({
@@ -19,8 +21,9 @@ export async function GET(req: Request) {
   });
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   return handleApi(async () => {
+    await requireResearchEditor(req);
     const body = await req.json().catch(() => null);
     const parsed = z.object({
       name: z.string().min(2),

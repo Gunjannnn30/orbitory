@@ -64,6 +64,7 @@ export function churnRate(lost: number, usersAtStart: number): MetricResult | Me
   if (lost < 0 || usersAtStart < 0) {
     return { kind: "error", message: "Inputs must be non-negative." };
   }
+  if (lost > usersAtStart) return { kind: "error", message: "Lost users cannot exceed the starting cohort." };
   return { value: (lost / usersAtStart) * 100, label: "%" };
 }
 

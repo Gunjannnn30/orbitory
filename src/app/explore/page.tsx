@@ -1,3 +1,6 @@
+import { reviewedProfile, statusWhere } from "@/data/reviewed-profiles";
+import { BusinessModel, CompanyStatus, ResearchStatus, type Prisma } from "@prisma/client";
+import { zerodha } from "@/data/zerodha-research";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui";
 import { Input } from "@/components/ui";
@@ -6,39 +9,37 @@ import { Card } from "@/components/ui";
 import { Search, Compass, List, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-type Industry = { id: string; name: string; slug: string };
-type Niche = { id: string; name: string; slug: string; industryId: string };
-
 export default async function ExplorePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; industry?: string; niche?: string; status?: string; researchStatus?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const q = (params.q ?? "").trim();
-  const industry = params.industry ?? "";
-  const niche = params.niche ?? "";
-  const status = params.status ?? "";
-  const researchStatus = params.researchStatus ?? "";
-
-  const where: any = {};
+  const get = (name: string) => typeof params[name] === "string" ? params[name].slice(0,200) : "";
+  const q = get("q").trim();
+  const industry = get("industry"), niche = get("niche"), status = get("status"), researchStatus = get("researchStatus"), region = get("region"), business = get("business"), sort = get("sort");
+  const page = Math.min(500, Math.max(1, Number.parseInt(get("page"), 10) || 1));
+  const where: Prisma.CompanyWhereInput = {};
   if (q) {
-    where.OR = [
-      { name: { contains: q, mode: "insensitive" } },
-      { shortDescription: { contains: q, mode: "insensitive" } },
-      { description: { contains: q, mode: "insensitive" } },
-      { headquarters: { contains: q, mode: "insensitive" } },
-    ];
+    const match = { contains: q, mode: "insensitive" } as const;
+    where.OR = [{name:match}, {shortDescription:match}, {description:match}, {headquarters:match},
+      {products:{some:{name:match}}}, {founders:{some:{founder:{name:match}}}}, {industries:{some:{industry:{name:match}}}},
+      {niches:{some:{niche:{name:match}}}}, {metrics:{some:{metricDefinition:{name:match}}}}, {strategicDecisions:{some:{title:match}}}];
   }
   if (industry) where.industries = { some: { industry: { slug: industry } } };
   if (niche) where.niches = { some: { niche: { slug: niche } } };
-  if (status) where.companyStatus = status;
-  if (researchStatus) where.researchStatus = researchStatus;
+  if (Object.hasOwn(CompanyStatus,status)) where.AND = [statusWhere(CompanyStatus[status as keyof typeof CompanyStatus])];
+  if (Object.hasOwn(ResearchStatus,researchStatus)) where.researchStatus = ResearchStatus[researchStatus as keyof typeof ResearchStatus];
+  if (Object.hasOwn(BusinessModel,business)) where.businessModel = BusinessModel[business as keyof typeof BusinessModel];
+  if (region) where.headquarters = {contains:region, mode:"insensitive"};
+  const order: Prisma.CompanyOrderByWithRelationInput = sort === "updated" ? { updatedAt:"desc" } : sort === "founded" ? {foundedAt:{sort:"asc",nulls:"last"}} : {name:"asc"};
+  const href = (i: number) => `/explore?${new URLSearchParams(Object.entries({q,industry,niche,status,researchStatus,region,business,sort,page:String(i)}).filter(([,v])=>v))}`;
 
-  const [companies, total, industries] = await Promise.all([
+  const [companies, total, industries, niches] = await Promise.all([
     prisma.company.findMany({
       where,
-      orderBy: { name: "asc" },
+      orderBy: [order,{slug:"asc"}],
+      skip: (page-1)*20,
       take: 20,
       include: {
         industries: { include: { industry: true } },
@@ -48,6 +49,7 @@ export default async function ExplorePage({
     }),
     prisma.company.count({ where }),
     prisma.industry.findMany({ orderBy: { name: "asc" } }),
+    prisma.niche.findMany({ orderBy: { name: "asc" } }),
   ]);
 
   return (
@@ -62,10 +64,10 @@ export default async function ExplorePage({
       {/* Search + filters (server-rendered form) */}
       <form action="" method="GET" className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          <div className="relative col-span-2 md:col-span-2">
+          <div className="relative md:col-span-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              name="q"
+              name="q" aria-label="Search companies"
               placeholder="Search companies, industries, metrics…"
               defaultValue={q}
               className="pl-10"
@@ -73,7 +75,7 @@ export default async function ExplorePage({
           </div>
           <div>
             <label className="block text-xs text-muted-foreground mb-1">Industry</label>
-            <select name="industry" defaultValue={industry || undefined} className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm">
+            <select aria-label="Industry" name="industry" defaultValue={industry || undefined} className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm">
               <option value="">All industries</option>
               {industries.map((i) => (
                 <option key={i.id} value={i.slug}>
@@ -84,7 +86,7 @@ export default async function ExplorePage({
           </div>
           <div>
             <label className="block text-xs text-muted-foreground mb-1">Status</label>
-            <select name="status" defaultValue={status || undefined} className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm">
+            <select aria-label="Status" name="status" defaultValue={status || undefined} className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm">
               <option value="">Any status</option>
               <option value="ACTIVE">Active</option>
               <option value="ACQUIRED">Acquired</option>
@@ -94,13 +96,17 @@ export default async function ExplorePage({
           </div>
           <div>
             <label className="block text-xs text-muted-foreground mb-1">Research status</label>
-            <select name="researchStatus" defaultValue={researchStatus || undefined} className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm">
+            <select aria-label="Research status" name="researchStatus" defaultValue={researchStatus || undefined} className="w-full rounded-lg border border-input bg-input/40 px-3 py-2 text-sm">
               <option value="">Any</option>
               <option value="RESEARCHED">Researched</option>
               <option value="PARTIAL">Partial</option>
               <option value="UNRESEARCHED">Unresearched</option>
             </select>
           </div>
+          <label className="block text-xs text-muted-foreground">Market<select name="niche" defaultValue={niche} className="mt-1 block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"><option value="">All markets</option>{niches.map(n=><option key={n.id} value={n.slug}>{n.name}</option>)}</select></label>
+          <label className="block text-xs text-muted-foreground">Region<Input name="region" className="mt-1" defaultValue={region} placeholder="e.g. India" /></label>
+          <label className="block text-xs text-muted-foreground">Business model<select name="business" defaultValue={business} className="mt-1 block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"><option value="">All models</option>{Object.values(BusinessModel).map(n=><option key={n}>{n}</option>)}</select></label>
+          <label className="block text-xs text-muted-foreground">Sort by<select name="sort" defaultValue={sort} className="mt-1 block w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"><option value="">Name</option><option value="founded">Founding date</option><option value="updated">Last updated</option></select></label>
         </div>
         <div className="flex items-end gap-2">
           <Button type="submit">Apply filters</Button>
@@ -124,7 +130,7 @@ export default async function ExplorePage({
             <p className="mt-1 text-sm text-muted-foreground">Try adjusting your search or filters.</p>
           </div>
         ) : (
-          companies.map((c) => (
+          companies.map(reviewedProfile).map((c) => (
             <Card key={c.id} className="p-4 hover:bg-accent/20 transition group">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2 mb-1">
@@ -140,7 +146,7 @@ export default async function ExplorePage({
               <Link href={`/companies/${c.slug}`} className="hover:text-primary transition">
                 <h3 className="font-medium">{c.name}</h3>
               </Link>
-              <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{c.shortDescription}</p>
+              <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{c.slug === "zerodha" ? zerodha.summary : c.shortDescription}</p>
               <div className="mt-2 flex flex-wrap gap-1 text-xs text-muted-foreground">
                 {c.industries.map((i) => (
                   <span key={i.industry.slug} className="truncate">
@@ -158,11 +164,10 @@ export default async function ExplorePage({
         )}
       </div>
 
-      {total > companies.length && (
-        <div className="text-xs text-muted-foreground mt-2">
-          Showing {companies.length} of {total}. Use the Universe map for immersive browsing.
-        </div>
-      )}
+      <nav className="flex flex-wrap gap-4 text-sm" aria-label="Directory pages">
+        {page > 1 && <Link className="text-primary underline" href={href(page-1)}>Previous page</Link>}
+        {total > page*20 && <Link className="text-primary underline" href={href(page+1)}>Next page</Link>}
+      </nav>
     </div>
   );
 }

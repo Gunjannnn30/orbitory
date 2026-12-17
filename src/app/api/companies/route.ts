@@ -1,6 +1,9 @@
-import { NextResponse } from "next/server";
-import { handleApi, requireUser } from "@/server/http";
-import { requireCompany } from "@/server/authorization";
+import { reviewedProfile, ownershipWhere, statusWhere } from "@/data/reviewed-profiles";
+import { BusinessModel, CompanyStatus, OwnershipType, ResearchStatus, type Prisma } from "@prisma/client";
+import { NextResponse, type NextRequest } from "next/server";
+import { handleApi } from "@/server/http";
+import { requireResearchEditor } from "@/server/authorization";
+import { zerodha } from "@/data/zerodha-research";
 import { prisma } from "@/lib/prisma";
 import { companySearchSchema } from "@/lib/schemas";
 import { z } from "zod";
@@ -13,9 +16,9 @@ export async function GET(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "Invalid filters." } }, { status: 422 });
     }
-    const { q, industry, niche, country, status, stage, businessModel, ownership, researchStatus, sort, direction, limit, offset } = parsed.data;
+    const { q, industry, niche, country, status, businessModel, ownership, researchStatus, sort, direction, limit, offset } = parsed.data;
 
-    const where: any = {};
+    const where: Prisma.CompanyWhereInput = {};
     if (q) {
       where.OR = [
         { name: { contains: q, mode: "insensitive" } },
@@ -25,13 +28,16 @@ export async function GET(req: Request) {
       ];
     }
     if (industry) where.industries = { some: { industry: { slug: industry } } };
+    if (country) where.headquarters = { contains: country, mode: "insensitive" };
     if (niche) where.niches = { some: { niche: { slug: niche } } };
-    if (status) where.companyStatus = status;
-    if (ownership) where.ownershipType = ownership;
-    if (businessModel) where.businessModel = businessModel;
-    if (researchStatus) where.researchStatus = researchStatus;
+    const conditions: Prisma.CompanyWhereInput[] = [];
+    if (status && Object.hasOwn(CompanyStatus, status)) conditions.push(statusWhere(CompanyStatus[status as keyof typeof CompanyStatus]));
+    if (ownership && Object.hasOwn(OwnershipType, ownership)) conditions.push(ownershipWhere(OwnershipType[ownership as keyof typeof OwnershipType]));
+    if (conditions.length) where.AND = conditions;
+    if (businessModel && businessModel in BusinessModel) where.businessModel = BusinessModel[businessModel as keyof typeof BusinessModel];
+    if (researchStatus && researchStatus in ResearchStatus) where.researchStatus = ResearchStatus[researchStatus as keyof typeof ResearchStatus];
 
-    const orderBy: any = sort === "founded"
+    const orderBy: Prisma.CompanyOrderByWithRelationInput = sort === "founded"
       ? { foundedAt: { sort: direction, nulls: "last" } }
       : { [sort]: direction };
 
@@ -51,11 +57,11 @@ export async function GET(req: Request) {
     ]);
 
     return NextResponse.json({
-      companies: companies.map((c) => ({
+      companies: companies.map(reviewedProfile).map((c) => ({
         id: c.id,
         slug: c.slug,
         name: c.name,
-        description: c.shortDescription ?? c.description,
+        description: c.slug === "zerodha" ? zerodha.summary : c.shortDescription ?? c.description,
         foundedAt: c.foundedAt,
         headquarters: c.headquarters,
         website: c.website,
@@ -76,15 +82,15 @@ export async function GET(req: Request) {
   });
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   return handleApi(async () => {
-    await requireUser(req as any);
+    await requireResearchEditor(req);
     const body = await req.json().catch(() => null);
     // Minimal company creation for research workspace; full dossier fields handled in admin routes.
     const parsed = z.object({
-      name: z.string().min(2),
-      slug: z.string().min(2),
-      description: z.string().optional(),
+      name: z.string().trim().min(2).max(120),
+      slug: z.string().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      description: z.string().max(2500).optional(),
     }).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "Invalid company data." } }, { status: 422 });

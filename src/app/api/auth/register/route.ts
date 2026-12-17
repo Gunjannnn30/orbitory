@@ -1,12 +1,14 @@
-import { NextResponse } from "next/server";
-import { handleApi } from "@/server/http";
+import { NextResponse, type NextRequest } from "next/server";
+import { handleApi, assertTrustedOrigin, enforceRate, clientIp } from "@/server/http";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/schemas";
 import { conflict, badRequest } from "@/lib/errors";
 import bcrypt from "bcryptjs";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   return handleApi(async () => {
+    assertTrustedOrigin(req);
+    enforceRate(`register:${clientIp(req)}`, 20, 1_800_000);
     const body = await req.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) throw badRequest("Invalid registration payload.");

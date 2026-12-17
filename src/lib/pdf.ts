@@ -1,208 +1,100 @@
-import PDFDocumentKit from "pdfkit";
-import { format, formatDistanceToNowStrict } from "date-fns";
-import fs from "node:fs";
-import path from "node:path";
+import PDFDocument from 'pdfkit';
+import { fieldNotes, growwListing } from '@/data/field-notes';
+import type { Dossier } from '@/server/dossier';
+import { brokerageMetricTree, caseSources, marginBook, retrieved, zerodha } from '@/data/zerodha-research';
 
-const PDFDocument = PDFDocumentKit as any;
+export const reportTypes = ['company-intelligence', 'pm-metrics'] as const;
+export type ReportType = typeof reportTypes[number];
+export function isReportType(value: string | undefined): value is ReportType {
+  return reportTypes.includes(value as ReportType);
+}
 
-const PAGE_WIDTH = 612;
-const PAGE_HEIGHT = 792;
-const MARGIN = 54;
+function pdfText(text: string) {
+  return text.replaceAll('₹', 'INR ').replace(/[−–—]/g, '-').replaceAll('×', 'x');
+}
 
-export async function generateCompanyReport(
-  company: any,
-  type: "COMPANY_INTELLIGENCE" | "PM_METRICS",
-  sections: string[],
-): Promise<string> {
+export function generateCompanyReport(company: Dossier, type: ReportType, now = new Date()): Promise<Buffer> {
+  const featured = company.slug === 'zerodha';
+  const note = Object.hasOwn(fieldNotes, company.slug) ? fieldNotes[company.slug] : undefined;
   return new Promise((resolve, reject) => {
-    try {
-      const doc = new PDFDocument({ size: "LETTER", margin: MARGIN, info: { Title: `Orbitory — ${company.name}`, Author: "Orbitory", CreationDate: new Date(), ModDate: new Date() } });
-
-      const dir = path.join(process.cwd(), "storage", "reports");
-      fs.mkdirSync(dir, { recursive: true });
-      const fileName = `orbitory-${company.slug}-${type.toLowerCase().replace(/_/g, "-")}-report.pdf`;
-      const filePath = path.join(dir, fileName);
-      const stream = fs.createWriteStream(filePath);
-      doc.pipe(stream);
-      doc.on("error", reject);
-
-      const H1 = (text: string) => {
-        doc.font("Helvetica-Bold").fontSize(17).fillColor("#0f172a").text(text, { align: "left" }).moveDown(0.6);
-        doc.strokeColor("#e2e8f0").lineWidth(1).moveTo(MARGIN, doc.y).lineTo(PAGE_WIDTH - MARGIN, doc.y).stroke();
-        doc.moveDown(0.4);
-      };
-      const H2 = (text: string) => {
-        doc.font("Helvetica-Bold").fontSize(12.5).fillColor("#334155").text(text).moveDown(0.35);
-      };
-      const P = (text: string, opts: { size?: number; color?: string; indent?: number } = {}) => {
-        doc.font("Helvetica").fontSize(opts.size ?? 9.5).fillColor(opts.color ?? "#1e293b").text(text, { indent: opts.indent, align: "justify" }).moveDown(0.5);
-      };
-      const BULLET = (text: string) => {
-        doc.font("Helvetica").fontSize(9.5).fillColor("#1e293b").text("•  " + text, { indent: 14, align: "justify" }).moveDown(0.35);
-      };
-
-      // ---------------- cover ----------------
-      doc.font("Helvetica-Bold").fontSize(26).fillColor("#0f172a").text("Orbitory", { align: "left" });
-      doc.font("Helvetica").fontSize(11).fillColor("#64748b").text("The Universe of Business · Product Management Intelligence").moveDown(1);
-      doc.font("Helvetica-Bold").fontSize(20).fillColor("#0f172a").text(company.name, { align: "left" }).moveDown(0.4);
-      doc.font("Helvetica").fontSize(11).fillColor("#475569").text(company.shortDescription ?? company.description ?? "").moveDown(1.2);
-      doc.font("Helvetica-Bold").fontSize(10).fillColor("#475569").text("Company Intelligence Report").moveDown(0.2);
-      doc.font("Helvetica").fontSize(9).fillColor("#64748b").text(`Generated: ${format(new Date(), "MMMM d, yyyy h:mm a")}`).moveDown(0.2);
-      doc.text(`Company: ${company.name}`).moveDown(0.15);
-      doc.text(`Industry: ${company.industries?.map((i: any) => i.industry.name).join(", ") || "—"}`).moveDown(0.15);
-      doc.text(`Status: ${company.companyStatus} · Model: ${company.businessModel} · Research: ${company.researchStatus}`).moveDown(1.5);
-      doc.font("Helvetica-Bold").fontSize(10).fillColor("#475569").text("Contents").moveDown(0.2);
-      const contents = [
-        "Company overview and key milestones",
-        "Business model and target customer",
-        "Product portfolio and strategic positioning",
-        "Competitor comparison",
-        "What worked, what failed, and what remains uncertain",
-        "PM metric tree and available metrics",
-        "Key lessons for product managers",
-        "Sources, confidence labels, and report date",
-      ];
-      contents.forEach((c) => BULLET(c));
-
-      doc.addPage();
-
-      // ---------------- overview ----------------
-      H1("Company Overview");
-      P(company.description ?? "No description available.");
-      doc.moveDown(0.3);
-      H2("Identity");
-      const rows: [string, string][] = [
-        ["Founded", company.foundedAt ? format(new Date(company.foundedAt), "yyyy") : "—"],
-        ["Headquarters", company.headquarters || "—"],
-        ["Website", company.website || "—"],
-        ["Status", String(company.companyStatus)],
-        ["Ownership", String(company.ownershipType)],
-        ["Business model", String(company.businessModel)],
-        ["Research status", String(company.researchStatus)],
-        ["Last researched", company.lastResearchedAt ? formatDistanceToNowStrict(new Date(company.lastResearchedAt), { addSuffix: true }) : "—"],
-      ];
-      rows.forEach(([k, v]) => {
-        doc.font("Helvetica-Bold").fontSize(9).fillColor("#475569").text(k, { width: 130, continued: true });
-        doc.font("Helvetica").fontSize(9).fillColor("#1e293b").text(v);
-        doc.moveDown(0.2);
-      });
-
-      // ---------------- timeline ----------------
-      doc.addPage();
-      H1("Key Milestones");
-      const byYear: Record<string, any[]> = {};
-      for (const e of company.timelineEvents ?? []) {
-        const year = e.eventDate ? String(new Date(e.eventDate).getFullYear()) : "undated";
-        if (!byYear[year]) byYear[year] = [];
-        byYear[year].push(e);
-      }
-      if (company.timelineEvents?.length === 0) {
-        P("No timeline events recorded for this company.");
-      } else {
-        for (const [year, events] of Object.entries(byYear)) {
-          H2(year);
-          for (const e of events) {
-            const need = 70;
-            if (doc.y + need > PAGE_HEIGHT - MARGIN - 40) doc.addPage();
-            doc.font("Helvetica-Bold").fontSize(9).fillColor("#2563eb").text(e.title, { continued: true });
-            doc.font("Helvetica").fontSize(9).fillColor("#64748b").text(` · ${e.eventDate ? format(new Date(e.eventDate), "MMM yyyy") : "undated"} · ${e.eventType}`);
-            P(e.description ?? "", { size: 8.5 });
-            doc.font("Helvetica-Oblique").fontSize(7.5).fillColor("#94a3b8").text(`Evidence: ${e.evidenceStatus}`).moveDown(0.4);
-          }
-        }
-      }
-
-      // ---------------- products ----------------
-      doc.addPage();
-      H1("Product Portfolio");
-      if (company.products?.length === 0) {
-        P("No products recorded.");
-      } else {
-        for (const p of company.products) {
-          const need = 75;
-          if (doc.y + need > PAGE_HEIGHT - MARGIN - 40) doc.addPage();
-          H2(p.name);
-          P(p.description ?? "", { size: 9 });
-          doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#475569").text("Status: ", { continued: true });
-          doc.font("Helvetica").fontSize(8.5).fillColor("#1e293b").text(String(p.status)).moveDown(0.2);
-          doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#475569").text("Pricing: ", { continued: true });
-          doc.font("Helvetica").fontSize(8.5).fillColor("#1e293b").text(p.pricingModel ?? "—").moveDown(0.5);
-        }
-      }
-
-      // ---------------- metrics ----------------
-      doc.addPage();
-      H1("PM Metric Tree");
-      if (company.metrics?.length === 0) {
-        P("No metrics recorded for this company.");
-      } else {
-        const byCat: Record<string, any[]> = {};
-        for (const m of company.metrics) {
-          (byCat[m.metricDefinition.category] ??= []).push(m);
-        }
-        for (const [cat, mets] of Object.entries(byCat)) {
-          const need = 30;
-          if (doc.y + need > PAGE_HEIGHT - MARGIN - 40) doc.addPage();
-          H2(String(cat).charAt(0).toUpperCase() + String(cat).slice(1));
-          for (const m of mets) {
-            const need2 = 60;
-            if (doc.y + need2 > PAGE_HEIGHT - MARGIN - 40) doc.addPage();
-            doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a").text(m.metricDefinition.name, { continued: true });
-            doc.font("Helvetica").fontSize(8.5).fillColor("#64748b").text(` (${m.valueType})`);
-            doc.moveDown(0.15);
-            doc.font("Helvetica").fontSize(8.5).fillColor("#1e293b").text(`Value: ${m.valueText ?? m.value?.toString() ?? "—"} ${m.unit || ""}`).moveDown(0.15);
-            if (m.periodEnd) doc.text(`Period: ${format(new Date(m.periodEnd), "MMM yyyy")}`).moveDown(0.15);
-            if (m.metricDefinition.formula) doc.text(`Formula: ${m.metricDefinition.formula}`).moveDown(0.15);
-            if (m.notes) doc.font("Helvetica-Oblique").fontSize(7.5).fillColor("#94a3b8").text(`Note: ${m.notes}`).moveDown(0.35);
-            else doc.moveDown(0.1);
-          }
-        }
-      }
-
-      // ---------------- lessons ----------------
-      doc.addPage();
-      H1("Product Management Lessons");
-      P("Strategic decisions, outcomes, and limitations are captured per decision with source attribution and evidence status.", { size: 9 });
-      doc.moveDown(0.2);
-      for (const d of company.strategicDecisions?.slice(0, 5) ?? []) {
-        const need = 70;
-        if (doc.y + need > PAGE_HEIGHT - MARGIN - 40) doc.addPage();
-        H2(d.title);
-        P(d.decision ?? "Decision not recorded.", { size: 9 });
-        if (d.documentedOutcome) {
-          doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#475569").text("Outcome: ", { continued: true });
-          doc.font("Helvetica").fontSize(8.5).fillColor("#1e293b").text(d.documentedOutcome).moveDown(0.15);
-        }
-        if (d.limitations) {
-          doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#475569").text("Limitations: ", { continued: true });
-          doc.font("Helvetica").fontSize(8.5).fillColor("#1e293b").text(d.limitations).moveDown(0.35);
-        }
-      }
-
-      // ---------------- sources ----------------
-      doc.addPage();
-      H1("Sources & Data Quality");
-      P("Every factual claim in Orbitory carries an evidence status: Verified, Reported, Estimated, Interpretation, Illustrative, or Unknown. Reported figures are not treated as verified unless a primary source supports them.", { size: 9 });
-      doc.moveDown(0.2);
-      if (company.claims?.length === 0) {
-        P("No claims recorded.");
-      } else {
-        for (const c of company.claims.slice(0, 15)) {
-          const need = 45;
-          if (doc.y + need > PAGE_HEIGHT - MARGIN - 40) doc.addPage();
-          doc.font("Helvetica").fontSize(8.5).fillColor("#1e293b").text("• " + c.claimText, { indent: 10, align: "justify" }).moveDown(0.15);
-          doc.font("Helvetica-Oblique").fontSize(7.5).fillColor("#94a3b8").text(`Evidence: ${c.evidenceStatus} · Confidence: ${c.confidence} ${c.verificationStatus ? `· ${c.verificationStatus}` : ""}`).moveDown(0.3);
-        }
-      }
-
-      doc.font("Helvetica").fontSize(7.5).fillColor("#94a3b8").moveDown(1);
-      doc.text(`Orbitory — The Universe of Business · Report generated ${format(new Date(), "yyyy-MM-dd HH:mm")} · Reflects available public data and clearly labeled estimates; not investment advice.`, { align: "center" });
-
-      stream.on("finish", () => resolve(`/storage/reports/${fileName}`));
-      stream.on("error", reject);
-      doc.end();
-    } catch (err) {
-      reject(err);
+    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Orbitory | ${company.name}`, Author: 'Orbitory' } });
+    const chunks: Buffer[] = [];
+    doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+    doc.on('error', reject);
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    const heading = (text: string, size = 17) => {
+      if (doc.y > 720) doc.addPage();
+      doc.moveDown(0.45).font('Helvetica-Bold').fontSize(size).fillColor('#17173a').text(pdfText(text)).moveDown(0.28);
+    };
+    const line = (text: string) => doc.font('Helvetica').fontSize(10).fillColor('#28324a').text(pdfText(text), { lineGap: 2 }).moveDown(0.5);
+    const link = (label: string, url: string) => {
+      if (/^https?:\/\//i.test(url)) doc.font('Helvetica').fontSize(9).fillColor('#3a3ba1').text(pdfText(label), { link: url, underline: true }).moveDown(0.3);
+    };
+    doc.font('Helvetica-Bold').fontSize(11).fillColor('#4a3fa2').text('ORBITORY / RESEARCH NOTES').moveDown(0.8);
+    heading(company.name, 28);
+    line(`${type === 'pm-metrics' ? 'PM metrics report' : 'Company intelligence report'} | Generated ${now.toISOString().slice(0, 10)} (UTC)`);
+    line(company.shortDescription ?? company.description ?? 'No company summary on file.');
+    if (type === 'company-intelligence') {
+      if (note) { heading(note.title); line(`${note.kind ?? 'Primary company source'}: ${note.observation}`); line(`PM research question: ${note.question}`); }
+      heading('Company and customer');
+      line([company.headquarters, company.foundedAt?.getUTCFullYear(), company.businessModel, company.ownershipType].filter(Boolean).join(' | '));
+      if (company.website) link('Company website', company.website);
+      if (featured) { line(zerodha.origin); line(`PM interpretation: ${zerodha.customer}`); line(zerodha.economics); }
+      heading('Milestones');
+      if (featured) zerodha.milestones.forEach(m => { line(`${m.period} | ${m.title}: ${m.text}`); link(caseSources[m.source].name, caseSources[m.source].url); });
+      else if (company.timelineEvents.length) company.timelineEvents.slice(0, 25).forEach(e => line(`${e.eventDate?.toISOString().slice(0, 10) ?? 'Undated'} | ${e.title} [${e.evidenceStatus}]. ${e.description ?? ''}`));
+      else line('No milestones in the current dossier.');
+      heading('Product portfolio');
+      if (company.products.length) company.products.forEach(p => line(`${p.name}: ${p.description ?? 'Description unavailable.'}`));
+      else line('No products recorded.');
+      heading('Competitor landscape');
+      if (company.asCompetitor.length) company.asCompetitor.forEach(c => line(`${c.competitor.name} | ${c.relationshipType.replaceAll('_', ' ').toLowerCase()}. ${c.notes ?? ''}`));
+      else line('No competitor relationships recorded.');
+      heading('Decisions, risks and lessons');
+      if (featured) { line(zerodha.risks); line(`PM interpretation: ${zerodha.lesson}`); }
+      else if (company.strategicDecisions.length) company.strategicDecisions.slice(0, 12).forEach(d => line(`${d.title} [${d.evidenceStatus}]. ${d.decision ?? ''} ${d.documentedOutcome ?? ''} ${d.limitations ?? ''}`));
+      else line('No decisions recorded. Lack of a documented failure is not evidence there were none.');
     }
+    heading('PM metrics');
+    if (note) { line(`Suggested metric, not a company observation: ${note.metric}. ${note.formula}. ${note.caution}`); }
+    if (featured) {
+      line('Historical company disclosures: margin trading facility book. Rounded snapshots; not revenue or customer profit.');
+      if (doc.y > 690) doc.addPage();
+      marginBook.forEach(m => {
+        line(`${m.period}: approximately INR ${m.crore.toLocaleString('en-IN')} crore [company reported]`);
+        const x = doc.x, y = doc.y;
+        doc.rect(x, y, 180, 6).fill('#deddf3'); doc.rect(x, y, 180 * m.crore / 5000, 6).fill('#6554b7');
+        doc.y = y + 10;
+        link(caseSources[m.source].name, caseSources[m.source].url);
+      });
+      line('The following are suggested measures, not observed Zerodha performance. No public values are provided here.');
+      brokerageMetricTree.forEach(b => {
+        heading(b.stage, 13);
+        b.metrics.forEach(m => { heading(m.name, 11); line(`${m.definition} Formula: ${m.formula}. Caveat: ${m.caveat}`); });
+      });
+    } else if (company.metrics.length) {
+      company.metrics.slice(0, 30).forEach(m => {
+        heading(m.metricDefinition.name, 11);
+        line(`${m.valueText ?? m.value?.toString() ?? 'Unavailable'} ${m.unit ?? ''} | ${m.valueType} | Period end: ${m.periodEnd?.toISOString().slice(0, 10) ?? 'not specified'}`);
+        if (m.metricDefinition.formula) line(`Formula: ${m.metricDefinition.formula}`);
+        if (m.notes) line(m.notes);
+        m.sources.forEach(({source}) => link(source.title, source.url));
+      });
+    } else line('No measured values in the current dossier.');
+    heading('Sources and limits');
+    if (note) { link(note.source, note.url); line(`Retrieved ${retrieved}. ${note.url}`); }
+    if (company.slug === "groww") { link(growwListing.name, growwListing.url); line(growwListing.url); }
+    if (featured) {
+      line(`Primary company material retrieved ${retrieved}. Company disclosures are labeled as reported, not independently audited by Orbitory. Interpretations are separate.`);
+      Object.values(caseSources).forEach(s => { link(s.name, s.url); line(s.url); });
+    } else {
+      if (!company.claims.length) line('No claim citations recorded. Treat this dossier as a research starting point.');
+      company.claims.forEach(c => {
+        line(`${c.claimText} [${c.evidenceStatus} | Confidence: ${c.confidence}]`);
+        c.sources.forEach(({source}) => link(`${source.title}${source.accessedAt ? ` (retrieved ${source.accessedAt.toISOString().slice(0,10)})` : ''}`, source.url));
+      });
+    }
+    line('For product research and education, not investment advice.');
+    doc.end();
   });
 }

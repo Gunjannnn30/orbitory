@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui";
+import { loadDossier, type Dossier } from "@/server/dossier";
+import { Evidence, BrokerageResearch, ResearchNote } from "@/components/brokerage-research";
+import { BookmarkToggle } from "@/components/bookmarks";
+import { fieldNotes, growwListing } from "@/data/field-notes";
+import { zerodha, retrieved } from "@/data/zerodha-research";
+import { Download } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
@@ -10,31 +13,13 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-async function getCompany(slug: string) {
-  const company = await prisma.company.findUnique({
-    where: { slug },
-    include: {
-      industries: { include: { industry: true } },
-      niches: { include: { niche: true } },
-      founders: { include: { founder: true } },
-      products: true,
-      timelineEvents: { orderBy: [{ eventDate: "asc" }, { createdAt: "asc" }] },
-      strategicDecisions: true,
-      metrics: { include: { metricDefinition: true }, orderBy: [{ metricDefinition: { category: "asc" } }, { periodEnd: "desc" }] },
-      claims: { orderBy: { createdAt: "desc" }, take: 30 },
-      asCompetitor: { include: { competitor: true } },
-    },
-  });
-  if (!company) return null;
-  return company;
-}
-
 type DossierPageParams = { params: Promise<{ slug: string }> };
 
 export default async function CompanyDossierPage({ params }: DossierPageParams) {
   const { slug } = await params;
-  const company = await getCompany(slug);
+  const company = await loadDossier(slug);
   if (!company) notFound();
+  const note = Object.hasOwn(fieldNotes, slug) ? fieldNotes[slug] : undefined;
 
   const timelineByYear: Record<string, typeof company.timelineEvents> = {};
   for (const e of company.timelineEvents) {
@@ -45,6 +30,7 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
 
   return (
     <div className="space-y-6">
+      <Link href="/explore" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">Explore <ChevronRight className="h-3 w-3" /> Company dossiers</Link>
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
         <div className="flex flex-col gap-2">
@@ -57,8 +43,12 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
           <h1 className="font-display text-3xl font-semibold tracking-tight">{company.name}</h1>
           <p className="text-muted-foreground">{company.shortDescription ?? company.description}</p>
         </div>
-        <div className="flex items-end gap-2 md:ml-auto">
-          {company.website && (
+        <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+          <BookmarkToggle slug={company.slug} name={company.name} />
+          <a href={`/api/reports/download/${company.slug}/company-intelligence`} className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary hover:bg-primary/20">
+            <Download className="h-4 w-4" /> Download dossier PDF
+          </a>
+          {company.website && /^https?:\/\//i.test(company.website) && (
             <Link href={company.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-input bg-input/40 px-3 py-2 text-sm text-muted-foreground hover:bg-accent/30 transition">
               <ExternalLink className="h-4 w-4" /> Website
             </Link>
@@ -74,13 +64,13 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
         <MetaItem label="Business model" value={String(company.businessModel)} />
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
         {/* Industries */}
-        <Card className="col-span-2 md:col-span-1">
-          <CardHeader>
+        <Card className="col-span-1">
+          <CardHeader className="p-3">
             <CardTitle className="text-sm">Industries</CardTitle>
           </CardHeader>
-          <CardContent className="pb-2">
+          <CardContent className="px-3 pb-3">
             <div className="flex flex-wrap gap-2">
               {company.industries.map((ci) => (
                 <Link key={ci.industry.slug} href={`/explore?industry=${ci.industry.slug}`} className="rounded-lg border border-input bg-input/30 px-2 py-1 text-xs text-muted-foreground hover:bg-accent/30 transition">
@@ -92,11 +82,11 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
         </Card>
 
         {/* Niches */}
-        <Card className="col-span-2 md:col-span-1">
-          <CardHeader>
+        <Card className="col-span-1">
+          <CardHeader className="p-3">
             <CardTitle className="text-sm">Markets / Niches</CardTitle>
           </CardHeader>
-          <CardContent className="pb-2">
+          <CardContent className="px-3 pb-3">
             <div className="flex flex-wrap gap-2">
               {company.niches.length > 0 ? (
                 company.niches.map((cn_) => (
@@ -113,10 +103,10 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
 
         {/* Founders */}
         <Card className="col-span-2 md:col-span-1">
-          <CardHeader>
+          <CardHeader className="p-3">
             <CardTitle className="text-sm">Founders</CardTitle>
           </CardHeader>
-          <CardContent className="pb-2">
+          <CardContent className="px-3 pb-3">
             {company.founders.length > 0 ? (
               <ul className="space-y-1 text-xs">
                 {company.founders.map((f) => (
@@ -135,7 +125,7 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
 
       {/* Tabs */}
       <Tabs defaultValue="overview">
-        <TabsList className="grid w-full grid-cols-4 border-none">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1 border-none sm:grid-cols-4">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="story">Origin Story</TabsTrigger>
           <TabsTrigger value="products">Products</TabsTrigger>
@@ -147,28 +137,38 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
         </TabsList>
 
         <TabsContent value="overview" className="border-none">
-          <OverviewTab company={company} timelineByYear={timelineByYear} />
+          {slug === "zerodha" && <section className="mb-5 rounded-xl border border-primary/20 bg-card p-5">
+            <p className="text-xs uppercase tracking-widest text-primary">Featured case · sources checked {retrieved}</p>
+            <h3 className="my-2 font-display text-xl font-semibold">How a low-cost broker made the economics work</h3>
+            <p className="text-sm text-muted-foreground">{zerodha.origin}</p>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-2">{zerodha.milestones.map(m => <li className="rounded-lg border border-border p-3" key={m.title}><p className="text-xs text-primary">{m.period}</p><h4 className="font-semibold">{m.title}</h4><p className="text-sm text-muted-foreground">{m.text}</p><Evidence cite={m.source} /></li>)}</ol>
+          </section>}
+          {note && <article className="mb-4 space-y-2 rounded-xl border border-primary/20 bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">{note.kind ?? 'Primary company source'}</p><h3 className="font-display text-lg font-semibold">{note.title}</h3><p className="text-muted-foreground">{note.observation}</p><a className="text-sm text-primary underline" href={note.url} target="_blank" rel="noreferrer">{note.source}</a>{slug === 'groww' && <a className="block text-sm text-primary underline" href={growwListing.url} target="_blank" rel="noreferrer">{growwListing.name}</a>}<p className="text-sm"><strong>PM research question:</strong> {note.question}</p></article>}
+          {slug !== "zerodha" && <OverviewTab company={company} timelineByYear={timelineByYear} />}
         </TabsContent>
         <TabsContent value="story" className="border-none">
-          <StoryTab company={company} />
+          {slug === "zerodha" ? <ResearchNote title="Why Zerodha started" text={zerodha.origin} category="Company reported" cites={["philosophy"]} /> : <StoryTab company={company} />}
         </TabsContent>
         <TabsContent value="products" className="border-none">
           <ProductsTab company={company} />
         </TabsContent>
         <TabsContent value="model" className="border-none">
-          <ModelTab company={company} />
+          {slug === "zerodha" ? <div className="space-y-3"><ResearchNote title="What pays for the product" text={zerodha.economics} category="Company reported" cites={["pricing", "update"]} /><ResearchNote title="Two jobs, two measures of success" text={zerodha.customer} category="Product analysis · interpretation" /></div> : <ModelTab company={company} />}
         </TabsContent>
         <TabsContent value="strategy" className="border-none">
+          {slug === "zerodha" && <div className="mb-3"><ResearchNote title="A practical comparison" text={zerodha.positioning} category="PM analysis · interpretation" /></div>}
           <StrategyTab company={company} />
         </TabsContent>
         <TabsContent value="decisions" className="border-none">
-          <DecisionsTab company={company} />
+          {slug === "zerodha" ? <ResearchNote title="Stress-test the subsidy" text={zerodha.lesson} category="PM lesson · interpretation" cites={["pricing", "update"]} /> : <DecisionsTab company={company} />}
         </TabsContent>
         <TabsContent value="failures" className="border-none">
-          <FailuresTab company={company} />
+          {slug === "zerodha" ? <ResearchNote title="A decline in brokerage revenue" text={zerodha.risks} category="Company reported · September 2025" cites={["update"]} /> : <FailuresTab company={company} />}
         </TabsContent>
         <TabsContent value="metrics" className="border-none">
-          <MetricsTab company={company} />
+          <div className="mb-3 flex justify-end"><a className="text-sm text-primary underline underline-offset-4" href={`/api/reports/download/${company.slug}/pm-metrics`}>Download metrics PDF</a></div>
+          {note && <section className="mb-4 space-y-2 rounded-xl border border-border bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">Suggested metric · not company data</p><h3 className="font-semibold">{note.metric}</h3><p className="text-sm">{note.formula}</p><p className="text-sm text-muted-foreground">{note.caution}</p></section>}
+          {slug === "zerodha" ? <BrokerageResearch /> : <MetricsTab company={company} />}
         </TabsContent>
       </Tabs>
     </div>
@@ -184,7 +184,7 @@ function MetaItem({ label, value }: { label: string; value: string }) {
   );
 }
 
-function OverviewTab({ company, timelineByYear }: any) {
+function OverviewTab({ company, timelineByYear }: {company: Dossier; timelineByYear: Record<string, Dossier["timelineEvents"]> }) {
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-border bg-card p-5">
@@ -194,11 +194,11 @@ function OverviewTab({ company, timelineByYear }: any) {
       <div className="rounded-xl border border-border bg-card p-5">
         <h3 className="font-display text-lg font-semibold">Timeline</h3>
         <div className="mt-4 space-y-4">
-          {Object.entries(timelineByYear).map(([year, events]: [string, any]) => (
+          {Object.entries(timelineByYear).map(([year, events]) => (
             <div key={year}>
               <h4 className="text-sm font-semibold text-muted-foreground">{year}</h4>
               <ul className="mt-1.5 space-y-2 text-sm">
-                {events.map((e: any) => (
+                {events.map((e) => (
                   <li key={e.id} className="flex gap-3">
                     <div className="w-8 text-xs font-medium text-primary">{e.eventDate ? String(e.eventDate.getFullYear()) : "—"}</div>
                     <div>
@@ -220,7 +220,7 @@ function OverviewTab({ company, timelineByYear }: any) {
   );
 }
 
-function StoryTab({ company }: any) {
+function StoryTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-6">
       <Card>
@@ -238,7 +238,7 @@ function StoryTab({ company }: any) {
   );
 }
 
-function ProductsTab({ company }: any) {
+function ProductsTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Product portfolio</h2>
@@ -246,7 +246,7 @@ function ProductsTab({ company }: any) {
         <p className="text-sm text-muted-foreground">No products recorded.</p>
       ) : (
         <div className="space-y-3">
-          {company.products.map((p: any) => (
+          {company.products.map((p) => (
             <Card key={p.id} className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -267,7 +267,7 @@ function ProductsTab({ company }: any) {
   );
 }
 
-function ModelTab({ company }: any) {
+function ModelTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Business model</h2>
@@ -285,7 +285,7 @@ function ModelTab({ company }: any) {
   );
 }
 
-function StrategyTab({ company }: any) {
+function StrategyTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Strategy &amp; positioning</h2>
@@ -295,11 +295,12 @@ function StrategyTab({ company }: any) {
       </p>
       <div className="rounded-xl border border-border bg-card p-5">
         <h3 className="font-medium text-sm">Documented competitors</h3>
+        {company.asCompetitor.length > 0 && <Link className="mt-2 inline-block text-sm text-primary hover:underline" href={`/compare?${new URLSearchParams([company.slug, ...company.asCompetitor.slice(0,4).map((c) => c.competitor.slug)].map(slug => ["slug",slug])).toString()}`}>Compare these companies</Link>}
         {company.asCompetitor.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No competitor relationships recorded.</p>
         ) : (
           <ul className="mt-2 space-y-2 text-sm">
-            {company.asCompetitor.map((c: any) => (
+            {company.asCompetitor.map((c) => (
               <li key={c.competitorCompanyId} className="flex items-center gap-3">
                 <Link href={`/companies/${c.competitor.slug}`} className="font-medium hover:underline">
                   {c.competitor.name}
@@ -315,7 +316,7 @@ function StrategyTab({ company }: any) {
   );
 }
 
-function DecisionsTab({ company }: any) {
+function DecisionsTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Strategic decisions</h2>
@@ -323,7 +324,7 @@ function DecisionsTab({ company }: any) {
         <p className="text-sm text-muted-foreground">No strategic decisions recorded.</p>
       ) : (
         <div className="space-y-4">
-          {company.strategicDecisions.map((d: any) => (
+          {company.strategicDecisions.map((d) => (
             <Card key={d.id} className="p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -349,7 +350,7 @@ function DecisionsTab({ company }: any) {
   );
 }
 
-function FailuresTab({ company }: any) {
+function FailuresTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Failures &amp; unresolved risks</h2>
@@ -360,10 +361,10 @@ function FailuresTab({ company }: any) {
       <div className="rounded-xl border border-border bg-card p-5">
         <h3 className="font-medium text-sm">Timeline events (failures &amp; reversals)</h3>
         <ul className="mt-2 space-y-3 text-sm">
-          {company.timelineEvents.filter((e: any) => ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType)).length > 0 ? (
+          {company.timelineEvents.filter((e) => ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType)).length > 0 ? (
             company.timelineEvents
-              .filter((e: any) => ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType))
-              .map((e: any) => (
+              .filter((e) => ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType))
+              .map((e) => (
                 <li key={e.id} className="flex gap-3">
                   <div className="w-8 text-xs font-medium text-danger">{e.eventDate ? String(e.eventDate.getFullYear()) : "—"}</div>
                   <div>
@@ -384,7 +385,7 @@ function FailuresTab({ company }: any) {
   );
 }
 
-function MetricsTab({ company }: any) {
+function MetricsTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">PM Metrics</h2>
@@ -396,7 +397,7 @@ function MetricsTab({ company }: any) {
         <p className="text-sm text-muted-foreground">No metrics recorded for this company.</p>
       ) : (
         <div className="space-y-3">
-          {company.metrics.map((m: any) => (
+          {company.metrics.map((m) => (
             <Card key={m.id} className="p-4">
               <div className="flex items-start justify-between gap-3 mb-1">
                 <div className="flex flex-col">
@@ -410,12 +411,13 @@ function MetricsTab({ company }: any) {
               <p className="text-xs text-muted-foreground mb-2">{m.metricDefinition.definition ?? "No definition."}</p>
               <div className="flex items-center gap-4 text-sm">
                 <span className="font-medium">{m.valueText ?? m.value?.toString() ?? "—"} {m.unit ?? ""}</span>
-                {m.periodEnd && <span className="text-muted-foreground">Period: {String(m.periodEnd).slice(0, 7)}</span>}
-                {m.reportedAt && <span className="text-muted-foreground">Reported: {String(m.reportedAt).slice(0, 10)}</span>}
+                {m.periodEnd && <span className="text-muted-foreground">Period: {m.periodEnd.toISOString().slice(0, 7)}</span>}
+                {m.reportedAt && <span className="text-muted-foreground">Reported: {m.reportedAt.toISOString().slice(0, 10)}</span>}
               </div>
               {m.metricDefinition.formula && (
                 <p className="mt-1 text-[10px] text-muted-foreground">Formula: {m.metricDefinition.formula}</p>
               )}
+              {m.sources.filter(({source}) => /^https?:\/\//i.test(source.url)).map(({source}) => <a className="mt-1 block text-sm text-primary underline" key={source.id} href={source.url} rel="noreferrer" target="_blank">{source.title}</a>)}
               {m.notes && (
                 <p className="mt-1 text-[10px] text-muted-foreground">Note: {m.notes}</p>
               )}

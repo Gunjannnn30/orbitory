@@ -46,6 +46,16 @@ const source = {
   ebay25:{title:'eBay: Q4 and FY 2025 results',url:'https://investors.ebayinc.com/investor-news/press-release-details/2026/eBay-Inc--Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx',kind:'Company'},
   ebayListing:{title:'eBay: Simplified mobile listing tool',url:'https://innovation.ebayinc.com/stories/ebay-reduces-the-time-to-list-on-mobile-with-new-simplified-selling-tool-now-featuring-magical-listing-ai-technology/',kind:'Company'},
   ebayDC:{title:'Digital Commerce 360: eBay’s AI-aided listing redesign',url:'https://www.digitalcommerce360.com/2025/04/15/ebay-ai-aided-tool-cut-steps-create-listings/',kind:'Independent reporting',date:'2025-04-15'},
+  alphabet25:{title:'Alphabet: FY 2025 Form 10-K, revenue by type',url:'https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/R44.htm',kind:'Filed disclosure'},
+  vertex:{title:'Google Cloud: Gemini 2.5 GA on Vertex AI',url:'https://cloud.google.com/blog/products/ai-machine-learning/gemini-2-5-flash-lite-flash-pro-ga-vertex-ai/',kind:'Company'},
+  msft26:{title:'Microsoft: FY 2026 annual report',url:'https://www.microsoft.com/investor/reports/ar26/index.html',kind:'Company'},
+  msftMetrics:{title:'Microsoft: Q4 FY 2026 reporting metrics',url:'https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/metrics',kind:'Company'},
+  salesforce26:{title:'Salesforce: FY 2026 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1108524/000110852426000056/crm-q4fy26xexhibit991.htm',kind:'Filed disclosure',date:'2026-02-25'},
+  zoom26:{title:'Zoom: FY 2026 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1585521/000158552126000026/zm-20260225ex991.htm',kind:'Filed disclosure',date:'2026-02-25'},
+  zoomPhone:{title:'Zoom Technical Library: Zoom Phone in Workplace',url:'https://library.zoom.com/zoom-workplace/zoom-phone/zoom-phone-bluepaper/user-experience/zoom-phone-in-the-zoom-workplace-app',kind:'Company'},
+  atlassian26:{title:'Atlassian: FY 2026 Form 10-K, revenue note',url:'https://www.sec.gov/Archives/edgar/data/1650372/000165037226000036/R22.htm',kind:'Filed disclosure',date:'2026-08-14'},
+  atlassianLetter:{title:'Atlassian: Q4 FY 2026 shareholder letter',url:'https://www.atlassian.com/blog/company-news/shareholder-letter-q4fy26',kind:'Company'},
+  figma25:{title:'Figma: Q4 and FY 2025 results',url:'https://investor.figma.com/news-events/news/news-details/2026/Figma-Announces-Fourth-Quarter-and-Fiscal-Year-2025-Financial-Results/default.aspx',kind:'Company'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -318,6 +328,72 @@ export const companyResearch: Record<string, Case> = {
     test:'Compare time to a published, complete listing for mobile sellers randomized into two flows. Follow up on corrections, time to sale and item-not-as-described reports.',
     guardrail:'Require the seller to check generated details. Track defects and returns instead of optimizing listing count alone.',
     metrics:[{name:'Quarterly gross merchandise volume',definition:'Value of paid eBay marketplace transactions, including shipping and taxes, before adjustment for returns or cancellations.',unit:'USD billion',caveat:'Converted from USD million. This is as-reported GMV, not eBay revenue or listing-tool-attributed sales.',observations:[{period:'Q4 2024',value:19.32,source:source.ebay25},{period:'Q4 2025',value:21.237,source:source.ebay25}]}],
+  },
+  google:{
+    title:'Help cloud customers move a model test into a supported workflow',
+    facts:[
+      {title:'Release production versions inside the cloud platform',text:'Google Cloud announced general availability of Gemini 2.5 Flash and Pro on Vertex AI, with different model options to fit different tasks.',sources:[source.vertex]},
+      {title:'Separate the cloud segment from a single service',text:'Alphabet reports Google Cloud revenue as a segment line. The filing figures do not itemize Vertex AI or these Gemini versions.',sources:[source.alphabet25]},
+    ],
+    interpretation:'A supported model release can make it easier for a company to deploy a prototype, but data controls, latency, and cost under load are separate hurdles.',
+    test:'Measure how often an eligible team completes a pre-production evaluation and then reaches a stable launch over eight weeks, comparing guided and existing setup flows.',
+    guardrail:'Track quality on held-out tasks, cost per accepted result, latency and availability. Do not count test calls as production adoption.',
+    metrics:[{name:'Google Cloud segment revenue',definition:'Alphabet’s reported Google Cloud revenue from contracts with customers.',unit:'USD billion',caveat:'Converted from USD million. This is a segment measure and does not isolate Google Cloud Platform, Workspace or Vertex AI revenue.',observations:[{period:'Calendar 2024',value:43.229,source:source.alphabet25},{period:'Calendar 2025',value:58.705,source:source.alphabet25}]}],
+  },
+  microsoft:{
+    title:'Make company controls part of building with multiple models',
+    facts:[
+      {title:'Put enterprise controls in the build environment',text:'Microsoft’s annual report describes Foundry as an environment that brings models, knowledge, tools and enterprise controls together.',sources:[source.msft26]},
+      {title:'Cloud revenue spans products and reporting segments',text:'Microsoft’s cloud revenue metric includes Azure and other cloud services, Microsoft 365 Commercial cloud, Dynamics 365 and the commercial portion of LinkedIn.',sources:[source.msftMetrics]},
+    ],
+    interpretation:'A shared environment can shorten integration work. Its value depends on whether teams can compare models and manage access without creating a new approval bottleneck.',
+    test:'Time how long eligible teams take to reach their first approved evaluation using a project template versus existing documentation. Track whether monitoring is active after deployment.',
+    guardrail:'Require the same policy checks for both groups. Monitor unexpected data access and regressions, and do not attribute the cloud total to Foundry.',
+    metrics:[{name:'Microsoft Cloud revenue',definition:'Microsoft’s company-defined commercial cloud revenue metric across named services.',unit:'USD billion',caveat:'Reported to one decimal place. This is wider than Azure and has a different definition from peers’ financial reporting segments.',observations:[{period:'FY ended Jun 2025',value:168.9,source:source.msftMetrics},{period:'FY ended Jun 2026',value:214.4,source:source.msftMetrics}]}],
+  },
+  salesforce:{
+    title:'Distinguish an automation deal from useful work in production',
+    facts:[
+      {title:'Report deals and production accounts as different milestones',text:'Salesforce’s FY 2026 release reported both Agentforce deals closed since launch and a separate change in accounts using Agentforce in production.',sources:[source.salesforce26]},
+      {title:'Interpret combined platform figures with their scope',text:'The company included Informatica Cloud in its reported Agentforce and Data 360 combined ARR figure. That combined figure is not Agentforce-only ARR.',sources:[source.salesforce26]},
+    ],
+    interpretation:'Signing a deal or turning on an agent does not say whether it reliably completes a useful customer operation. Time to approved, repeatable use is a different milestone.',
+    test:'Compare deployment support on a single low-risk service workflow. Track days to the first approved production outcome and the share with correct repeat outcomes at 30 days.',
+    guardrail:'Review errors and human escalations. Never treat system actions performed or contracts signed as proof of correct completion.',
+    metrics:[{name:'Annual total revenue',definition:'Salesforce’s reported total consolidated revenue across its fiscal year.',unit:'USD billion',caveat:'Converted from USD million. Acquisition and other product revenues are included as reported; this is not an Agentforce metric.',observations:[{period:'FY ended Jan 2025',value:37.895,source:source.salesforce26},{period:'FY ended Jan 2026',value:41.525,source:source.salesforce26}]}],
+  },
+  zoom:{
+    title:'Bring everyday phone work into the place teams already collaborate',
+    facts:[
+      {title:'Support calls and shared phone workflows in Zoom Workplace',text:'Zoom’s technical library documents calls, voicemail, shared lines and messaging inside the app’s Phone tab.',sources:[source.zoomPhone]},
+      {title:'Do not use total revenue as a phone adoption metric',text:'Zoom reports consolidated revenue and enterprise and online revenue measures. The consolidated figure does not isolate Zoom Phone.',sources:[source.zoom26]},
+    ],
+    interpretation:'Using a common app can reduce the time spent switching context. It matters whether the new workflow handles routing, missed calls and handoffs at least as reliably as the old one.',
+    test:'Compare time from missed shared-line call to follow-up at otherwise similar offices before and after a staged rollout. Track adoption only among trained users with the same workflows.',
+    guardrail:'Monitor missed calls, escalation failures and user corrections. Check permissions and consent before enabling recording or automated call summaries.',
+    metrics:[{name:'Annual total revenue',definition:'Consolidated revenue for Zoom’s disclosed fiscal year.',unit:'USD billion',caveat:'Converted from USD thousands and rounded. Company-wide revenue is not Zoom Phone sales or use.',observations:[{period:'FY ended Jan 2025',value:4.665,source:source.zoom26},{period:'FY ended Jan 2026',value:4.869,source:source.zoom26}]}],
+  },
+  atlassian:{
+    title:'Separate cloud migration from steady use of cloud workflows',
+    facts:[
+      {title:'Cloud and Data Center are different deployment options',text:'Atlassian’s filing describes its hosted Cloud offering and on-premises Data Center offering, and describes the Data Center phase-out plan.',sources:[source.atlassian26]},
+      {title:'Do not treat adoption-cohort differences as an experiment',text:'Atlassian reported differences in Jira and Confluence activity between Rovo adopters and non-adopters. These are reported cohort comparisons, not randomized findings.',sources:[source.atlassianLetter]},
+    ],
+    interpretation:'Moving a workload can raise cloud revenue before users find extra value in cloud features. Teams choosing to adopt Rovo may already differ in their tool use.',
+    test:'After migration, compare whether matched teams complete an agreed workflow with and without a trial of a cloud-only feature. Record baseline activity and exclude the migration week from the treatment window.',
+    guardrail:'Watch data access, missing history, failed automations and rework. Do not count licenses migrated as evidence of engaged users.',
+    metrics:[{name:'Annual cloud deployment revenue',definition:'Revenue reported for Atlassian’s Cloud deployment option.',unit:'USD billion',caveat:'Converted from USD thousands and rounded. Does not measure Jira only, Rovo sales or migration successes.',observations:[{period:'FY ended Jun 2025',value:3.447,source:source.atlassian26},{period:'FY ended Jun 2026',value:4.411,source:source.atlassian26}]}],
+  },
+  figma:{
+    title:'Help teams move from a design to a prototype they can still edit',
+    facts:[
+      {title:'Report how design and prototyping users overlap',text:'Figma reported that more than 80% of weekly active Figma Make users on Full seats also used Figma Design in Q4 2025. The reported overlap is limited to that subgroup.',sources:[source.figma25]},
+      {title:'Use company revenue as context, not as a measure of Make',text:'Figma reports total revenue and product engagement separately. Its financial release does not give standalone revenue for Figma Make.',sources:[source.figma25]},
+    ],
+    interpretation:'A prototype can be useful sooner when it starts from existing design work. Overlap does not prove a shorter handoff or that someone new joined the product.',
+    test:'Compare time from approved design to a prototype reviewed by engineering for similar projects. Include changes required after review and whether the next teammate can edit it.',
+    guardrail:'Track inaccessible prototypes and invalid assumptions about source files. Do not count a generated first draft as a completed project.',
+    metrics:[{name:'Annual total revenue',definition:'Figma’s consolidated annual revenue from its disclosed income statement.',unit:'USD billion',caveat:'Converted from USD thousands and rounded. This does not isolate Design, Make, or any type of user seat.',observations:[{period:'Calendar 2024',value:0.749,source:source.figma25},{period:'Calendar 2025',value:1.056,source:source.figma25}]}],
   },
 };
 

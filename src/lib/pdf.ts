@@ -119,8 +119,11 @@ export function generateCompanyReport(company: Dossier, type: ReportType, now = 
     } else {
       if (!company.claims.length && !study) line('No claim citations recorded. Treat this dossier as a research starting point.');
       company.claims.forEach(c => {
-        line(`${c.claimText} [${c.evidenceStatus} | Confidence: ${c.confidence}]`);
-        c.sources.forEach(({source}) => link(`${source.title}${source.accessedAt ? ` (retrieved ${source.accessedAt.toISOString().slice(0,10)})` : ''}`, source.url));
+        line(`${c.claimText} [${c.sources.length ? `${c.evidenceStatus} | Confidence: ${c.confidence}` : "No citation recorded"}${c.verificationStatus === "disputed" ? " | disputed" : ""}]`);
+        c.sources.forEach(({source,supportingContext}) => {
+          link(`${source.title}${source.accessedAt ? ` (retrieved ${source.accessedAt.toISOString().slice(0,10)})` : ''}`, source.url);
+          if (supportingContext) line(supportingContext);
+        });
       });
     }
     line('For product research and education, not investment advice.');

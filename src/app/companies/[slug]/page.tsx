@@ -1,3 +1,5 @@
+import { researchCase } from "@/data/company-research";
+import { CaseAnalysis, CaseMetrics } from "@/components/company-research-panels";
 import { notFound } from "next/navigation";
 import { loadDossier, type Dossier } from "@/server/dossier";
 import { Evidence, BrokerageResearch, ResearchNote } from "@/components/brokerage-research";
@@ -20,6 +22,7 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
   const company = await loadDossier(slug);
   if (!company) notFound();
   const note = Object.hasOwn(fieldNotes, slug) ? fieldNotes[slug] : undefined;
+  const study = researchCase(slug);
 
   const timelineByYear: Record<string, typeof company.timelineEvents> = {};
   for (const e of company.timelineEvents) {
@@ -143,8 +146,9 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
             <p className="text-sm text-muted-foreground">{zerodha.origin}</p>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2">{zerodha.milestones.map(m => <li className="rounded-lg border border-border p-3" key={m.title}><p className="text-xs text-primary">{m.period}</p><h4 className="font-semibold">{m.title}</h4><p className="text-sm text-muted-foreground">{m.text}</p><Evidence cite={m.source} /></li>)}</ol>
           </section>}
-          {note && <article className="mb-4 space-y-2 rounded-xl border border-primary/20 bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">{note.kind ?? 'Primary company source'}</p><h3 className="font-display text-lg font-semibold">{note.title}</h3><p className="text-muted-foreground">{note.observation}</p><a className="text-sm text-primary underline" href={note.url} target="_blank" rel="noreferrer">{note.source}</a>{slug === 'groww' && <a className="block text-sm text-primary underline" href={growwListing.url} target="_blank" rel="noreferrer">{growwListing.name}</a>}<p className="text-sm"><strong>PM research question:</strong> {note.question}</p></article>}
-          {slug !== "zerodha" && <OverviewTab company={company} timelineByYear={timelineByYear} />}
+          {study && <CaseAnalysis study={study} />}
+          {!study && note && <article className="mb-4 space-y-2 rounded-xl border border-primary/20 bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">{note.kind ?? 'Primary company source'}</p><h3 className="font-display text-lg font-semibold">{note.title}</h3><p className="text-muted-foreground">{note.observation}</p><a className="text-sm text-primary underline" href={note.url} target="_blank" rel="noreferrer">{note.source}</a>{slug === 'groww' && <a className="block text-sm text-primary underline" href={growwListing.url} target="_blank" rel="noreferrer">{growwListing.name}</a>}<p className="text-sm"><strong>PM research question:</strong> {note.question}</p></article>}
+          {slug !== "zerodha" && !study && <OverviewTab company={company} timelineByYear={timelineByYear} />}
         </TabsContent>
         <TabsContent value="story" className="border-none">
           {slug === "zerodha" ? <ResearchNote title="Why Zerodha started" text={zerodha.origin} category="Company reported" cites={["philosophy"]} /> : <StoryTab company={company} />}
@@ -157,6 +161,7 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
         </TabsContent>
         <TabsContent value="strategy" className="border-none">
           {slug === "zerodha" && <div className="mb-3"><ResearchNote title="A practical comparison" text={zerodha.positioning} category="PM analysis · interpretation" /></div>}
+          {study && <div className="mb-4"><CaseAnalysis study={study} /></div>}
           <StrategyTab company={company} />
         </TabsContent>
         <TabsContent value="decisions" className="border-none">
@@ -167,8 +172,9 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
         </TabsContent>
         <TabsContent value="metrics" className="border-none">
           <div className="mb-3 flex justify-end"><a className="text-sm text-primary underline underline-offset-4" href={`/api/reports/download/${company.slug}/pm-metrics`}>Download metrics PDF</a></div>
+          {study && <div className="mb-4"><CaseMetrics study={study} /></div>}
           {note && <section className="mb-4 space-y-2 rounded-xl border border-border bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">Suggested metric · not company data</p><h3 className="font-semibold">{note.metric}</h3><p className="text-sm">{note.formula}</p><p className="text-sm text-muted-foreground">{note.caution}</p></section>}
-          {slug === "zerodha" ? <BrokerageResearch /> : <MetricsTab company={company} />}
+          {slug === "zerodha" ? <BrokerageResearch /> : !study && <MetricsTab company={company} />}
         </TabsContent>
       </Tabs>
     </div>

@@ -15,6 +15,17 @@ const source = {
   netflixFY: { title: 'Netflix FY 2025 shareholder letter, filed with the SEC', url: 'https://www.sec.gov/Archives/edgar/data/1065280/000106528026000033/ex991_q425.htm', kind: 'Filed disclosure', date: '2026-01-20' },
   netflixAds: { title: 'Netflix: US ad-supported plan launch', url: 'https://about.netflix.com/en/news/our-newest-plan-now-available-us', kind: 'Company', date: '2022-11-03' },
   netflixVerge: { title: 'The Verge: Netflix’s ad-supported plan launches', url: 'https://www.theverge.com/2022/11/3/23437895/netflix-basic-with-ads-subscription-tier-live-purchase', kind: 'Independent reporting', date: '2022-11-03' },
+  spotify24:{title:'Spotify: Q4 2024 results',url:'https://newsroom.spotify.com/2025-02-04/spotify-reports-fourth-quarter-2024-earnings/',kind:'Company',date:'2025-02-04'},
+  spotify25:{title:'Spotify: Q4 2025 results',url:'https://newsroom.spotify.com/2026-02-10/spotify-q4-2025-earnings/',kind:'Company',date:'2026-02-10'},
+  spotifyWrapped:{title:'Spotify: 2025 Wrapped product release',url:'https://newsroom.spotify.com/2025-12-03/2025-wrapped-user-experience/',kind:'Company',date:'2025-12-03'},
+  uber25:{title:'Uber: Q4 and full-year 2025 results',url:'https://investor.uber.com/news-events/news/press-release-details/2026/Uber-Announces-Results-for-Fourth-Quarter-and-Full-Year-2025/',kind:'Company',date:'2026-02-04'},
+  uberOne:{title:'Uber: U.S. Uber One membership update',url:'https://www.uber.com/us/en/blog/new-benefits-for-uber-one-members-2025/',kind:'Company',date:'2025-10-07'},
+  door25:{title:'DoorDash: Q4 and full-year 2025 results',url:'https://ir.doordash.com/news/news-details/2026/DoorDash-Releases-Fourth-Quarter-and-Full-Year-2025-Financial-Results/',kind:'Company'},
+  snow26:{title:'Snowflake: FY 2026 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1640147/000162828026011631/fy2026q4earnings.htm',kind:'Filed disclosure',date:'2026-02-25'},
+  gitlab26:{title:'GitLab: Fourth-quarter and full-year FY 2026 results',url:'https://ir.gitlab.com/news/news-details/2026/GitLab-Reports-Fourth-Quarter-and-Full-Year-Fiscal-Year-2026-Financial-Results-Board-of-Directors-Authorizes-400-million-for-Share-Repurchase-Program/default.aspx',kind:'Company'},
+  duo:{title:'GitLab: General availability of Duo with Amazon Q',url:'https://ir.gitlab.com/news/news-details/2025/GitLab-Announces-the-General-Availability-of-GitLab-Duo-with-Amazon-Q/default.aspx',kind:'Company',date:'2025-04-17'},
+  hub25:{title:'HubSpot: FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1404655/000119312526046563/hubs-ex99_1.htm',kind:'Filed disclosure',date:'2026-02-11'},
+  breeze:{title:'HubSpot: Breeze Agents and Studio product walkthrough',url:'https://www.hubspot.com/company-news/build-your-ai-team',kind:'Company'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -86,6 +97,76 @@ export const companyResearch: Record<string, Case> = {
       {name:'Annual revenue',definition:'Consolidated revenue from the annual income statement, rounded here to three decimal places in USD billions.',unit:'USD billion',caveat:'Revenue at company level does not isolate any single plan.',observations:[{period:'Calendar 2024',value:39.001,source:source.netflixFY},{period:'Calendar 2025',value:45.183,source:source.netflixFY}]},
     ],
   },
+  spotify:{
+    title:'Turn a year of listening into something listeners want to share',
+    facts:[
+      {title:'Give listeners a story about their own behavior',text:'Spotify’s 2025 Wrapped included personal listening summaries, share cards and Wrapped Party, an interactive experience with friends. It was available to eligible Free and Premium listeners.',sources:[source.spotifyWrapped]},
+      {title:'Separate audience reach from paid accounts',text:'Spotify reported both monthly active users and Premium subscribers for its Q4 releases. Neither figure by itself shows how many listeners subscribed or returned because of Wrapped.',sources:[source.spotify24,source.spotify25]},
+    ],
+    interpretation:'Personal data can make a recap feel worth sending to a friend. Distribution through those shares is plausible; the published figures do not measure incremental installs or subscriptions from that loop.',
+    test:'Measure recap completion, shares per eligible listener and verified installs via the share flow, then check 30-day activity and paid conversion by acquisition cohort.',
+    guardrail:'Do not count reach as retention. Preserve audience choice over which activity to share and record the rate of privacy or sharing complaints.',
+    metrics:[
+      {name:'Monthly active users',definition:'Spotify’s reported monthly active audience at each Q4 reporting point.',unit:'million users',caveat:'Q4 reporting snapshots, not annual unique listeners or a Wrapped participant count.',observations:[{period:'Q4 2024',value:675,source:source.spotify24},{period:'Q4 2025',value:751,source:source.spotify25}]},
+      {name:'Premium subscribers',definition:'Spotify’s reported count of Premium subscribers at each Q4 reporting point.',unit:'million subscribers',caveat:'Not a conversion rate. The subscriber and MAU totals do not describe a matched cohort.',observations:[{period:'Q4 2024',value:263,source:source.spotify24},{period:'Q4 2025',value:290,source:source.spotify25}]},
+    ],
+  },
+  uber:{
+    title:'Bundle frequent and occasional jobs in one membership',
+    facts:[
+      {title:'Offer benefits across trips and deliveries',text:'Uber describes its U.S. Uber One membership as covering eligible rides and Uber Eats orders, including grocery delivery.',sources:[source.uberOne]},
+      {title:'Measure completed activity across the platform',text:'Uber reports trips and Gross Bookings for the year. Its bookings definition includes mobility, delivery, and freight revenue; these measures are not counts or revenues for Uber One.',sources:[source.uber25]},
+    ],
+    interpretation:'A bundle can give riders a reason to try delivery, or delivery customers a reason to ride. The risk is paying incentives for behavior that heavy customers would have done anyway.',
+    test:'Compare incremental second-category trips or orders for eligible members, taking account of how often they used either category before joining.',
+    guardrail:'Track contribution after credits, on-time delivery and reliability. Report geography and category separately.',
+    metrics:[{name:'Annual trips',definition:'Uber’s company-reported count of completed mobility rides and delivery orders.',unit:'billion trips',caveat:'Converted from millions. This platform-wide measure does not isolate membership usage or unique users.',observations:[{period:'Calendar 2024',value:11.273,source:source.uber25},{period:'Calendar 2025',value:13.567,source:source.uber25}]}],
+  },
+  doordash:{
+    title:'Grow beyond restaurant orders without losing delivery quality',
+    facts:[
+      {title:'Expand the categories people can order from',text:'DoorDash reported bringing more new U.S. customers into grocery and retail in Q4 2025 and reported early engagement in newer cohorts.',sources:[source.door25]},
+      {title:'Separate organic growth from an acquisition',text:'DoorDash said reported Q4 total orders rose 32% year over year. The company also published a 20% increase when excluding Deliveroo.',sources:[source.door25]},
+    ],
+    interpretation:'Groceries can add another reason to come back between restaurant orders. A larger order count may still hide lower quality, more substitutions, or higher costs on certain baskets.',
+    test:'Compare repeat grocery orders by availability and product category, then pair repeat usage with order contribution and customer complaints.',
+    guardrail:'Segment out newly acquired markets and flag stockouts, substitutions and refunds separately from completed orders.',
+    metrics:[{name:'Total quarterly orders',definition:'Orders completed through DoorDash marketplaces and its Commerce Platform during the quarter.',unit:'million orders',caveat:'Q4 2025 includes Deliveroo, unlike the earlier quarter. DoorDash reported 20% growth excluding it.',observations:[{period:'Q4 2024',value:685,source:source.door25},{period:'Q4 2025',value:903,source:source.door25}]}],
+  },
+  snowflake:{
+    title:'Align monetization with real workloads',
+    facts:[
+      {title:'Recognize product revenue as customers use the platform',text:'Snowflake describes product revenue as primarily driven by compute, storage and transfer consumption, rather than simply by the duration or value of signed contracts.',sources:[source.snow26]},
+      {title:'Separate usage revenue from professional services',text:'Snowflake separately reports product revenue and revenue from professional services and other activities.',sources:[source.snow26]},
+    ],
+    interpretation:'Usage pricing can make it easier to try small workloads, but the team must help customers turn experiments into useful recurring jobs and avoid unexpected bills.',
+    test:'Measure time to first successful production workload, repeated workload use, and spend across comparable cohorts of new production accounts.',
+    guardrail:'Pair consumption with workload reliability and billing disputes. More spend is not always more value.',
+    metrics:[{name:'Annual product revenue',definition:'Snowflake’s revenue from platform consumption and related product activity, excluding professional services and other revenue.',unit:'USD billion',caveat:'Converted from USD thousands and rounded; these are product revenue values, not contracted future spend or ARR.',observations:[{period:'FY ended Jan 2025',value:3.462,source:source.snow26},{period:'FY ended Jan 2026',value:4.472,source:source.snow26}]}],
+  },
+  gitlab:{
+    title:'Put assistance in the workflow teams already use',
+    facts:[
+      {title:'Embed a partner offering inside the development platform',text:'In April 2025, GitLab announced general availability of GitLab Duo with Amazon Q for its Ultimate self-managed bundle.',sources:[source.duo]},
+      {title:'Measure company and customer growth separately',text:'GitLab reports total revenue and dollar-based net retention as distinct measures. Neither disclosure isolates the effect of this integration.',sources:[source.gitlab26]},
+    ],
+    interpretation:'Starting from an existing merge request or issue may cut the cost of switching tools. That benefit matters only if the resulting work is correct and developers can review it without extra effort.',
+    test:'Compare time to accepted resolution, rejected changes and review time for similar requests, segmented by workload and team size.',
+    guardrail:'Measure successful reviewed outcomes, not generated text or code volume. Follow up on rework and later defects.',
+    metrics:[{name:'Annual total revenue',definition:'GitLab’s reported consolidated revenue for each fiscal year.',unit:'USD million',caveat:'Converted from USD thousands. Company-wide revenue does not show sales attributable to Duo.',observations:[{period:'FY ended Jan 2025',value:759.249,source:source.gitlab26},{period:'FY ended Jan 2026',value:955.224,source:source.gitlab26}]}],
+  },
+  hubspot:{
+    title:'Move assistance from content suggestions into shared customer work',
+    facts:[
+      {title:'Let teams configure assistants within their work',text:'HubSpot introduced an expanded set of Breeze agents and assistants, including Breeze Studio for setting up agents.',sources:[source.breeze]},
+      {title:'Keep product usage distinct from company results',text:'HubSpot’s 2025 filing separates subscription revenue from professional services and other revenue; it does not attribute the year’s total revenue to Breeze.',sources:[source.hub25]},
+    ],
+    interpretation:'Embedding assistance in an existing customer workflow can lower setup friction. Teams still need clear accountability for what an automated step approves, writes or sends.',
+    test:'Pick one authorized internal workflow and measure time to completed, reviewed work against a comparable team using the same inputs without automation.',
+    guardrail:'Track how often people have to undo or correct an action, and how often a required approval was bypassed.',
+    metrics:[{name:'Annual total revenue',definition:'HubSpot’s consolidated annual revenue from subscriptions and professional services and other revenue.',unit:'USD billion',caveat:'Converted from USD thousands and rounded. This does not isolate CRM or Breeze-specific revenue.',observations:[{period:'Calendar 2024',value:2.628,source:source.hub25},{period:'Calendar 2025',value:3.131,source:source.hub25}]}],
+  },
+
 };
 
 export function researchCase(slug: string) {

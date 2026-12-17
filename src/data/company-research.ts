@@ -69,6 +69,20 @@ const source = {
   nokiaSegments:{title:'Nokia: FY 2025 Form 20-F, net sales by segment and region',url:'https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/R72.htm',kind:'Filed disclosure'},
   commerce25:{title:'Commerce.com: Q4 and FY 2025 results',url:'https://investors.bigcommerce.com/news-releases/news-release-details/commerce-announces-fourth-quarter-and-fiscal-year-2025-financial/',kind:'Company',date:'2026-02-12'},
   commerceRebrand:{title:'Commerce.com: Parent brand announcement',url:'https://investors.bigcommerce.com/news-releases/news-release-details/introducing-commerce-new-parent-brand-bigcommerce-feedonomics/',kind:'Company',date:'2025-07-31'},
+  canva24:{title:'Canva: 2024 year in review',url:'https://www.canva.com/newsroom/news/canva-2024-wrap/',kind:'Company'},
+  canva25:{title:'Canva: 2025 year in review',url:'https://www.canva.com/newsroom/news/canva-2025-wrap/',kind:'Company'},
+  notion100:{title:'Notion: Passing 100 million users',url:'https://www.notion.com/blog/100-million-of-you',kind:'Company',date:'2024-09-03'},
+  notion3:{title:'Notion: Introduction of Notion 3.0',url:'https://www.notion.com/blog/introducing-notion-3-0',kind:'Company',date:'2025-09-18'},
+  notionCNBC:{title:'CNBC: Notion introduces an agent inside its workspace',url:'https://www.cnbc.com/2025/09/18/notion-launches-ai-agent-as-it-crosses-500-million-in-annual-revenue.html',kind:'Independent reporting',date:'2025-09-18'},
+  databricks25:{title:'Databricks: Q3 2025 run-rate announcement',url:'https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-4-8b-revenue-run-rate-growing-55-year-over-year',kind:'Company',date:'2025-12-16'},
+  databricks26:{title:'Databricks: Q3 2026 run-rate announcement',url:'https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year',kind:'Company',date:'2026-12-16'},
+  github25:{title:'GitHub: Octoverse 2025',url:'https://blog.github.com/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/',kind:'Company'},
+  github26:{title:'GitHub: Octoverse 2026',url:'https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/',kind:'Company',date:'2026-10-28'},
+  slack21:{title:'Slack Technologies: FY 2021 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1764925/000176492521000043/pressreleaseq4fy21.htm',kind:'Filed disclosure',date:'2021-03-04'},
+  slackConnect:{title:'Slack: Collaboration with outside organizations using Connect',url:'https://slack.com/blog/collaboration/how-slack-uses-slack-connect',kind:'Company'},
+  upstox25:{title:'Upstox Securities Private Limited: FY 2025 MGT-7 annual return',url:'https://assets.upstox.com/website/Upstox-Securities-Private-Limited-FY-2024-25.pdf',kind:'Filed disclosure'},
+  upstoxFunds:{title:'Upstox: Mutual fund product announcement',url:'https://upstox.com/market-talk/mutual-funds-now-free-on-upstox/',kind:'Company'},
+  upstoxForbes:{title:'Forbes India: Upstox’s retail investing expansion',url:'https://www.forbesindia.com/article/w-power-2026/kavitha-subramanian-taking-finance-to-indias-heartland/2995315/1',kind:'Independent reporting'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -473,6 +487,72 @@ export const companyResearch: Record<string, Case> = {
     test:'Compare time to publish a correctly validated catalogue change across a storefront and one sales channel, with integration enabled versus the previous workflow.',
     guardrail:'Track mismatched prices, stale inventory and lost merchant control. Do not count the number of connected channels as proof of reliability.',
     metrics:[{name:'Parent subscription solutions revenue',definition:'Commerce.com’s annual consolidated subscription solutions revenue line.',unit:'USD million',caveat:'Converted from USD thousands. It is group revenue, not standalone BigCommerce revenue, ARR or merchant sales.',observations:[{period:'Calendar 2024',value:247.87,source:source.commerce25},{period:'Calendar 2025',value:255.623,source:source.commerce25}]}],
+  },
+  canva:{
+    title:'Move everyday design from individual work into a shared workspace',
+    facts:[
+      {title:'Expand what can happen in one place',text:'Canva’s 2025 recap describes the Creative Operating System as a shared foundation for its suite of design and content workflows.',sources:[source.canva25]},
+      {title:'Use the company’s audience checkpoints carefully',text:'Canva reports how many people use Canva per month in its year-end recaps. The disclosures do not measure cross-tool use or paid conversion.',sources:[source.canva24,source.canva25]},
+    ],
+    interpretation:'A familiar editor can make it easier for more teammates to contribute. The team still needs to finish and approve more work without creating duplicate versions.',
+    test:'Compare time from brief to approved reusable assets for similar teams using a shared template flow versus existing files. Follow up on reuse after the first project.',
+    guardrail:'Track brand-rule violations, duplicate versions and accessibility misses. Do not treat activity as paid adoption.',
+    metrics:[{name:'Reported monthly Canva audience checkpoints',definition:'Number of people Canva says use the product in a month.',unit:'million people',caveat:'Public rounded figures; 2024 was disclosed as more than 220 million. The 2025 recap gives a milestone, not a matched-cohort retention measure. Bars show published figures, not exact growth.',observations:[{period:'December 2024 threshold',value:220,source:source.canva24},{period:'2025 recap milestone',value:260,source:source.canva25}]}],
+  },
+  notion:{
+    title:'Let work happen where teams already keep pages and databases',
+    facts:[
+      {title:'Move beyond a text suggestion inside a page',text:'Notion 3.0 introduced an agent able to create pages, reports and databases within the workspace. CNBC reported the launch and the ability to customize the agent.',sources:[source.notion3,source.notionCNBC]},
+      {title:'Keep historical audience milestones separate from release adoption',text:'Notion reported its 100 million user milestone before the 3.0 release. That milestone cannot show usage or impact of the new agent.',sources:[source.notion100,source.notion3]},
+    ],
+    interpretation:'A workspace can make it easier to use the right context rather than copying information manually. Value depends on the user being able to review changes and keep private pages out of scope.',
+    test:'In a non-sensitive project, compare time to a reviewed project-status update for similar teams with and without the assisted workflow.',
+    guardrail:'Check source access, unsupported statements and unapproved edits. Count an update only after a person can confirm it.',
+    metrics:[{name:'Reported cumulative user milestones',definition:'Historical thresholds crossed according to Notion’s September 2024 retrospective.',unit:'million users',caveat:'Milestones, not exact user counts, monthly active users or paying accounts. Dates are as specific as the source allows.',observations:[{period:'Early 2020 threshold',value:1,source:source.notion100},{period:'August 2024 threshold',value:100,source:source.notion100}]}],
+  },
+  databricks:{
+    title:'Give enterprise tools a governed path to company data',
+    facts:[
+      {title:'Make governance part of how assistants access context',text:'Databricks described Genie and its governed context layer, Unity Ontology, as investment priorities in December 2026.',sources:[source.databricks26]},
+      {title:'Use run-rate thresholds instead of treating them as booked annual sales',text:'Databricks announced revenue run-rate thresholds in its Q3 updates in both years. They are company disclosures of a pace, not completed-year results.',sources:[source.databricks25,source.databricks26]},
+    ],
+    interpretation:'A tool can answer more useful questions when it understands business data, but only if it uses approved definitions and does not reveal information outside the user’s access.',
+    test:'In a controlled workspace, compare time to an approved answer on standard business questions with and without a governed context layer. Label questions with uncertain definitions separately.',
+    guardrail:'Measure incorrect joins, disputed interpretations, access-policy violations and analyst rework.',
+    metrics:[{name:'Reported revenue run-rate thresholds',definition:'Revenue run-rate amounts Databricks announced that it had surpassed during the nominated quarter.',unit:'USD billion',caveat:'Threshold disclosures from a private company. Bars show disclosed thresholds, not audited annual revenue, ARR or an exact ratio.',observations:[{period:'Q3 in Dec 2025 update',value:4.8,source:source.databricks25},{period:'Q3 in Dec 2026 update',value:8,source:source.databricks26}]}],
+  },
+  github:{
+    title:'Make review the durable step when more code starts with assistance',
+    facts:[
+      {title:'Keep drafting and reviewing distinct',text:'GitHub’s 2026 Octoverse describes more pull requests being started with an agent and distinguishes starting a change from the human work of review.',sources:[source.github26]},
+      {title:'Read platform reach as its own metric',text:'GitHub’s Octoverse reports developer milestones. These are not reports of monthly active people, Copilot seats or software quality.',sources:[source.github25,source.github26]},
+    ],
+    interpretation:'An easier first draft may create more work for reviewers if changes are larger or less reliable. Better tooling should make the patch, tests and review evidence easier to inspect.',
+    test:'Compare time to reviewed acceptance on a low-risk project, segmented by type of change. Measure review rounds and post-merge regressions alongside time.',
+    guardrail:'Keep required reviews and checks intact. Do not use raw patch volume as productivity or accept changes solely because they were generated quickly.',
+    metrics:[{name:'Developer reach thresholds',definition:'Number of developers GitHub said used its platform in its Octoverse releases.',unit:'million developers',caveat:'Thresholds, not exact counts or active users in a common period. Bars do not measure paid seats or the number of unique organizations.',observations:[{period:'Octoverse 2025 threshold',value:180,source:source.github25},{period:'Octoverse 2026 threshold',value:225,source:source.github26}]}],
+  },
+  slack:{
+    title:'Make a channel useful when the people working together have different employers',
+    facts:[
+      {title:'Use channels to connect across organizational boundaries',text:'Slack describes Connect as a way to extend channel-based messaging to external partners and customers.',sources:[source.slackConnect]},
+      {title:'Historical standalone results are not current Slack sales',text:'Slack’s FY 2021 filing showed revenue and a separate count of paid customers using Connect, in results before the Salesforce acquisition.',sources:[source.slack21]},
+    ],
+    interpretation:'A shared space can reduce attachment copies and repeated status questions. Teams need to know who is in the room and what happens when a partner leaves.',
+    test:'Compare time to obtain reviewed feedback on an external project between shared channels and the previous communication flow, across similar projects.',
+    guardrail:'Audit who can read a file, what happens after removal and whether the recipient is clear. Track unwanted external disclosures.',
+    metrics:[{name:'Slack standalone annual revenue',definition:'Slack Technologies total revenue in the pre-acquisition fiscal years shown.',unit:'USD million',caveat:'Converted from USD thousands. These are historical standalone results, not Salesforce segment revenue or current Slack product sales.',observations:[{period:'FY ended Jan 2020',value:630.422,source:source.slack21},{period:'FY ended Jan 2021',value:902.61,source:source.slack21}]}],
+  },
+  upstox:{
+    title:'Create a distinct path for a customer who is investing rather than trading',
+    facts:[
+      {title:'Offer mutual fund access alongside the brokerage',text:'Upstox published a mutual fund product announcement, and Forbes India profiled the company’s expansion from trading infrastructure to consumers.',sources:[source.upstoxFunds,source.upstoxForbes]},
+      {title:'Use the statutory figure at the entity level',text:'Upstox Securities Private Limited’s annual return gives turnover under the Companies Act for the entity. It does not break out conversion, retention or mutual fund usage.',sources:[source.upstox25]},
+    ],
+    interpretation:'Someone opening a trading account and someone planning a recurring investment may need different guidance. Using one funnel for both can hide whether either is working.',
+    test:'Compare completion of a clearly explained first recurring investment setup with and without a separate beginner flow. Check repeat contributions and service requests.',
+    guardrail:'Do not optimize trading frequency or promote unsuitable products. Keep costs, mandates and cancellation easy to understand.',
+    metrics:[{name:'Upstox Securities entity turnover',definition:'Turnover as defined in the Companies Act and disclosed on the named entity’s MGT-7 annual return.',unit:'INR billion',caveat:'Converted from INR and rounded. Single verified observation for this scope, not a trend. This is not the parent group’s consolidated operating revenue.',observations:[{period:'FY ended Mar 2025',value:11.776,source:source.upstox25}]}],
   },
 };
 

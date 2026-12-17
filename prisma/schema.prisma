@@ -140,6 +140,7 @@ model User {
   collections   UserCollection[]
   comparisons   SavedComparison[]
   reports       Report[]
+  reportSnapshots ReportSnapshot[]
   researchEdits ResearchEdit[]
 
   @@index([email])
@@ -541,10 +542,26 @@ model Report {
 
   user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  snapshot ReportSnapshot?
 
   @@index([userId])
   @@index([companyId])
   @@index([status])
+}
+
+model ReportSnapshot {
+  reportId    String   @id
+  ownerId     String
+  companyName String
+  fileName    String
+  contents    Bytes
+  sha256      String
+  createdAt   DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  owner  User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
 }
 
 model ResearchEdit {

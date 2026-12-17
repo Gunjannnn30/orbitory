@@ -137,6 +137,7 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
           <TabsTrigger value="decisions">Decisions</TabsTrigger>
           <TabsTrigger value="failures">Failures</TabsTrigger>
           <TabsTrigger value="metrics">Metrics</TabsTrigger>
+          {company.claims.length > 0 && <TabsTrigger value="sources">Evidence</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="overview" className="border-none">
@@ -176,6 +177,19 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
           {note && <section className="mb-4 space-y-2 rounded-xl border border-border bg-card p-5"><p className="text-xs uppercase tracking-wider text-primary">Suggested metric · not company data</p><h3 className="font-semibold">{note.metric}</h3><p className="text-sm">{note.formula}</p><p className="text-sm text-muted-foreground">{note.caution}</p></section>}
           {slug === "zerodha" ? <BrokerageResearch /> : !study && <MetricsTab company={company} />}
         </TabsContent>
+        {company.claims.length > 0 && <TabsContent value="sources" className="space-y-3 border-none">
+          <h2 className="font-display text-xl font-semibold">Claims and evidence</h2>
+          <p className="text-sm text-muted-foreground">Check each citation against the specific claim it supports.</p>
+          {company.claims.map(claim => <article key={claim.id} className="space-y-2 rounded-xl border border-border bg-card p-4">
+            <p className="text-xs uppercase tracking-wide text-primary">{claim.sources.length ? claim.evidenceStatus.toLowerCase() : 'No citation recorded'}{claim.sources.length > 0 && ` · ${claim.confidence.toLowerCase()} confidence`}{claim.verificationStatus === 'disputed' && ' · disputed'}</p>
+            <h3 className="font-semibold">{claim.claimText}</h3>
+            <ul className="space-y-2">{claim.sources.map(({source,supportingContext}) => <li key={source.id} className="text-sm">
+              {/^https?:\/\//i.test(source.url) ? <a className="text-primary underline underline-offset-4" href={source.url} target="_blank" rel="noreferrer">{source.title}</a> : <span>{source.title}</span>}
+              <span className="ml-2 text-xs text-muted-foreground">{[source.publisher,source.publishedAt && `Published ${source.publishedAt.toISOString().slice(0,10)}`,source.accessedAt && `Retrieved ${source.accessedAt.toISOString().slice(0,10)}`].filter(Boolean).join(' · ')}</span>
+              {supportingContext && <p className="text-muted-foreground">{supportingContext}</p>}
+            </li>)}</ul>
+          </article>)}
+        </TabsContent>}
       </Tabs>
     </div>
   );

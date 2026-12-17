@@ -95,6 +95,14 @@ const source = {
   dockerSetup:{title:'Docker: Developer onboarding and administration',url:'https://www.docker.com/blog/how-docker-streamlines-the-onboarding-process-and-sets-up-developers-for-success/',kind:'Company'},
   webflowGSAP:{title:'Webflow: Acquisition of GreenSock',url:'https://webflow.com/blog/webflow-acquires-gsap',kind:'Company',date:'2024-10-15'},
   webflowIX:{title:'Webflow: Visual Interactions powered by GSAP',url:'https://webflow.com/blog/webflow-interactions-with-gsap',kind:'Company'},
+  airtableOmni:{title:'Airtable: Omni app building',url:'https://www.airtable.com/platform/app-building',kind:'Company'},
+  airtableGuide:{title:'Airtable: Platform overview and adoption',url:'https://www.airtable.com/guides/start/what-is-airtable',kind:'Company'},
+  wooPayments:{title:'Woo: Mastercard partnership and platform reach',url:'https://woocommerce.com/posts/woo-mastercard-partnership-2025/',kind:'Company',date:'2025-12-09'},
+  wooPlatform:{title:'Woo: WordPress ecommerce platform',url:'https://woocommerce.com/wordpress-ecommerce/',kind:'Company'},
+  wework25:{title:'WeWork: 2025 Member Year in Review',url:'https://www.wework.com/newsroom/how-the-world-worked-in-2025-new-data-from-weworks-global-member-year-in-review-report-signals-a-permanent-shift-to-flex-for-companies-of-one-or-1000-plus',kind:'Company',date:'2025-12-15'},
+  weworkTurn:{title:'WeWork: Restructuring and 2025 turnaround award',url:'https://www.wework.com/newsroom/wework-recognized-with-2025-turnaround-management-association-award',kind:'Company'},
+  quibiReach:{title:'Reuters: Quibi CEO’s first-week download figure',url:'https://www.reuters.com/article/us-television-quibi/quick-hit-streaming-service-quibi-reports-1-7-million-downloads-in-first-week-idUSKCN21V1TY/',kind:'Independent reporting',date:'2020-04-13'},
+  quibiShutdown:{title:'USA Today: Quibi winds down six months after launch',url:'https://www.usatoday.com/story/tech/2020/10/21/video-streaming-service-quibi-reportedly-close-after-six-months/3718487001/',kind:'Independent reporting',date:'2020-10-21'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -631,6 +639,50 @@ export const companyResearch: Record<string, Case> = {
     test:'Compare time to build and review an accessible interaction using the visual builder and the existing team workflow, across equivalent pages.',
     guardrail:'Test reduced-motion behavior, keyboard access and mobile load performance. Do not count animations published as successful outcomes by themselves.',
     metrics:[{name:'Reported organizations powered by Webflow, threshold',definition:'Lower-bound company milestone in Webflow’s GreenSock acquisition announcement.',unit:'thousand organizations',caveat:'Single public threshold with no aligned follow-up in this series. It is not paid seats, unique sites or active users.',observations:[{period:'October 2024 threshold',value:300,source:source.webflowGSAP}]}],
+  },
+  airtable:{
+    title:'Make a first draft of an internal app easier to review and adopt',
+    facts:[
+      {title:'Generate a draft around a team’s own data',text:'Airtable describes Omni as able to create schemas, link records, build interfaces and draft automations for review.',sources:[source.airtableOmni]},
+      {title:'Do not count every Airtable organization as an Omni deployment',text:'Airtable’s platform guide describes overall organization-level adoption, without attributing that count to Omni.',sources:[source.airtableGuide]},
+    ],
+    interpretation:'Starting with a draft can reduce the cost of building an internal tool. It only helps if the team can inspect its schema, access rules and behavior before relying on it.',
+    test:'Compare time to a reviewed internal approval tracker, including the time spent fixing requirements and validating access, versus the team’s existing build flow.',
+    guardrail:'Keep automations off until reviewed and track incorrect approvals, unsent notices and records visible to the wrong people.',
+    metrics:[{name:'Reported organizations using Airtable, threshold',definition:'Adoption threshold stated in Airtable’s product guide.',unit:'thousand organizations',caveat:'Single vendor milestone, not an exact count, a historical trend, paying accounts or Omni deployments. The guide does not specify a measurement window.',observations:[{period:'Guide checked Dec 2026',value:300,source:source.airtableGuide}]}],
+  },
+  woocommerce:{
+    title:'Give merchants more checkout options without making setup harder',
+    facts:[
+      {title:'Extend checkout through a payments partner',text:'Woo announced a Mastercard partnership for merchants in EMEA, describing access to its payment gateway and local acquirers. The announcement is not proof that every merchant can use every option.',sources:[source.wooPayments]},
+      {title:'Keep a WordPress commerce platform distinct from a payment provider',text:'WooCommerce is a commerce plugin for WordPress. Its store count is not a count of merchants using one payment partner.',sources:[source.wooPlatform,source.wooPayments]},
+    ],
+    interpretation:'Coverage for relevant local payment options can reduce failed attempts. Additional configuration may offset that gain if it makes setup, reconciliation or customer support harder.',
+    test:'For comparable eligible merchants, measure checkout completion and successful settlement when a relevant local payment option is added. Segment by geography and device.',
+    guardrail:'Track failed settlement, chargebacks, accessibility and merchant support volume. Do not count a plugin installation as a completed sale.',
+    metrics:[{name:'Reported online stores powered by WooCommerce, threshold',definition:'Store reach milestone in Woo’s December 2025 announcement.',unit:'million stores',caveat:'A vendor threshold, not an exact count or active checkout volume. It is not interchangeable with WordPress plugin installations or the partner’s merchant accounts.',observations:[{period:'December 2025 threshold',value:4,source:source.wooPayments}]}],
+  },
+  wework:{
+    title:'Give members a flexible place to work without ignoring site economics',
+    facts:[
+      {title:'Resolve financing separately from operating the service',text:'WeWork described its court-confirmed restructuring and continued operations. Its 2025 review describes usage across its flexible workspace network.',sources:[source.weworkTurn,source.wework25]},
+      {title:'Measure how members use a space separately from contracts',text:'The December 2025 review reports meeting hours alongside a member base and location count, giving different views of use and scale.',sources:[source.wework25]},
+    ],
+    interpretation:'Flexible meeting space can help hybrid teams avoid paying for unused space. That does not guarantee a specific location can cover rent and other fixed costs.',
+    test:'For comparable buildings, compare completed bookings and repeat use after a change in meeting-room discovery. Analyze peak and off-peak periods separately.',
+    guardrail:'Track double bookings, accessibility and contribution after site costs. Do not treat network totals as same-location profitability.',
+    metrics:[{name:'Meeting hours logged by members',definition:'Aggregate logged meeting hours cited in WeWork’s 2025 year-in-review release.',unit:'million hours',caveat:'Rounded company-wide activity. The December release does not provide an aligned prior period or establish annual profitability or occupancy.',observations:[{period:'2025 member review',value:2.6,source:source.wework25}]}],
+  },
+  quibi:{
+    title:'Separate a burst of launch attention from evidence of a lasting viewing habit',
+    facts:[
+      {title:'Use downloads as an acquisition signal only',text:'Quibi’s CEO reported about 1.7 million first-week downloads to CNBC, as reported by Reuters. This does not measure viewing or paid subscriptions.',sources:[source.quibiReach]},
+      {title:'The service wound down months later',text:'USA Today reported the October 2020 winding-down announcement. The launch figure alone cannot tell us why Quibi closed or how many trial users converted.',sources:[source.quibiShutdown]},
+    ],
+    interpretation:'Short mobile episodes may fit some viewing moments. The risky assumption was that those moments would support a recurring paid service. The evidence here does not isolate the pandemic, pricing or format as a cause.',
+    test:'Before a broad launch, compare repeat viewing, trial-to-paid conversion and paid retention across different episode formats and viewing contexts.',
+    guardrail:'Separate trials from paid subscribers. Track refunds, cancellation, content cost per retained subscriber and whether the user can watch on their preferred device.',
+    metrics:[{name:'Company-reported first-week app downloads',definition:'Approximate launch-week downloads as described publicly by Quibi’s CEO and reported by Reuters.',unit:'million downloads',caveat:'Single approximate launch observation. A download is not a unique subscriber, repeated view or paid conversion.',observations:[{period:'April 2020 launch week',value:1.7,source:source.quibiReach}]}],
   },
 };
 

@@ -1,3 +1,4 @@
+import { checkedOn, formatObservation, researchCase } from "@/data/company-research";
 import PDFDocument from 'pdfkit';
 import { fieldNotes, growwListing } from '@/data/field-notes';
 import type { Dossier } from '@/server/dossier';
@@ -15,6 +16,7 @@ function pdfText(text: string) {
 
 export function generateCompanyReport(company: Dossier, type: ReportType, now = new Date()): Promise<Buffer> {
   const featured = company.slug === 'zerodha';
+  const study = researchCase(company.slug);
   const note = Object.hasOwn(fieldNotes, company.slug) ? fieldNotes[company.slug] : undefined;
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Orbitory | ${company.name}`, Author: 'Orbitory' } });
@@ -35,13 +37,19 @@ export function generateCompanyReport(company: Dossier, type: ReportType, now = 
     line(`${type === 'pm-metrics' ? 'PM metrics report' : 'Company intelligence report'} | Generated ${now.toISOString().slice(0, 10)} (UTC)`);
     line(company.shortDescription ?? company.description ?? 'No company summary on file.');
     if (type === 'company-intelligence') {
-      if (note) { heading(note.title); line(`${note.kind ?? 'Primary company source'}: ${note.observation}`); line(`PM research question: ${note.question}`); }
+      if (study) {
+        heading(study.title);
+        study.facts.forEach(f => { heading(f.title, 11); line(f.text); f.sources.forEach(s => link(s.title,s.url)); });
+        line(`PM interpretation: ${study.interpretation}`); line(`Test to run: ${study.test}`); line(`Guardrail: ${study.guardrail}`);
+      }
+      if (note && !study) { heading(note.title); line(`${note.kind ?? 'Primary company source'}: ${note.observation}`); line(`PM research question: ${note.question}`); }
       heading('Company and customer');
       line([company.headquarters, company.foundedAt?.getUTCFullYear(), company.businessModel, company.ownershipType].filter(Boolean).join(' | '));
       if (company.website) link('Company website', company.website);
       if (featured) { line(zerodha.origin); line(`PM interpretation: ${zerodha.customer}`); line(zerodha.economics); }
       heading('Milestones');
       if (featured) zerodha.milestones.forEach(m => { line(`${m.period} | ${m.title}: ${m.text}`); link(caseSources[m.source].name, caseSources[m.source].url); });
+      else if (study) line('See the dated, source-checked events above.');
       else if (company.timelineEvents.length) company.timelineEvents.slice(0, 25).forEach(e => line(`${e.eventDate?.toISOString().slice(0, 10) ?? 'Undated'} | ${e.title} [${e.evidenceStatus}]. ${e.description ?? ''}`));
       else line('No milestones in the current dossier.');
       heading('Product portfolio');
@@ -52,6 +60,7 @@ export function generateCompanyReport(company: Dossier, type: ReportType, now = 
       else line('No competitor relationships recorded.');
       heading('Decisions, risks and lessons');
       if (featured) { line(zerodha.risks); line(`PM interpretation: ${zerodha.lesson}`); }
+      else if (study) line('See the PM interpretation, test and guardrail above.');
       else if (company.strategicDecisions.length) company.strategicDecisions.slice(0, 12).forEach(d => line(`${d.title} [${d.evidenceStatus}]. ${d.decision ?? ''} ${d.documentedOutcome ?? ''} ${d.limitations ?? ''}`));
       else line('No decisions recorded. Lack of a documented failure is not evidence there were none.');
     }
@@ -72,6 +81,21 @@ export function generateCompanyReport(company: Dossier, type: ReportType, now = 
         heading(b.stage, 13);
         b.metrics.forEach(m => { heading(m.name, 11); line(`${m.definition} Formula: ${m.formula}. Caveat: ${m.caveat}`); });
       });
+    } else if (study) {
+      line('Historical company-reported values. Suggested metrics are not observed performance.');
+      study.metrics.forEach(series => {
+        heading(series.name, 13); line(series.definition);
+        const max = series.unit === '%' ? 100 : Math.max(...series.observations.map(o => o.value));
+        series.observations.forEach(o => {
+          if (doc.y > 712) doc.addPage();
+          line(`${o.period} | ${formatObservation(o.value,series.unit)} [company reported]`);
+          const x = doc.x, y = doc.y;
+          doc.rect(x,y,160,5).fill('#deddf3'); doc.rect(x,y,160 * o.value / max,5).fill('#6554b7');
+          doc.y = y + 8;
+          link(o.source.title,o.source.url);
+        });
+        line(series.caveat);
+      });
     } else if (company.metrics.length) {
       company.metrics.slice(0, 30).forEach(m => {
         heading(m.metricDefinition.name, 11);
@@ -82,13 +106,18 @@ export function generateCompanyReport(company: Dossier, type: ReportType, now = 
       });
     } else line('No measured values in the current dossier.');
     heading('Sources and limits');
-    if (note) { link(note.source, note.url); line(`Retrieved ${retrieved}. ${note.url}`); }
+    if (study) {
+      line(`Sources retrieved ${checkedOn}. A filing is a primary company disclosure; company operational metrics are not implicitly audited.`);
+      const evidence = [...study.facts.flatMap(f=>f.sources),...study.metrics.flatMap(m=>m.observations.map(o=>o.source))];
+      new Map(evidence.map(s=>[s.url,s])).forEach(s=>{link(s.title,s.url); line(`${s.kind}${s.date ? ` | Published ${s.date}` : ''} | ${s.url}`);});
+    }
+    if (note && !study) { link(note.source, note.url); line(`Retrieved ${retrieved}. ${note.url}`); }
     if (company.slug === "groww") { link(growwListing.name, growwListing.url); line(growwListing.url); }
     if (featured) {
       line(`Primary company material retrieved ${retrieved}. Company disclosures are labeled as reported, not independently audited by Orbitory. Interpretations are separate.`);
       Object.values(caseSources).forEach(s => { link(s.name, s.url); line(s.url); });
     } else {
-      if (!company.claims.length) line('No claim citations recorded. Treat this dossier as a research starting point.');
+      if (!company.claims.length && !study) line('No claim citations recorded. Treat this dossier as a research starting point.');
       company.claims.forEach(c => {
         line(`${c.claimText} [${c.evidenceStatus} | Confidence: ${c.confidence}]`);
         c.sources.forEach(({source}) => link(`${source.title}${source.accessedAt ? ` (retrieved ${source.accessedAt.toISOString().slice(0,10)})` : ''}`, source.url));

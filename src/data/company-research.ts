@@ -83,6 +83,18 @@ const source = {
   upstox25:{title:'Upstox Securities Private Limited: FY 2025 MGT-7 annual return',url:'https://assets.upstox.com/website/Upstox-Securities-Private-Limited-FY-2024-25.pdf',kind:'Filed disclosure'},
   upstoxFunds:{title:'Upstox: Mutual fund product announcement',url:'https://upstox.com/market-talk/mutual-funds-now-free-on-upstox/',kind:'Company'},
   upstoxForbes:{title:'Forbes India: Upstox’s retail investing expansion',url:'https://www.forbesindia.com/article/w-power-2026/kavitha-subramanian-taking-finance-to-indias-heartland/2995315/1',kind:'Independent reporting'},
+  openaiApps:{title:'OpenAI: ChatGPT apps announcement',url:'https://openai.com/index/introducing-apps-in-chatgpt/',kind:'Company',date:'2025-10-06'},
+  openaiReach:{title:'OpenAI: Scaling AI for everyone',url:'https://openai.com/index/scaling-ai-for-everyone/',kind:'Company',date:'2026-02-27'},
+  anthropicF:{title:'Anthropic: Series F and business update',url:'https://www.anthropic.com/news/anthropic-raises-series-f-at-usd183b-post-money-valuation',kind:'Company',date:'2025-09-02'},
+  anthropicG:{title:'Anthropic: Series G and business update',url:'https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation',kind:'Company',date:'2026-02-12'},
+  hfSpring:{title:'Hugging Face: State of Open Source, Spring 2026',url:'https://huggingface.co/blog/huggingface/state-of-os-hf-spring-2026',kind:'Company',date:'2026-03-17'},
+  hfFall:{title:'Hugging Face: State of Open Source, Fall 2026',url:'https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026',kind:'Company',date:'2026-11-30'},
+  hashicorp24:{title:'HashiCorp: FY 2024 Form 10-K',url:'https://www.sec.gov/Archives/edgar/data/1720671/000162828024012350/hcp-20240131.htm',kind:'Filed disclosure'},
+  hashicorpIBM:{title:'IBM: Completion of the HashiCorp acquisition',url:'https://newsroom.ibm.com/2025-02-27-ibm-completes-acquisition-of-hashicorp%2C-creates-comprehensive%2C-end-to-end-hybrid-cloud-platform',kind:'Company',date:'2025-02-27'},
+  dockerSurvey:{title:'Docker: 2025 State of Application Development Report',url:'https://www.docker.com/blog/2025-docker-state-of-app-dev/',kind:'Company',date:'2025-07-10'},
+  dockerSetup:{title:'Docker: Developer onboarding and administration',url:'https://www.docker.com/blog/how-docker-streamlines-the-onboarding-process-and-sets-up-developers-for-success/',kind:'Company'},
+  webflowGSAP:{title:'Webflow: Acquisition of GreenSock',url:'https://webflow.com/blog/webflow-acquires-gsap',kind:'Company',date:'2024-10-15'},
+  webflowIX:{title:'Webflow: Visual Interactions powered by GSAP',url:'https://webflow.com/blog/webflow-interactions-with-gsap',kind:'Company'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -553,6 +565,72 @@ export const companyResearch: Record<string, Case> = {
     test:'Compare completion of a clearly explained first recurring investment setup with and without a separate beginner flow. Check repeat contributions and service requests.',
     guardrail:'Do not optimize trading frequency or promote unsuitable products. Keep costs, mandates and cancellation easy to understand.',
     metrics:[{name:'Upstox Securities entity turnover',definition:'Turnover as defined in the Companies Act and disclosed on the named entity’s MGT-7 annual return.',unit:'INR billion',caveat:'Converted from INR and rounded. Single verified observation for this scope, not a trend. This is not the parent group’s consolidated operating revenue.',observations:[{period:'FY ended Mar 2025',value:11.776,source:source.upstox25}]}],
+  },
+  openai:{
+    title:'Let people choose to bring a third-party app into an ongoing conversation',
+    facts:[
+      {title:'Make the extension part of the chat',text:'OpenAI’s apps announcement describes third-party apps that users can use inside ChatGPT, along with a developer SDK.',sources:[source.openaiApps]},
+      {title:'Separate platform reach from app adoption',text:'OpenAI reported more than 900 million weekly active ChatGPT users in February 2026. It did not say how many of those people used a third-party app.',sources:[source.openaiReach]},
+    ],
+    interpretation:'An embedded app can avoid a handoff when the user already knows what they want to do. It adds a new trust decision about what data and actions the outside app can access.',
+    test:'Compare successful completion of an opt-in, low-risk task with an embedded app and with the standard handoff. Measure how often users understand what is shared.',
+    guardrail:'Measure unwanted disclosures and incorrect app selection. Require clear confirmation for changes that affect an outside account.',
+    metrics:[{name:'Weekly active ChatGPT users, reported threshold',definition:'Lower-bound milestone for ChatGPT’s weekly active audience in OpenAI’s announcement.',unit:'million users',caveat:'Public threshold, not an exact count, a trend, paid seats or app users.',observations:[{period:'February 2026 threshold',value:900,source:source.openaiReach}]}],
+  },
+  anthropic:{
+    title:'Test whether a team expands use after its first useful Claude workflow',
+    facts:[
+      {title:'Support more than one route into a team',text:'Anthropic describes customers entering through its API, Claude Code or Claude for Work, and some expanding to other integrations after an initial use.',sources:[source.anthropicF,source.anthropicG]},
+      {title:'State run-rate revenue separately from a fiscal year’s realized revenue',text:'The financing updates disclose company-wide run-rate revenue. The February 2026 update also gives a separate figure for Claude Code.',sources:[source.anthropicF,source.anthropicG]},
+    ],
+    interpretation:'A successful workflow may make a second deployment easier to justify. Separate that from whether usage rose within the first workflow or an organization added paid users.',
+    test:'Follow teams through a reviewed first use case, then compare clear second-use-case recommendations with the existing setup flow. Count only approved deployments that continue at 30 days.',
+    guardrail:'Monitor unsupported outputs, required reviewer time and unauthorized changes. Do not treat usage or billed tokens as validated outcomes.',
+    metrics:[{name:'Reported company revenue run rate',definition:'Anthropic’s company-wide revenue pace as disclosed at each named checkpoint.',unit:'USD billion',caveat:'Private-company run-rate figures, not realized annual revenue or ARR. The August 2025 figure was reported as more than 5 billion; do not use these values for an exact growth rate.',observations:[{period:'August 2025 threshold',value:5,source:source.anthropicF},{period:'February 2026 update',value:14,source:source.anthropicG}]}],
+  },
+  huggingface:{
+    title:'Help a model shopper decide what is reusable, not only what is popular',
+    facts:[
+      {title:'Describe a growing set of public model repositories',text:'Hugging Face’s community reports describe more than two million public models in its spring update and more than three million in its fall update.',sources:[source.hfSpring,source.hfFall]},
+      {title:'Download attention is concentrated',text:'The spring report describes a large share of downloads flowing to a small subset of models. A repository count alone is not evidence of usage or usefulness.',sources:[source.hfSpring]},
+    ],
+    interpretation:'A large catalogue can help developers discover niche options, but near-duplicates and missing documentation make selection more costly.',
+    test:'Compare time to pick a compatible model from search with and without a filter for complete licence, documentation and evaluation metadata, using the same intended tasks.',
+    guardrail:'Track incompatible results and unclear licences. Do not equate public availability with open-source licensing or fit for use.',
+    metrics:[{name:'Public model repository milestones',definition:'Public models reported on the Hugging Face Hub in the specified community publication.',unit:'million repositories',caveat:'Rounded lower-bound disclosures, not distinct underlying models, downloads or active projects. Public access does not guarantee an open-source licence.',observations:[{period:'Spring 2026 report threshold',value:2,source:source.hfSpring},{period:'Fall 2026 report threshold',value:3,source:source.hfFall}]}],
+  },
+  hashicorp:{
+    title:'Standardize routine infrastructure changes without abandoning review',
+    facts:[
+      {title:'Make provisioning repeatable in code',text:'HashiCorp’s standalone filing describes Terraform as a tool for provisioning and managing IT infrastructure through an infrastructure-as-code approach.',sources:[source.hashicorp24]},
+      {title:'Distinguish historical standalone figures from IBM results',text:'IBM completed its acquisition of HashiCorp in February 2025. The historical counts here precede that acquisition and are not IBM product breakdowns.',sources:[source.hashicorp24,source.hashicorpIBM]},
+    ],
+    interpretation:'A common provisioning approach can reduce rework across environments. Buyers need separate assurance that changes are visible, approved, reversible and consistent with local cloud policies.',
+    test:'Compare setup time and configuration drift for similarly scoped test environments under two approved templates. Track reviewed changes and rollback success separately.',
+    guardrail:'Do not count unreviewed changes as productive work. Measure unexpected resource creation, blocked policy checks and avoidable cost.',
+    metrics:[{name:'Standalone customers with at least 100,000 USD ARR',definition:'HashiCorp’s year-end count of customers meeting the reported USD 100,000 annual recurring revenue threshold.',unit:'customers',caveat:'Historical standalone figures, not current IBM results, usage, or Terraform-only customers.',observations:[{period:'Jan 2023 year-end',value:798,source:source.hashicorp24},{period:'Jan 2024 year-end',value:897,source:source.hashicorp24}]}],
+  },
+  docker:{
+    title:'Make the first working development environment repeatable',
+    facts:[
+      {title:'Use containers to remove part of the setup burden',text:'Docker’s product guidance describes developer onboarding through Docker Desktop and integrations with familiar editors.',sources:[source.dockerSetup]},
+      {title:'Treat a developer survey as a sample, not installed base',text:'Docker’s 2025 survey describes reported container usage among IT respondents and flags a change in overall survey composition compared with earlier years.',sources:[source.dockerSurvey]},
+    ],
+    interpretation:'A repeatable local environment may get teammates to a working test faster. It does not remove the need to maintain dependencies or make a container appropriate for every application.',
+    test:'Track time from a clean development machine to a passing test suite when onboarding teammates to comparable projects. Note environment type and prior experience.',
+    guardrail:'Track build failures, stale dependencies and unintended access. Do not use container count as a measure of team productivity.',
+    metrics:[{name:'Container usage among IT survey respondents',definition:'Share of IT respondents who reported using containers, as summarized by Docker’s 2025 survey.',unit:'%',caveat:'Survey snapshots with changing respondent composition, not matched cohorts, a population trend, or Docker-specific adoption.',observations:[{period:'Docker 2024 survey',value:80,source:source.dockerSurvey},{period:'Docker 2025 survey',value:92,source:source.dockerSurvey}]}],
+  },
+  webflow:{
+    title:'Let site builders create reusable motion without requiring a code handoff',
+    facts:[
+      {title:'Bring an acquired capability into the visual editor',text:'Webflow acquired the GreenSock business and later introduced a visual Interactions release powered by GSAP, with reusable interactions and a timeline.',sources:[source.webflowGSAP,source.webflowIX]},
+      {title:'Keep reported company reach apart from feature uptake',text:'Webflow reported more than 300,000 companies powered by the platform in the acquisition announcement. That number does not measure usage of the later editor.',sources:[source.webflowGSAP]},
+    ],
+    interpretation:'Putting motion into the editor can cut a handoff for a common interaction. Designers still need to test performance, reduced-motion preferences and how another teammate will maintain it.',
+    test:'Compare time to build and review an accessible interaction using the visual builder and the existing team workflow, across equivalent pages.',
+    guardrail:'Test reduced-motion behavior, keyboard access and mobile load performance. Do not count animations published as successful outcomes by themselves.',
+    metrics:[{name:'Reported organizations powered by Webflow, threshold',definition:'Lower-bound company milestone in Webflow’s GreenSock acquisition announcement.',unit:'thousand organizations',caveat:'Single public threshold with no aligned follow-up in this series. It is not paid seats, unique sites or active users.',observations:[{period:'October 2024 threshold',value:300,source:source.webflowGSAP}]}],
   },
 };
 

@@ -56,6 +56,19 @@ const source = {
   atlassian26:{title:'Atlassian: FY 2026 Form 10-K, revenue note',url:'https://www.sec.gov/Archives/edgar/data/1650372/000165037226000036/R22.htm',kind:'Filed disclosure',date:'2026-08-14'},
   atlassianLetter:{title:'Atlassian: Q4 FY 2026 shareholder letter',url:'https://www.atlassian.com/blog/company-news/shareholder-letter-q4fy26',kind:'Company'},
   figma25:{title:'Figma: Q4 and FY 2025 results',url:'https://investor.figma.com/news-events/news/news-details/2026/Figma-Announces-Fourth-Quarter-and-Fiscal-Year-2025-Financial-Results/default.aspx',kind:'Company'},
+  amazon25:{title:'Amazon: FY 2025 Form 10-K, disaggregated sales',url:'https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/R88.htm',kind:'Filed disclosure'},
+  amazonPrime:{title:'Amazon: Prime delivery speed in 2025',url:'https://www.aboutamazon.com/news/retail/amazon-prime-same-day-next-day-delivery-2025',kind:'Company'},
+  amazonAxios:{title:'Axios: How Prime delivery is changing the shopping basket',url:'https://www.axios.com/2026/02/03/amazon-prime-delivery-growth',kind:'Independent reporting',date:'2026-02-03'},
+  lyft25:{title:'Lyft: Q4 and FY 2025 results',url:'https://investor.lyft.com/news-events-presentations/press-releases/detail/191/lyft-reports-record-q4-and-full-year-2025-results',kind:'Company'},
+  lyftFreenow:{title:'Lyft: Completion of the FREENOW acquisition',url:'https://investor.lyft.com/news-events-presentations/press-releases/detail/96/lyft-goes-global-freenow-acquisition-complete',kind:'Company'},
+  meta24:{title:'Meta: Q4 and FY 2024 results',url:'https://investor.atmeta.com/investor-news/press-release-details/2025/Meta-Reports-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx',kind:'Company'},
+  meta25:{title:'Meta: Q4 and FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/meta-12312025xexhibit991.htm',kind:'Filed disclosure',date:'2026-01-28'},
+  reels:{title:'TechCrunch: Instagram’s trial reels rollout',url:'https://techcrunch.com/2024/12/10/instagram-rolls-out-trial-reels-that-arent-shown-to-a-creators-followers/',kind:'Independent reporting',date:'2024-12-10'},
+  disney26:{title:'Disney: Q4 and FY 2026 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1744489/000174448926000065/fy2026_q4xerxex991.htm',kind:'Filed disclosure',date:'2026-11-17'},
+  nokia25:{title:'Nokia: FY 2025 annual report',url:'https://www.nokia.com/system/files/2026-03/nokia-annual-report-2025.pdf',kind:'Company'},
+  nokiaSegments:{title:'Nokia: FY 2025 Form 20-F, net sales by segment and region',url:'https://www.sec.gov/Archives/edgar/data/924613/000162828026015034/R72.htm',kind:'Filed disclosure'},
+  commerce25:{title:'Commerce.com: Q4 and FY 2025 results',url:'https://investors.bigcommerce.com/news-releases/news-release-details/commerce-announces-fourth-quarter-and-fiscal-year-2025-financial/',kind:'Company',date:'2026-02-12'},
+  commerceRebrand:{title:'Commerce.com: Parent brand announcement',url:'https://investors.bigcommerce.com/news-releases/news-release-details/introducing-commerce-new-parent-brand-bigcommerce-feedonomics/',kind:'Company',date:'2025-07-31'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -394,6 +407,72 @@ export const companyResearch: Record<string, Case> = {
     test:'Compare time from approved design to a prototype reviewed by engineering for similar projects. Include changes required after review and whether the next teammate can edit it.',
     guardrail:'Track inaccessible prototypes and invalid assumptions about source files. Do not count a generated first draft as a completed project.',
     metrics:[{name:'Annual total revenue',definition:'Figma’s consolidated annual revenue from its disclosed income statement.',unit:'USD billion',caveat:'Converted from USD thousands and rounded. This does not isolate Design, Make, or any type of user seat.',observations:[{period:'Calendar 2024',value:0.749,source:source.figma25},{period:'Calendar 2025',value:1.056,source:source.figma25}]}],
+  },
+  amazon:{
+    title:'Give routine shopping a delivery promise people can plan around',
+    facts:[
+      {title:'Extend same-day and next-day delivery across more items and locations',text:'Amazon reported more than 13 billion items delivered to Prime members worldwide on the same or next day in 2025. Axios also described the addition of everyday shopping categories to the faster network.',sources:[source.amazonPrime,source.amazonAxios]},
+      {title:'Keep online store sales distinct from delivery performance',text:'Amazon discloses online store net sales as one of several revenue categories. It does not isolate the sales lift from faster delivery in that table.',sources:[source.amazon25]},
+    ],
+    interpretation:'Reliable fast delivery can make a retailer useful for a missing ingredient or a routine refill, not just a planned purchase. Faster estimates can damage trust if the route regularly misses them.',
+    test:'Across similarly stocked areas, compare changes in first repeat purchase and fulfillment quality after a staged launch. Segment by item category and delivery promise.',
+    guardrail:'Track missed promises, canceled items, fulfillment cost and worker safety indicators. Do not use item count as an order or customer count.',
+    metrics:[{name:'Online stores net sales',definition:'Annual sales in Amazon’s disclosed online stores category.',unit:'USD billion',caveat:'Converted from USD million. It is not marketplace GMV, seller service revenue, or sales attributed to Prime delivery.',observations:[{period:'Calendar 2024',value:247.029,source:source.amazon25},{period:'Calendar 2025',value:269.287,source:source.amazon25}]}],
+  },
+  lyft:{
+    title:'Make a ride available in another market without erasing local service differences',
+    facts:[
+      {title:'Enter new markets through a network with local supply',text:'Lyft announced completion of its FREENOW acquisition in 2025 and described plans and introductory offers to connect users with rides across the two networks.',sources:[source.lyftFreenow]},
+      {title:'Measure completed rides separately from account activity',text:'Lyft defines rides as completed platform rides that contribute to revenue and reports that measure separately from active riders.',sources:[source.lyft25]},
+    ],
+    interpretation:'Connecting demand to existing local supply could make the app more useful for trips away from home. It still needs coverage, clear pricing, dependable pickup and support in each market.',
+    test:'For visitors in launch cities, compare pickup completion and repeat bookings after removing cross-network onboarding friction. Analyze local and visiting riders separately.',
+    guardrail:'Monitor canceled rides, pickup failures, accessibility complaints and cross-network customer support wait time.',
+    metrics:[{name:'Annual rides',definition:'Completed rides that contribute to revenue under Lyft’s reported multimodal platform definition.',unit:'million rides',caveat:'Reported to one decimal. The company reports all included operations, and acquisitions can change the scope; it is not same-market organic growth or unique riders.',observations:[{period:'Calendar 2024',value:828.3,source:source.lyft25},{period:'Calendar 2025',value:945.5,source:source.lyft25}]}],
+  },
+  meta:{
+    title:'Let creators test a new idea before sharing it with their usual audience',
+    facts:[
+      {title:'Give creators the option to sample an unfamiliar audience',text:'TechCrunch reported that Instagram’s trial reels rollout let creators show eligible reels to non-followers first, then decide whether to distribute the reel normally.',sources:[source.reels]},
+      {title:'Separate app-family reach from Instagram feature use',text:'Meta reports a December Family daily active people measure across its family of apps. It is not Instagram-only or a count of trial reels viewers or creators.',sources:[source.meta24,source.meta25]},
+    ],
+    interpretation:'Changing the default audience might reduce the pressure to repeat familiar content. If public boundaries are not clear, creators may publish something they intended to keep limited.',
+    test:'Compare opt-in creation and four-week repeat use for eligible creators shown different explanations of the trial audience. Include creator satisfaction, not only view totals.',
+    guardrail:'Make distribution limits understandable, track mistaken sharing and removals, and avoid optimizing watch time at the cost of user control.',
+    metrics:[{name:'Family daily active people',definition:'Meta’s estimated number of daily active people across its included Family products, averaged over December.',unit:'billion people',caveat:'Reported estimate from multiple apps, not a summed count of profiles or Instagram-only DAU. These are monthly averages, not annual figures.',observations:[{period:'December 2024 average',value:3.35,source:source.meta24},{period:'December 2025 average',value:3.58,source:source.meta25}]}],
+  },
+  disney:{
+    title:'Make it easier for a streaming household to find the next thing it wants',
+    facts:[
+      {title:'Connect services while improving the core streaming experience',text:'Disney described a coordinated streaming ecosystem and improvements to the core product as two elements of its strategy.',sources:[source.disney26]},
+      {title:'Measure the additional reporting week separately',text:'The Q4 FY 2026 release reports 19% year-over-year Entertainment SVOD revenue growth and identifies the additional week as one contributor.',sources:[source.disney26]},
+    ],
+    interpretation:'Unified discovery can be useful when a household already has access to multiple services. It matters whether the interface explains availability and avoids sending users into a dead end or unexpected upgrade.',
+    test:'Compare time to first play after search for households eligible for a shared discovery surface versus similar households without it, holding access and plan mix constant.',
+    guardrail:'Measure inaccessible results, unexpected upgrade prompts, playback failures and cancellation alongside time to play.',
+    metrics:[{name:'Q4 Entertainment SVOD revenue',definition:'Disney’s supplemental revenue measure for Entertainment subscription video on demand in the disclosed fiscal quarter.',unit:'USD billion',caveat:'Converted from USD million. Fiscal Q4 2026 includes the 53rd week, unlike Q4 2025; compare with that scope in mind. This is not Disney+ revenue alone.',observations:[{period:'Q4 ended Sep 27, 2025',value:5.081,source:source.disney26},{period:'Q4 ended Oct 3, 2026',value:6.05,source:source.disney26}]}],
+  },
+  nokia:{
+    title:'Expand the optical-network offer without making integration the customer’s problem',
+    facts:[
+      {title:'Add optical networking capability through acquisition',text:'Nokia reports completing the Infinera acquisition in 2025 and describes its role in expanding the optical networking offer.',sources:[source.nokia25]},
+      {title:'Report the broader infrastructure segment separately',text:'Nokia’s annual filing reports net sales for Network Infrastructure. This includes other operations and is not a measure of optical integration alone.',sources:[source.nokiaSegments]},
+    ],
+    interpretation:'An acquisition can broaden a hardware and software portfolio faster than building it internally. The benefit depends on interoperability and whether network operators can deploy and manage mixed equipment.',
+    test:'Compare provisioning time and incident resolution in staged lab pilots of comparable optical deployments, using a shared interoperability test plan and representative hardware.',
+    guardrail:'Track stability and rollback readiness. Separate combined sales growth from like-for-like product adoption.',
+    metrics:[{name:'Network Infrastructure net sales',definition:'Reported net sales to external customers for Nokia’s Network Infrastructure segment.',unit:'EUR billion',caveat:'Converted from EUR million using figures presented together in the 2025 filing. Acquisition-related scope changes affect the comparison.',observations:[{period:'Calendar 2024',value:6.518,source:source.nokiaSegments},{period:'Calendar 2025',value:7.986,source:source.nokiaSegments}]}],
+  },
+  bigcommerce:{
+    title:'Keep the storefront and shared catalogue connected without making them the same product',
+    facts:[
+      {title:'Keep the product brand while renaming the public parent',text:'BigCommerce Holdings changed its corporate name to Commerce.com in 2025. BigCommerce continues as a product brand alongside Feedonomics and Makeswift.',sources:[source.commerceRebrand]},
+      {title:'Keep parent subscription revenue distinct from standalone BigCommerce results',text:'The parent’s annual release reports consolidated subscription solutions revenue across its scope. The line is not standalone BigCommerce revenue.',sources:[source.commerce25]},
+    ],
+    interpretation:'A merchant may choose a storefront and a catalogue tool for different jobs. Connecting them saves effort only if teams can fix mistakes once and trust that updates reach the right destinations.',
+    test:'Compare time to publish a correctly validated catalogue change across a storefront and one sales channel, with integration enabled versus the previous workflow.',
+    guardrail:'Track mismatched prices, stale inventory and lost merchant control. Do not count the number of connected channels as proof of reliability.',
+    metrics:[{name:'Parent subscription solutions revenue',definition:'Commerce.com’s annual consolidated subscription solutions revenue line.',unit:'USD million',caveat:'Converted from USD thousands. It is group revenue, not standalone BigCommerce revenue, ARR or merchant sales.',observations:[{period:'Calendar 2024',value:247.87,source:source.commerce25},{period:'Calendar 2025',value:255.623,source:source.commerce25}]}],
   },
 };
 

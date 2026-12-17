@@ -1,6 +1,8 @@
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/api/reports/download/**": ["./node_modules/pdfkit/js/data/**/*"], "/api/compare/download": ["./node_modules/pdfkit/js/data/**/*"] },
   devIndicators: false,
   eslint: {
     ignoreDuringBuilds: true,

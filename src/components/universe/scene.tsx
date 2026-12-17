@@ -97,7 +97,7 @@ function CameraRig({
 
   useEffect(() => {
     traveling.current = true;
-  }, [key]);
+  }, [key, zoom, aspect]);
 
   useFrame((_, delta) => {
     if (!traveling.current) return;
@@ -111,14 +111,14 @@ function CameraRig({
     <OrbitControls
       ref={controls as never}
       makeDefault
-      enablePan={false}
-      enableDamping
+      enablePan
+      enableDamping={!reducedMotion}
       dampingFactor={0.08}
       rotateSpeed={0.55}
       zoomSpeed={0.65}
       minDistance={frame.min}
       maxDistance={frame.max}
-      autoRotate={!reducedMotion && focus.level === "universe"}
+      autoRotate={false}
       autoRotateSpeed={0.16}
       onStart={() => {
         traveling.current = false;

@@ -554,8 +554,8 @@ export const companies: CompanySeed[] = [
   {
     slug: "zerodha",
     name: "Zerodha",
-    description: "India's largest discount brokerage, offering retail stock and derivatives trading with a flat-fee pricing model and a strong educational content moat (Varsity).",
-    shortDescription: "India's largest discount brokerage.",
+    description: "Bootstrapped Indian brokerage for self-directed investors and traders.",
+    shortDescription: "Bootstrapped Indian retail brokerage.",
     foundedAt: "2010-08-01",
     headquarters: "Bengaluru, India",
     website: "https://zerodha.com/",
@@ -565,7 +565,7 @@ export const companies: CompanySeed[] = [
     businessModel: "BROKERAGE",
     researchStatus: "RESEARCHED",
     industryIds: ["ind-fintech"],
-    nicheIds: ["nich-discount-brokerage", "nich-digital-payments"],
+    nicheIds: ["nich-discount-brokerage"],
     founders: [
       { name: "Nithin Kamath", biography: "Founder & CEO. Started as a trader before founding Zerodha.", role: "CEO & Co-founder" },
       { name: "Nikhil Kamath", biography: "Co-founder. Manages trading and investment operations.", role: "Co-founder" },
@@ -580,14 +580,12 @@ export const companies: CompanySeed[] = [
       { eventType: "FOUNDED", title: "Zerodha founded", description: "Nithin and Nikhil Kamath founded Zerodha as a discount brokerage in Bengaluru.", eventDate: "2010-08-01", evidenceStatus: "REPORTED", sourceExcerpt: "Zerodha was founded in 2010 by Nithin Kamath and Nikhil Kamath." },
       { eventType: "PRODUCT_LAUNCH", title: "Kite trading platform launched", description: "Launch of Kite, Zerodha's modern web and mobile trading platform.", eventDate: "2015-01-01", evidenceStatus: "REPORTED" },
       { eventType: "PRODUCT_LAUNCH", title: "Coin mutual fund platform launched", description: "Launch of Coin, zero-commission direct mutual fund platform.", eventDate: "2017-01-01", evidenceStatus: "REPORTED" },
-      { eventType: "FUNDING", title: "Tiger Global investment", description: "Tiger Global Management invested in Zerodha, valuing the company.", eventDate: "2021-01-01", evidenceStatus: "REPORTED", sourceExcerpt: "Tiger Global led a funding round in Zerodha in 2021." },
     ],
     strategicDecisions: [
       {
         title: "Flat-fee brokerage pricing",
         context: "Traditional Indian brokers charged a percentage of trade value, making frequent trading expensive for retail investors.",
         decision: "Charge a flat ₹20 per executed order (zero brokerage on delivery equity) instead of a percentage of turnover.",
-        documentedOutcome: "Rapid client acquisition; Zerodha became India's largest retail broker by active client count.",
         analysis: "Removing percentage-based fees aligned incentives with frequent traders and lowered the cost of experimentation for small investors.",
         limitations: "Outcome attributed to pricing plus product (Kite) and content (Varsity); causality cannot be isolated to pricing alone.",
         evidenceStatus: "INTERPRETATION",
@@ -596,14 +594,12 @@ export const companies: CompanySeed[] = [
         title: "No advertising, referral-led growth",
         context: "Customer acquisition costs in brokerage were rising due to paid advertising.",
         decision: "Rely on word-of-mouth, content (Varsity), and a referral program rather than paid performance marketing.",
-        documentedOutcome: "Low customer acquisition cost relative to peers; high organic share of new accounts.",
         analysis: "Educational content built trust before a customer ever opened an account, reducing the sales cycle.",
         limitations: "Referral-led growth is harder to replicate in low-trust or non-English markets without an existing community.",
         evidenceStatus: "INTERPRETATION",
       },
     ],
     claims: [
-      { claimText: "Zerodha is India's largest retail stockbroker by active client count.", evidenceStatus: "REPORTED", confidence: "HIGH", verificationStatus: "verified" },
     ],
     metrics: [
       { metricSlug: "new-accounts-opened", valueText: "Not publicly disclosed", valueType: "ILLUSTRATIVE", notes: "Zerodha does not publish monthly account opening figures." },

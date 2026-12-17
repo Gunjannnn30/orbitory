@@ -12,7 +12,7 @@ import type { UniverseData, UniverseFocus, UniversePlanet } from "./types";
 
 const UniverseScene = dynamic(() => import("./scene").then((mod) => mod.UniverseScene), {
   ssr: false,
-  loading: () => null,
+  loading: () => <div className="absolute inset-0 grid place-content-center text-sm text-slate-300" role="status">Loading the 3D map…</div>,
 });
 
 class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
@@ -85,13 +85,15 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
     if (companySlug) {
       const placement = layout.byPlanet.get(companySlug);
       if (placement) {
-        setFocus({ level: "galaxy", galaxySlug: placement.galaxySlug });
+        setFocus(placement.systemId ? { level: "system", galaxySlug: placement.galaxySlug, systemId: placement.systemId } : { level: "galaxy", galaxySlug: placement.galaxySlug });
         setSelected(placement.planet);
         return;
       }
     }
     if (galaxySlug && layout.byGalaxy.has(galaxySlug)) {
-      setFocus({ level: "galaxy", galaxySlug });
+      const systemId = params.get("system");
+      const valid = systemId && layout.byGalaxy.get(galaxySlug)?.systems.some(s => s.system.id === systemId);
+      setFocus(valid ? { level: "system", galaxySlug, systemId } : { level: "galaxy", galaxySlug });
     }
   }, [layout]);
 
@@ -123,7 +125,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return null;
-    return allPlanets.filter((planet) => {
+    return Array.from(new Map(allPlanets.map(planet => [planet.slug, planet])).values()).filter((planet) => {
       const placement = layout.byPlanet.get(planet.slug);
       const galaxy = placement ? layout.byGalaxy.get(placement.galaxySlug)?.galaxy : null;
       return (
@@ -278,7 +280,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
   }
 
   return (
-    <div className="relative -mt-2 h-[calc(100dvh-8rem)] min-h-[560px] w-full overflow-hidden rounded-2xl border border-border/60 bg-[#05060b]">
+    <div className="dark relative -mt-2 h-[calc(100dvh-8rem)] min-h-[500px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#05060b]">
       {view === "scene" ? (
         <div
           ref={sceneRef}
@@ -286,7 +288,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
           onKeyDown={onSceneKeyDown}
           role="application"
           aria-label="Interactive 3D universe. Galaxies are industries, solar systems are niches, planets are companies. Use the browser panel to navigate, or arrow keys to move between bodies."
-          className="absolute inset-0 outline-none"
+          className="absolute inset-0 outline-none md:left-[17rem]"
         >
           {mounted ? (
             <SceneBoundary onFail={() => setView("list")}>
@@ -338,6 +340,13 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
         </div>
       )}
 
+      {view === "scene" && focus.level === "universe" && <div className="pointer-events-none absolute inset-x-3 top-14 z-10 mx-auto w-fit text-center text-white md:left-[20rem] md:top-5">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-slate-400">Orbitory Observatory</p>
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-white md:text-3xl">Universe of Business</h1>
+        <p className="mx-auto mt-1 max-w-[18rem] text-xs text-slate-300">Pick an industry, then move in to a market or company.</p>
+        <Link className="pointer-events-auto mt-3 inline-flex rounded-full border border-indigo-400/50 bg-indigo-950/80 px-3 py-1.5 text-xs text-indigo-100 hover:bg-indigo-900" href="/companies/zerodha">Start with Zerodha</Link>
+      </div>}
+
       {/* Top right: controls */}
       <div className="absolute right-3 top-3 z-30 flex items-center gap-1.5">
         {focus.level !== "universe" && (
@@ -377,6 +386,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
           </div>
         )}
         <button
+          disabled={!webgl && view === "list"}
           onClick={() => setView(view === "scene" ? "list" : "scene")}
           className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/80 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur transition hover:text-foreground"
         >

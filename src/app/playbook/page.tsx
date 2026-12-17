@@ -1,26 +1,9 @@
-import Link from "next/link";
-import { Card } from "@/components/ui";
-import { Badge } from "@/components/ui";
-import { BookOpen, Save, ShieldCheck } from "lucide-react";
+import { ZerodhaLesson, ResearchNote } from '@/components/brokerage-research';
 
 export default function PlaybookPage() {
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-semibold">PM Playbook</h1>
-          <p className="text-muted-foreground">Cross-company lessons and case studies.</p>
-        </div>
-      </div>
-      <div className="rounded-xl border border-border bg-card p-6 text-center">
-        <BookOpen className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-        <h3 className="font-medium mb-2">Coming soon</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          A cross-company learning library organized by problem type, business model, and growth strategy — each
-          lesson linked to its source company, decision, evidence, and counterexamples.
-        </p>
-        <Link href="/" className="text-primary hover:underline font-medium">Back to Universe</Link>
-      </div>
-    </div>
-  );
+  return <div className="space-y-5">
+    <header><p className="text-xs uppercase tracking-widest text-primary">Field notes</p><h1 className="mt-2 font-display text-3xl font-semibold">PM Playbook</h1><p className="mt-2 text-muted-foreground">Use a real case to test a decision you face today.</p></header>
+    <ZerodhaLesson />
+    <ResearchNote title="Before copying a growth bet" category="Decision checklist" text="Write down the customer segment, the problem and the behavior that would signal success. Add a guardrail for customer harm and one reason the original result might not transfer. Look for a baseline, a comparison group and a clear observation window before calling the bet successful." />
+  </div>;
 }

@@ -21,13 +21,8 @@ import {
   LogOut,
   LogIn,
   User,
-  Globe,
-  Layers,
-  Zap,
 } from "lucide-react";
-import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { getSessionUser } from "@/server/auth";
 
 const NAV = [
   { href: "/", label: "Universe", icon: Star },
@@ -45,12 +40,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<{ name?: string | null; settings?: { theme?: string } | null } | null>(null);
   const [theme, setTheme] = useState("dark");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+  const [signOutError, setSignOutError] = useState(false);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem("orbitory-theme");
-      const wantsDark = stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const wantsDark = stored !== "light";
       setTheme(wantsDark ? "dark" : "light");
       document.documentElement.classList.toggle("dark", wantsDark);
       document.documentElement.style.colorScheme = wantsDark ? "dark" : "light";
@@ -61,7 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     let mounted = true;
     (async () => {
       try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
+        const res = await fetch("/api/auth", { credentials: "include", cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (mounted) setSession(data.user ?? null);
@@ -73,7 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [pathname]);
 
   const active = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
@@ -157,12 +152,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span>Research workspace</span>
                 </Link>
                 <button
-                  onClick={() => router.push("/api/auth/logout")}
+                  onClick={async () => {
+                    try {
+                      const result = await fetch("/api/auth/logout", { method: "POST" });
+                      if (!result.ok) throw new Error();
+                      setSession(null); setSignOutError(false); setSidebarOpen(false); router.refresh();
+                    } catch { setSignOutError(true); }
+                  }}
                   className="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-all"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Sign out</span>
                 </button>
+                {signOutError && <span role="status" className="text-sm">Could not sign out. Try again.</span>}
               </>
             ) : (
               <Link
@@ -199,35 +201,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="hidden md:flex items-center flex-1 max-w-2xl px-4">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input
-                type="search"
-                placeholder="Search companies, industries, metrics…"
-                className="w-full rounded-full border border-input bg-input/50 px-4 py-2 pl-10 text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
-                onChange={(e) => {
-                  const q = e.currentTarget.value;
-                  if (!q) {
-                    router.push("/explore");
-                    return;
-                  }
-                  router.push(`/explore?q=${encodeURIComponent(q)}`);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    const q = (e.currentTarget as HTMLInputElement).value;
-                    router.push(`/explore?q=${encodeURIComponent(q)}`);
-                  }
-                }}
-              />
-            </div>
+            <form className="relative w-full" action="/explore" method="get">
+              <Search aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input type="search" name="q" aria-label="Search the directory" placeholder="Search companies, products, industries…" className="w-full rounded-full border border-input bg-input/50 px-4 py-2 pl-10 text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+            </form>
           </div>
 
           <div className="flex items-center gap-2">
             {session ? (
-              <button className="p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent/30 transition" aria-label="User profile">
-                <User className="h-5 w-5" />
-              </button>
+              <Link href="/saved" className="rounded-full p-1.5 text-muted-foreground hover:text-foreground" aria-label="Open saved research"><User className="h-5 w-5" /></Link>
             ) : (
               <Link href="/login" className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium shadow-[0_0_30px_-8px_hsl(var(--signal)/0.7)] transition hover:brightness-105">
                 Sign in
@@ -242,11 +224,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="pt-4 md:pl-64 pb-16">{children}</main>
+      <main className="min-w-0 px-4 pt-4 pb-16 md:pl-[17rem] md:pr-4 lg:pl-[17.5rem] lg:pr-6">{children}</main>
 
-      {isMobile && sidebarOpen && (
+      {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm md:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />

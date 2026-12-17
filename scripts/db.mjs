@@ -24,13 +24,16 @@ const dataDir = path.resolve(root, process.env.PG_DATA_DIR || ".pgdata");
 const user = process.env.PG_USER || "postgres";
 const password = process.env.PG_PASSWORD || "postgres";
 const databases = [
-  process.env.PG_DATABASE || "nexa",
-  process.env.PG_TEST_DATABASE || "nexa_test",
+  process.env.PG_DATABASE || "orbitory",
+  process.env.PG_TEST_DATABASE || "orbitory_test",
 ].filter(Boolean);
 
-const binDir = path.join(root, "node_modules", "@embedded-postgres", "windows-x64", "native", "bin");
-const pgCtl = path.join(binDir, "pg_ctl.exe");
-const initdb = path.join(binDir, "initdb.exe");
+const platform = { win32: "windows", darwin: "darwin", linux: "linux" }[process.platform];
+const packageName = `${platform}-${process.arch}`;
+const binDir = path.join(root, "node_modules", "@embedded-postgres", packageName, "native", "bin");
+const suffix = process.platform === "win32" ? ".exe" : "";
+const pgCtl = path.join(binDir, `pg_ctl${suffix}`);
+const initdb = path.join(binDir, `initdb${suffix}`);
 const logFile = path.join(dataDir, "postgres.log");
 
 function run(command, args, options = {}) {
@@ -87,7 +90,7 @@ async function ensureDatabases() {
 async function start() {
   if (!existsSync(pgCtl)) {
     throw new Error(
-      "Embedded PostgreSQL binaries are missing. Run `npm install` first (package @embedded-postgres/windows-x64).",
+      `Embedded PostgreSQL binaries are missing. Run npm install first (package @embedded-postgres/${packageName}).`,
     );
   }
   if (!(await isPortOpen())) {

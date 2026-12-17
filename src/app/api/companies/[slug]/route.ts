@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleApi } from "@/server/http";
-import { requireCompany } from "@/server/authorization";
-import { prisma } from "@/lib/prisma";
+import { loadDossier, featuredResearch, type Dossier } from "@/server/dossier";
 
 export async function GET(
   req: Request,
@@ -9,28 +8,13 @@ export async function GET(
 ) {
   return handleApi(async () => {
     const { slug } = await params;
-    const company = await prisma.company.findUnique({
-      where: { slug },
-      include: {
-        industries: { include: { industry: true } },
-        niches: { include: { niche: true } },
-        founders: { include: { founder: true } },
-        products: true,
-        timelineEvents: { orderBy: [{ eventDate: "asc" }, { createdAt: "asc" }] },
-        strategicDecisions: true,
-        metrics: { include: { metricDefinition: true } },
-        claims: { orderBy: { createdAt: "desc" }, take: 50 },
-        asCompetitor: { include: { competitor: true } },
-        competitors: { include: { company: true } },
-        _count: { select: { products: true, timelineEvents: true, metrics: true, claims: true } },
-      },
-    });
+    const company = await loadDossier(slug);
     if (!company) {
       return NextResponse.json({ error: { code: "NOT_FOUND", message: "Company not found." } }, { status: 404 });
     }
 
     // Group timeline events by year
-    const timelineByYear: Record<string, any[]> = {};
+    const timelineByYear: Record<string, Dossier["timelineEvents"]> = {};
     for (const event of company.timelineEvents) {
       const year = event.eventDate ? String(event.eventDate.getFullYear()) : "undated";
       if (!timelineByYear[year]) timelineByYear[year] = [];
@@ -76,7 +60,8 @@ export async function GET(
         })),
         claims: company.claims,
         competitors: company.asCompetitor.map((c) => ({ ...c.competitor, relationshipType: c.relationshipType, notes: c.notes })),
-        counts: company._count,
+        counts: {products: company.products.length, timelineEvents: company.timelineEvents.length, metrics: company.metrics.length, claims: company.claims.length},
+        research: slug === "zerodha" ? featuredResearch.zerodha : null,
       },
     });
   });

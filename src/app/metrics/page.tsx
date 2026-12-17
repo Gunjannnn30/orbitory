@@ -6,8 +6,12 @@ import { Button } from "@/components/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { Badge } from "@/components/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
-import { Search, Calculator, List, BarChart3, FlaskConical, AlertCircle } from "lucide-react";
+import { Search, AlertCircle } from "lucide-react";
 
+import Link from "next/link";
+import { conversionRate, retentionRate, churnRate, customerAcquisitionCost, monthlyRecurringRevenue } from "@/lib/metrics";
+
+type CalcKind = "conversion" | "retention" | "churn" | "cac" | "mrr";
 type MetricDef = {
   id: string;
   name: string;
@@ -61,49 +65,19 @@ export default function MetricsLabPage() {
 
   const calculate = useCallback(() => {
     if (!calc.kind) return;
-    let result: number | null = null;
-    let error: string | null = null;
-    const num = (k: string) => parseFloat(calc.inputs[k] || "");
-    try {
-      switch (calc.kind) {
-        case "conversion": {
-          const conversions = num("conversions");
-          const opportunities = num("opportunities");
-          if (!opportunities) throw new Error("Eligible opportunities must be greater than 0.");
-          result = (conversions / opportunities) * 100;
-          break;
-        }
-        case "retention": {
-          const retained = num("retained");
-          const cohort = num("cohort");
-          if (!cohort) throw new Error("Original cohort must be greater than 0.");
-          result = (retained / cohort) * 100;
-          break;
-        }
-        case "churn": {
-          const lost = num("lost");
-          const start = num("start");
-          if (!start) throw new Error("Users at start of period must be greater than 0.");
-          result = (lost / start) * 100;
-          break;
-        }
-        case "cac": {
-          const spend = num("spend");
-          const customers = num("customers");
-          if (!customers) throw new Error("New customers must be greater than 0.");
-          result = spend / customers;
-          break;
-        }
-        case "mrr": {
-          result = num("mrr");
-          break;
-        }
-      }
-    } catch (e) {
-      error = e instanceof Error ? e.message : "Invalid inputs.";
-      result = null;
-    }
-    setCalc((c) => ({ ...c, result, error }));
+    const num = (key: string) => {
+      const text = (calc.inputs[key] ?? "").trim();
+      return /^(?:[0-9]+(?:\.[0-9]+)?|[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?)$/.test(text) ? Number(text.replaceAll(",", "")) : NaN;
+    };
+    const outcomes = {
+      conversion: () => conversionRate(num("conversions"), num("opportunities")),
+      retention: () => retentionRate(num("retained"), num("cohort")),
+      churn: () => churnRate(num("lost"), num("start")),
+      cac: () => customerAcquisitionCost(num("spend"), num("customers")),
+      mrr: () => monthlyRecurringRevenue(num("mrr")),
+    };
+    const outcome = outcomes[calc.kind]();
+    setCalc(old => ({...old, result: "kind" in outcome ? null : outcome.value, error: "kind" in outcome ? outcome.message : null}));
   }, [calc]);
 
   const setInput = (k: string, v: string) => {
@@ -173,6 +147,7 @@ export default function MetricsLabPage() {
         </div>
       </div>
 
+      <Link href="/companies/zerodha" className="text-sm text-primary underline">Explore the Zerodha brokerage metric tree and funnel</Link>
       <Tabs defaultValue="library">
         <TabsList className="grid w-full grid-cols-2 border-none">
           <TabsTrigger value="library">Metric library</TabsTrigger>
@@ -221,13 +196,13 @@ export default function MetricsLabPage() {
             <div className="space-y-4">
               <h2 className="font-display text-lg font-semibold">Calculator</h2>
               <p className="text-sm text-muted-foreground">
-                Select a metric, enter inputs, and calculate. Results are illustrative unless you supply actuals.
+                Select a metric, enter inputs, and calculate. Results use your inputs, not a company’s observed data.
               </p>
               <div className="space-y-3">
                 {Object.entries(calcConfigs).map(([kind, cfg]) => (
                   <Button
                     key={kind}
-                    onClick={() => setCalc({ kind: kind as any, inputs: {}, result: null, error: null })}
+                    onClick={() => setCalc({ kind: kind as CalcKind, inputs: {}, result: null, error: null })}
                     className={cn(
                       "w-full text-left border border-input bg-input/40 hover:bg-accent/30 transition",
                       calc.kind === kind
@@ -279,7 +254,7 @@ export default function MetricsLabPage() {
                         {calc.kind === "conversion" || calc.kind === "retention" || calc.kind === "churn"
                           ? calc.result.toFixed(2) + "%"
                           : calc.kind === "cac" || calc.kind === "mrr"
-                            ? "INR " + calc.result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                            ? calc.result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                             : calc.result.toString()}
                       </div>
                     </div>

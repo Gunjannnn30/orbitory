@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import {
@@ -41,6 +42,9 @@ async function createSource(data: {
 }
 
 async function main() {
+  if (!process.env.DATABASE_URL || process.env.NODE_ENV === "production" || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(process.env.DATABASE_URL).hostname)) {
+    throw new Error("The reset-and-seed script is restricted to local development databases.");
+  }
   console.log("🌱 Seeding Orbitory...");
 
   // Idempotent: clear previously seeded research data in dependency order.
@@ -272,13 +276,18 @@ async function main() {
       });
     }
 
-    // Competitor relationships
+  }
+
+  // Link peers only after all companies are present so forward references work.
+  for (const c of companies) {
+    const companyId = companyMap.get(c.slug);
+    if (!companyId) continue;
     for (const comp of c.competitors) {
       const competitorId = companyMap.get(comp.competitorSlug);
       if (!competitorId) continue;
       await prisma.competitorRelationship.create({
         data: {
-          companyId: company.id,
+          companyId,
           competitorCompanyId: competitorId,
           relationshipType: comp.relationshipType,
           notes: comp.notes ?? null,

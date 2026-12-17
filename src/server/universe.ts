@@ -1,3 +1,4 @@
+import { zerodha } from "@/data/zerodha-research";
 import { prisma } from "@/lib/prisma";
 import type { UniverseData, UniverseGalaxy, UniversePlanet, UniverseSystem } from "@/components/universe/types";
 
@@ -54,16 +55,14 @@ export async function getUniverse(): Promise<UniverseData> {
 
     for (const link of industry.companies) {
       const company = link.company;
-      const niche =
-        company.niches.find((n) => n.niche.industryId === industry.id)?.niche ??
-        company.niches[0]?.niche ??
-        null;
+      const matchingNiches = company.niches.map(n => n.niche).filter(n =>
+        n.industryId === industry.id && !(company.slug === "zerodha" && n.slug === "digital-payments"));
 
       const planet: UniversePlanet = {
         id: company.id,
         slug: company.slug,
         name: company.name,
-        description: company.shortDescription ?? company.description ?? null,
+        description: company.slug === "zerodha" ? zerodha.summary : company.shortDescription ?? company.description ?? null,
         status: company.companyStatus,
         businessModel: company.businessModel,
         researchStatus: company.researchStatus,
@@ -77,10 +76,11 @@ export async function getUniverse(): Promise<UniverseData> {
         },
       };
 
-      if (!niche) {
+      if (!matchingNiches.length) {
         drift.push(planet);
         continue;
       }
+      for (const niche of matchingNiches) {
       const existing = bySystem.get(niche.id);
       if (existing) {
         existing.planets.push(planet);
@@ -92,6 +92,7 @@ export async function getUniverse(): Promise<UniverseData> {
           description: niche.description ?? null,
           planets: [planet],
         });
+      }
       }
     }
 
@@ -117,7 +118,7 @@ export async function getUniverse(): Promise<UniverseData> {
     totals: {
       galaxies: galaxies.length,
       systems: systemTotal,
-      planets: galaxies.reduce((sum, galaxy) => sum + galaxy.planetCount, 0),
+      planets: new Set(industries.flatMap(industry => industry.companies.map(link => link.company.id))).size,
     },
   };
 }

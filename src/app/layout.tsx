@@ -29,13 +29,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0b0d14" }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className="grain min-h-dvh overflow-x-hidden">
         <Shell>{children}</Shell>
       </body>

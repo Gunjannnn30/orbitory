@@ -26,6 +26,15 @@ const source = {
   duo:{title:'GitLab: General availability of Duo with Amazon Q',url:'https://ir.gitlab.com/news/news-details/2025/GitLab-Announces-the-General-Availability-of-GitLab-Duo-with-Amazon-Q/default.aspx',kind:'Company',date:'2025-04-17'},
   hub25:{title:'HubSpot: FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1404655/000119312526046563/hubs-ex99_1.htm',kind:'Filed disclosure',date:'2026-02-11'},
   breeze:{title:'HubSpot: Breeze Agents and Studio product walkthrough',url:'https://www.hubspot.com/company-news/build-your-ai-team',kind:'Company'},
+  paypal25:{title:'PayPal: Q4 and FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1633917/000163391726000021/pypl4q-25earningsrelease.htm',kind:'Filed disclosure',date:'2026-02-03'},
+  adyen24:{title:'Adyen: H2 and FY 2024 financial results',url:'https://www.adyen.com/press-and-media/adyen-publishes-h2-2024-financial-results',kind:'Company',date:'2025-02-13'},
+  adyen25:{title:'Adyen: H2 and FY 2025 financial results',url:'https://www.adyen.com/press-and-media/adyen-publishes-h2-2025-financial-results-3pgu2',kind:'Company',date:'2026-02-12'},
+  hood24:{title:'Robinhood: Q4 and FY 2024 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1783879/000178387925000045/q42024robinhoodexhibit991.htm',kind:'Filed disclosure',date:'2025-02-12'},
+  hood25:{title:'Robinhood: Q4 and FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1783879/000178387926000013/q42025robinhoodexhibit991.htm',kind:'Filed disclosure',date:'2026-02-10'},
+  coin25:{title:'Coinbase: Q4 and FY 2025 shareholder letter filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1679788/000167978826000011/q425shareholderletter.htm',kind:'Filed disclosure',date:'2026-02-12'},
+  adobe25:{title:'Adobe: Q4 and FY 2025 results',url:'https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/01215202/a54gu6y5tegrrf.pdf',kind:'Company'},
+  firefly:{title:'Adobe: Firefly mobile launch and Firefly Boards public beta',url:'https://news.adobe.com/news/2025/06/adobe-firefly-revolutionizes-creative-ideation-new-mobile-app',kind:'Company'},
+  twilio25:{title:'Twilio: Q4 and FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1447669/000144766926000010/twloq425ex991.htm',kind:'Filed disclosure',date:'2026-02-12'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -167,6 +176,72 @@ export const companyResearch: Record<string, Case> = {
     metrics:[{name:'Annual total revenue',definition:'HubSpot’s consolidated annual revenue from subscriptions and professional services and other revenue.',unit:'USD billion',caveat:'Converted from USD thousands and rounded. This does not isolate CRM or Breeze-specific revenue.',observations:[{period:'Calendar 2024',value:2.628,source:source.hub25},{period:'Calendar 2025',value:3.131,source:source.hub25}]}],
   },
 
+  paypal:{
+    title:'Measure the checkout that the buyer actually sees',
+    facts:[
+      {title:'Separate branded checkout from platform-wide payment volume',text:'PayPal reported rising annual payment volume while calling out branded checkout as an area where execution needed to improve.',sources:[source.paypal25]},
+      {title:'Overall and narrower activity metrics moved differently',text:'PayPal reported that trailing transactions per active account fell 5% at the end of 2025, while the measure excluding payment service provider transactions rose 5%.',sources:[source.paypal25]},
+    ],
+    interpretation:'A growing processing business can mask friction in the checkout a consumer recognizes. A buyer-facing change needs its own denominator, with segment mix visible.',
+    test:'Randomize a simplified branded checkout among eligible merchants. Compare completed payments per eligible session by device and by new versus returning buyer.',
+    guardrail:'Track duplicate charges, payment disputes and transaction losses. Do not interpret processed dollars as PayPal revenue or branded conversion.',
+    metrics:[{name:'Total payment volume',definition:'PayPal’s reported consolidated payment volume over the calendar year.',unit:'USD billion',caveat:'Converted from USD million. It includes multiple payment flows and is not the value of branded checkout alone.',observations:[{period:'Calendar 2024',value:1681.15,source:source.paypal25},{period:'Calendar 2025',value:1793.979,source:source.paypal25}]}],
+  },
+  adyen:{
+    title:'Make a store rollout fast without lowering the bar for payments',
+    facts:[
+      {title:'Deploy during existing operating hours',text:'Adyen reported a seven-week rollout across 943 Starbucks stores, with more than 120 stores onboarded per week during standard business hours.',sources:[source.adyen25]},
+      {title:'Disclose how one large customer changes the aggregate story',text:'Adyen reported 2025 processed-volume growth of 8% including a single large-volume customer and 21% excluding that customer.',sources:[source.adyen25]},
+    ],
+    interpretation:'An easier rollout may help enterprise merchants expand across locations. Deployment pace and the in-store payment experience are separate outcomes.',
+    test:'Compare setup time, terminal activation and first-week payment success across matched groups of stores using two onboarding playbooks.',
+    guardrail:'Monitor checkout downtime, reconciliation exceptions and support tickets. Do not infer broad merchant growth from aggregate payment volume.',
+    metrics:[{name:'Processed volume, all reported customers',definition:'Annual payment volume processed by Adyen, including the large-volume customer identified in its results.',unit:'EUR billion',caveat:'Company-reported volume rounded to one decimal place. The metric is not revenue and individual enterprise merchants can move it materially.',observations:[{period:'Calendar 2024',value:1285.9,source:source.adyen24},{period:'Calendar 2025',value:1394.3,source:source.adyen25}]}],
+  },
+  robinhood:{
+    title:'Give funded customers a reason to return beyond trading frequency',
+    facts:[
+      {title:'Offer a paid membership alongside investing',text:'Robinhood highlighted growth in Gold subscriptions alongside expansion of retirement, advisory and banking offerings in its 2025 results.',sources:[source.hood25]},
+      {title:'Distinguish funded customers from signups',text:'Its funded-customer definition uses a recent account balance or transaction criterion. The count is not the total number of registrations or a measure of frequent trading.',sources:[source.hood24,source.hood25]},
+    ],
+    interpretation:'Investors may return because routine financial tasks are easier, even when they trade infrequently. Funded growth does not prove that membership, a single feature or better investment outcomes caused the change.',
+    test:'Compare qualified users shown a plain-language membership explainer with those shown the existing flow. Measure 90-day repeat use of their chosen eligible benefit and paid retention after any trial.',
+    guardrail:'Show price and cancellation terms before enrollment. Watch unwanted subscriptions, complaints and unsuitable high-risk activity rather than optimizing trade count.',
+    metrics:[{name:'Funded customers at year-end',definition:'Company-reported unique-person measure based on recent account balance or transaction activity; see filing for account treatment and exceptions.',unit:'million customers',caveat:'Rounded to one decimal in the company disclosures. It is a point-in-time company total, not organic adds or net new paid subscribers.',observations:[{period:'Dec 2024 year-end',value:25.2,source:source.hood24},{period:'Dec 2025 year-end',value:27,source:source.hood25}]}],
+  },
+  coinbase:{
+    title:'Test whether users return for services when trading is quiet',
+    facts:[
+      {title:'Report services separately from transactions',text:'Coinbase separates transaction revenue from subscription and services revenue, which includes stablecoin revenue and blockchain rewards.',sources:[source.coin25]},
+      {title:'Keep market conditions in view',text:'Coinbase linked lower subscription and services revenue in Q4 2025 versus the previous quarter to lower average crypto asset prices, while describing continued native-unit inflows.',sources:[source.coin25]},
+    ],
+    interpretation:'Services can add reasons to stay even if a customer does not place a trade. This category still responds to asset prices, rates and changes in reward terms.',
+    test:'For opted-in users, compare completion and eight-week return rates after a clearer activity summary for a chosen service, segmented by prior trading activity.',
+    guardrail:'Monitor misunderstandings about balances, eligibility and fees. Do not use portfolio risk-taking or trading frequency as a success metric.',
+    metrics:[{name:'Subscription and services revenue',definition:'Coinbase’s annual subscription and services revenue category as disclosed in its FY 2025 letter.',unit:'USD billion',caveat:'Converted from USD million and rounded. This includes several services; it is not subscription ARR. Prior-period subcategories were recast for presentation.',observations:[{period:'Calendar 2024',value:2.307,source:source.coin25},{period:'Calendar 2025',value:2.828,source:source.coin25}]}],
+  },
+  adobe:{
+    title:'Give creative teams a path from rough ideas to editable work',
+    facts:[
+      {title:'Bring ideation to mobile and shared boards',text:'Adobe announced Firefly’s mobile app and described Firefly Boards, then in public beta, as a place for teams to explore and collaborate on concepts.',sources:[source.firefly]},
+      {title:'Keep creative-tool adoption separate from company revenue',text:'Adobe’s annual results report consolidated revenue and separate recurring-revenue measures. The consolidated revenue table does not isolate Firefly usage.',sources:[source.adobe25]},
+    ],
+    interpretation:'A useful bridge from ideation to production might reduce copying, rework and hunting for the latest asset. Fast generation is not evidence that teams can finish faster.',
+    test:'Compare time from an approved brief to a review-ready, editable deliverable with and without a shared ideation board, across similar briefs.',
+    guardrail:'Track revisions after review, assets rejected for rights or policy reasons and the share that can be edited by the next collaborator.',
+    metrics:[{name:'Annual total revenue',definition:'Adobe’s consolidated annual revenue as presented in its FY 2025 financial results.',unit:'USD billion',caveat:'Converted from USD million. Adobe fiscal years are not calendar years; total revenue does not measure Firefly adoption or ARR.',observations:[{period:'Adobe FY 2024',value:21.505,source:source.adobe25},{period:'Adobe FY 2025',value:23.769,source:source.adobe25}]}],
+  },
+  twilio:{
+    title:'Help teams get from the first test to a reliable live workflow',
+    facts:[
+      {title:'Count account activity using a minimum revenue threshold',text:'Twilio’s active-customer account definition uses at least USD 5 of recognized revenue in the last month of the period. An organization can have more than one account.',sources:[source.twilio25]},
+      {title:'Track expansion inside the existing cohort',text:'Twilio reports a separate dollar-based expansion rate that tracks revenue from an existing cohort rather than counting organizations or new signups.',sources:[source.twilio25]},
+    ],
+    interpretation:'A shorter path to a safe and reliable live integration may create repeat usage. Expansion revenue can also move with prices or customer mix, so it is not proof that onboarding improved.',
+    test:'Compare time to first opted-in production delivery with and without an onboarding checklist, segmented by workflow and organization size.',
+    guardrail:'Monitor consent, opt-outs, complaints and delivery failures. Do not optimize raw message volume.',
+    metrics:[{name:'Full-year dollar-based net expansion rate',definition:'Twilio’s revenue-based existing-customer expansion metric. The annual measure averages the four quarterly rates.',unit:'%',caveat:'Company-defined cohort and calculation, not account retention. It should not be ranked against peers without checking definitions.',observations:[{period:'Calendar 2024',value:104,source:source.twilio25},{period:'Calendar 2025',value:108,source:source.twilio25}]}],
+  },
 };
 
 export function researchCase(slug: string) {

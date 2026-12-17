@@ -13,7 +13,7 @@ export default async function SavedPage() {
     prisma.report.findMany({ where:{userId:user.id}, orderBy:{createdAt:'desc'}, take:50, include:{company:{select:{slug:true,name:true}}} }),
   ]) : [[],[]];
   return <div className="max-w-3xl space-y-5">
-    <header><h1 className="font-display text-3xl font-semibold">Saved Research</h1><p className="mt-2 text-muted-foreground">Company bookmarks stay in this browser. Saved comparisons and report shortcuts are private to the signed-in account.</p></header>
+    <header><h1 className="font-display text-3xl font-semibold">Saved Research</h1><p className="mt-2 text-muted-foreground">Sign in to sync company bookmarks across devices. Browser-only bookmarks stay separate unless you choose to import them.</p></header>
     <BookmarkList />
     {user ? <>
       <section className="rounded-xl border border-border bg-card p-5"><h2 className="font-semibold">Saved comparisons</h2>

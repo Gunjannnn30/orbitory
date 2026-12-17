@@ -35,6 +35,17 @@ const source = {
   adobe25:{title:'Adobe: Q4 and FY 2025 results',url:'https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/01215202/a54gu6y5tegrrf.pdf',kind:'Company'},
   firefly:{title:'Adobe: Firefly mobile launch and Firefly Boards public beta',url:'https://news.adobe.com/news/2025/06/adobe-firefly-revolutionizes-creative-ideation-new-mobile-app',kind:'Company'},
   twilio25:{title:'Twilio: Q4 and FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1447669/000144766926000010/twloq425ex991.htm',kind:'Filed disclosure',date:'2026-02-12'},
+  block25:{title:'Block: Q4 2025 shareholder letter filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1512673/000119312526076557/d108590dex991.htm',kind:'Filed disclosure',date:'2026-02-26'},
+  monzo26:{title:'Monzo Bank Holding Group: FY 2026 annual report',url:'https://monzo.com/annual-report/2026/Monzo-Annual-Report-2026.pdf',kind:'Company'},
+  revolut25:{title:'Revolut: FY 2025 group results',url:'https://www.revolut.com/news/revolut_reports_record_profit_of_2_3bn_for_2025_as_revenue_surges_to_6bn/',kind:'Company'},
+  angel25:{title:'Angel One: FY 2025 results filed with NSE',url:'https://nsearchives.nseindia.com/corporate/ANGEL8896_16042025211739_16042025CoveringPressrelease.pdf',kind:'Filed disclosure',date:'2025-04-16'},
+  angel26:{title:'Angel One: FY 2026 results filed with NSE',url:'https://nsearchives.nseindia.com/corporate/ANGEL8896_16042026200420_16042026PressRelease.pdf',kind:'Filed disclosure',date:'2026-04-16'},
+  etsy24:{title:'Etsy: Q4 and FY 2024 results',url:'https://investors.etsy.com/news-events/press-releases/detail/13/etsy-inc-reports-fourth-quarter-and-full-year-2024-results',kind:'Company'},
+  etsy25:{title:'Etsy: Q4 and FY 2025 results filed with the SEC',url:'https://www.sec.gov/Archives/edgar/data/1370637/000137063726000017/exhibit99112312025.htm',kind:'Filed disclosure',date:'2026-02-19'},
+  etsyGift:{title:'Etsy: Launch of Gift Mode',url:'https://www.etsy.com/news/etsys-journey-to-become-the-ultimate-gifting-destination',kind:'Company'},
+  ebay25:{title:'eBay: Q4 and FY 2025 results',url:'https://investors.ebayinc.com/investor-news/press-release-details/2026/eBay-Inc--Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx',kind:'Company'},
+  ebayListing:{title:'eBay: Simplified mobile listing tool',url:'https://innovation.ebayinc.com/stories/ebay-reduces-the-time-to-list-on-mobile-with-new-simplified-selling-tool-now-featuring-magical-listing-ai-technology/',kind:'Company'},
+  ebayDC:{title:'Digital Commerce 360: eBay’s AI-aided listing redesign',url:'https://www.digitalcommerce360.com/2025/04/15/ebay-ai-aided-tool-cut-steps-create-listings/',kind:'Independent reporting',date:'2025-04-15'},
 } satisfies Record<string, Source>;
 
 type Observation = { period: string; value: number; source: Source };
@@ -241,6 +252,72 @@ export const companyResearch: Record<string, Case> = {
     test:'Compare time to first opted-in production delivery with and without an onboarding checklist, segmented by workflow and organization size.',
     guardrail:'Monitor consent, opt-outs, complaints and delivery failures. Do not optimize raw message volume.',
     metrics:[{name:'Full-year dollar-based net expansion rate',definition:'Twilio’s revenue-based existing-customer expansion metric. The annual measure averages the four quarterly rates.',unit:'%',caveat:'Company-defined cohort and calculation, not account retention. It should not be ranked against peers without checking definitions.',observations:[{period:'Calendar 2024',value:104,source:source.twilio25},{period:'Calendar 2025',value:108,source:source.twilio25}]}],
+  },
+  square:{
+    title:'Give payments customers a reason to make Cash App a routine',
+    facts:[
+      {title:'Add reasons to use the app beyond one transfer',text:'Block described Cash App Green as a program intended to deepen customer relationships and engagement.',sources:[source.block25]},
+      {title:'Measure transactions at the account level',text:'Block reports monthly transacting Cash App accounts and tracks primary banking activity separately. The transacting account definition requires at least one financial transaction in the period.',sources:[source.block25]},
+    ],
+    interpretation:'A transfer can acquire a user without creating a habit. The product question is whether another useful activity gives that account a reason to return without a promotion.',
+    test:'Compare repeat use of the payer’s original workflow and one additional chosen workflow across randomized onboarding variants, with incentive exposure held constant.',
+    guardrail:'Track fraud losses, confusing reward eligibility and reversal rates. Do not use borrowing uptake as a retention target.',
+    metrics:[{name:'Cash App monthly transacting actives',definition:'Reported Cash App accounts with at least one qualifying financial transaction during the monthly measurement period.',unit:'million accounts',caveat:'Quarter-end monthly readings rounded to whole millions. Cash App is a Block segment, not its Square seller business, and this is not a count of unique people.',observations:[{period:'Q4 2024 reporting point',value:57,source:source.block25},{period:'Q4 2025 reporting point',value:59,source:source.block25}]}],
+  },
+  monzo:{
+    title:'Build a banking relationship around money already coming in and out',
+    facts:[
+      {title:'Focus on day-to-day use as a distinct goal',text:'Monzo’s report distinguishes active users from UK retail customers that use Monzo as their primary bank under an inbound or outbound payment-flow definition.',sources:[source.monzo26]},
+      {title:'Track customers separately from the monthly active audience',text:'The FY 2026 report shows both group customer totals and monthly active users rising; the two measures capture different stages of adoption.',sources:[source.monzo26]},
+    ],
+    interpretation:'A customer can value one feature without moving routine payments. Usage depth depends on reliability and whether it is easy to understand and reverse a switch.',
+    test:'Compare an optional bill-move checklist with existing guidance. Measure successful repeat bill payments, support contacts and retention after three months.',
+    guardrail:'Track late or failed payments, confusion about account coverage and complaints about nudges. Keep enrollment and switching optional.',
+    metrics:[{name:'Monthly active users',definition:'Monzo’s reported group monthly active user metric as presented in its annual report.',unit:'million users',caveat:'Rounded report figures. This is not the count of people who use Monzo as their primary bank.',observations:[{period:'Monzo FY 2025',value:8.3,source:source.monzo26},{period:'Monzo FY 2026',value:10.4,source:source.monzo26}]}],
+  },
+  revolut:{
+    title:'Use loyalty to make an existing payment product worth returning to',
+    facts:[
+      {title:'Expand a rewards program across markets',text:'Revolut reported that adoption of its RevPoints loyalty program rose by the end of 2025 and reported presence in 36 markets.',sources:[source.revolut25]},
+      {title:'Track group results separately from participation',text:'Revolut’s FY 2025 release describes group revenue across several product lines; it does not attribute group revenue growth to RevPoints.',sources:[source.revolut25]},
+    ],
+    interpretation:'An understandable reward may give customers another reason to pay with a product they already use. A larger program count can also reflect launches in new markets rather than stronger retention.',
+    test:'Within markets where the same rules apply, compare a clearer reward explanation with the existing screen. Track redemption comprehension and repeat usage after controlling for reward cost.',
+    guardrail:'Monitor unwanted spending, missed terms and complaints about redemptions. Do not treat enrolment as engagement or profitability.',
+    metrics:[{name:'RevPoints adoption',definition:'Users reported by Revolut as having adopted RevPoints at the stated year-end checkpoints.',unit:'million users',caveat:'Company-reported and rounded. This is adoption, not the number of active redeemers. The program’s geographic coverage can change between periods.',observations:[{period:'Dec 2024 year-end',value:6.6,source:source.revolut25},{period:'Dec 2025 year-end',value:17,source:source.revolut25}]}],
+  },
+  angelone:{
+    title:'Give an existing brokerage customer more than one way to build a routine',
+    facts:[
+      {title:'Expand beyond broking',text:'Angel One identified mutual funds, credit, wealth and asset management as growing businesses in its FY 2026 results.',sources:[source.angel26]},
+      {title:'Separate the customer base from actual activity',text:'The company reports total client base separately from NSE active client measures and also reports unique SIP registrations.',sources:[source.angel25,source.angel26]},
+    ],
+    interpretation:'Someone who signs up for broking may also have a need for recurring investments. A larger total client base does not identify how many clients undertake a second activity or stay.',
+    test:'For opted-in users already researching mutual funds, compare a clearer explanation of a recurring investment setup with the existing experience. Measure successful setup and the first three scheduled contributions separately.',
+    guardrail:'Do not score success by trading frequency. Track failed payments, mistaken authorizations and support requests, and allow easy cancellation.',
+    metrics:[{name:'Total client base at fourth-quarter reporting point',definition:'Angel One’s reported total client base at the fiscal year-end business update.',unit:'million clients',caveat:'Rounded figures. It is not the NSE active client count and does not measure participation in any specific product.',observations:[{period:'FY ended Mar 2025',value:31,source:source.angel25},{period:'FY ended Mar 2026',value:37.4,source:source.angel26}]}],
+  },
+  etsy:{
+    title:'Help a buyer who knows the recipient but not the item',
+    facts:[
+      {title:'Organize discovery around gifting needs',text:'Etsy launched Gift Mode as a curated discovery hub that starts with the recipient and recommends items, rather than asking buyers for a specific product search.',sources:[source.etsyGift]},
+      {title:'Use the Etsy marketplace figures for this comparison',text:'Etsy separately reported its own marketplace buyers and consolidated figures. The company’s consolidated comparison is affected by sale of Reverb.',sources:[source.etsy24,source.etsy25]},
+    ],
+    interpretation:'A gifting-specific entrance may make browsing easier if a buyer has a deadline and an incomplete idea. A search shortcut is only useful if it leads to an appropriate product that can arrive in time.',
+    test:'Test a recipient-led entry point against plain search for gift-intent visits, measuring completed purchases with realistic delivery estimates and return rates.',
+    guardrail:'Track late arrivals, cancellations and seller visibility across categories. Do not credit the feature with company-wide buyer growth without a comparison group.',
+    metrics:[{name:'Etsy marketplace active buyers',definition:'Trailing-year active buyer count for the Etsy marketplace as reported at each year-end.',unit:'million buyers',caveat:'Rounded company observations for Etsy marketplace only. They exclude Depop and Reverb and do not isolate Gift Mode activity.',observations:[{period:'Dec 2024 year-end',value:89.6,source:source.etsy24},{period:'Dec 2025 year-end',value:86.5,source:source.etsy25}]}],
+  },
+  ebay:{
+    title:'Make it easier to list an item without losing the facts buyers need',
+    facts:[
+      {title:'Turn a product photo into draft listing details',text:'eBay integrated its image-based listing assistance into a guided mobile seller flow. Trade reporting covered the release and attributed early efficiency claims to eBay.',sources:[source.ebayListing,source.ebayDC]},
+      {title:'Keep marketplace transaction volume separate from listing behavior',text:'eBay reports marketplace gross merchandise volume, which is the value of paid transactions including specified charges, not the count of new listings.',sources:[source.ebay25]},
+    ],
+    interpretation:'Fewer manual steps may increase the number of people who finish a listing. Incorrect condition or compatibility details could undo that gain through disputes and returns.',
+    test:'Compare time to a published, complete listing for mobile sellers randomized into two flows. Follow up on corrections, time to sale and item-not-as-described reports.',
+    guardrail:'Require the seller to check generated details. Track defects and returns instead of optimizing listing count alone.',
+    metrics:[{name:'Quarterly gross merchandise volume',definition:'Value of paid eBay marketplace transactions, including shipping and taxes, before adjustment for returns or cancellations.',unit:'USD billion',caveat:'Converted from USD million. This is as-reported GMV, not eBay revenue or listing-tool-attributed sales.',observations:[{period:'Q4 2024',value:19.32,source:source.ebay25},{period:'Q4 2025',value:21.237,source:source.ebay25}]}],
   },
 };
 

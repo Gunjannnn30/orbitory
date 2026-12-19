@@ -397,7 +397,6 @@ Environment: `DATABASE_URL` (required), `APP_URL`, `NODE_ENV`, `SESSION_TTL_DAYS
 - **Charts are not rendered in dossiers or reports yet.** Metrics appear as labelled values; `recharts` is installed for the next phase.
 - **Private data scoping is minimal.** Sign-in and bookmarks work; per-collection permissions are stubbed.
 - **The rate limiter is in memory.** Correct for one instance, wrong for a fleet; Redis is the documented replacement.
-- **`docs/architecture.md` and `docs/security.md` describe an earlier project (NEXA)** and do not match this codebase. The authoritative description of Orbitory is this README and `prisma/schema.prisma`. The `nexaRateBuckets` global in `src/server/rate-limit.ts` is the same leftover.
 - **ESLint is skipped during production builds** because of pre-existing `no-explicit-any` patterns in route handlers; `tsc --noEmit` passes clean.
 - **The `iconv-lite` font-subsetting warnings** during the build do not affect PDF text output.
 

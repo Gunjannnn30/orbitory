@@ -1,11 +1,11 @@
 type Bucket = { count: number; resetAt: number };
 
 const globalForLimit = globalThis as unknown as {
-  nexaRateBuckets?: Map<string, Bucket>;
+  orbitoryRateBuckets?: Map<string, Bucket>;
 };
 
-const buckets = globalForLimit.nexaRateBuckets ?? new Map<string, Bucket>();
-globalForLimit.nexaRateBuckets = buckets;
+const buckets = globalForLimit.orbitoryRateBuckets ?? new Map<string, Bucket>();
+globalForLimit.orbitoryRateBuckets = buckets;
 
 let lastSweep = 0;
 

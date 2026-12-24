@@ -1,27 +1,31 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Shell } from "./shell";
+import { EncyclopediaShell } from "@/components/encyclopedia/encyclopedia-shell";
 
 export const metadata: Metadata = {
   title: {
-    default: "Orbitory — The Universe of Business",
+    default: "Orbitory — A Universe of Company Stories, Told as Books",
     template: "%s · Orbitory",
   },
   description:
-    "Orbitory is a product management intelligence platform that organizes companies into an explorable universe. Decode decisions, study metrics, and learn from real business stories.",
+    "An interactive business-story encyclopedia. Edition One explores Food Delivery & Local Commerce through five deeply sourced company books: Zomato, Swiggy, DoorDash, Uber Eats, and Deliveroo.",
   applicationName: "Orbitory",
   keywords: [
+    "business stories",
+    "company biographies",
+    "food delivery",
+    "zomato",
+    "swiggy",
+    "doordash",
+    "uber eats",
+    "deliveroo",
     "product management",
-    "company intelligence",
-    "business research",
-    "startups",
-    "metrics",
   ],
   authors: [{ name: "Orbitory" }],
   openGraph: {
-    title: "Orbitory — The Universe of Business",
+    title: "Orbitory — A Universe of Company Stories, Told as Books",
     description:
-      "Explore businesses. Decode decisions. Think like a PM. A product management intelligence platform.",
+      "Explore five complete, source-linked business biographies in Food Delivery & Local Commerce.",
     type: "website",
   },
 };
@@ -29,14 +33,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0b0d14" }],
+  themeColor: "#05060b",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="grain min-h-dvh overflow-x-hidden">
-        <Shell>{children}</Shell>
+    <html lang="en" className="dark">
+      <body className="min-h-dvh overflow-x-hidden bg-[#05060b] text-[#f3efe6] antialiased">
+        <EncyclopediaShell>{children}</EncyclopediaShell>
       </body>
     </html>
   );

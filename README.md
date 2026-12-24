@@ -1,251 +1,182 @@
-# Orbitory — Product & Market Research Directory for PMs
+# Orbitory — A Universe of Company Stories, Told as Books
 
 [![Next.js 15](https://img.shields.io/badge/Next.js-15%20App%20Router-000000.svg?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB.svg?style=flat&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6.svg?style=flat&logo=typescript&logoColor=white)](tsconfig.json)
-[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17%20%2B%20Prisma%206-336791.svg?style=flat&logo=postgresql&logoColor=white)](prisma/schema.prisma)
-[![Three.js](https://img.shields.io/badge/Three.js-3D%20universe%20map-000000.svg?style=flat&logo=threedotjs&logoColor=white)](src/components/universe)
-[![Tests](https://img.shields.io/badge/tests-3%20suites%20%C2%B7%20Vitest-6E9F18.svg?style=flat&logo=vitest&logoColor=white)](tests)
+[![Three.js](https://img.shields.io/badge/Three.js-3D%20solar%20system-000000.svg?style=flat&logo=threedotjs&logoColor=white)](src/components/encyclopedia)
+[![PDFKit](https://img.shields.io/badge/PDFKit-typeset%20book%20PDFs-1e293b.svg?style=flat)](src/lib/book-pdf.ts)
+[![Tests](https://img.shields.io/badge/Vitest-4%20suites-6E9F18.svg?style=flat&logo=vitest&logoColor=white)](tests)
 
-> Orbitory helps product managers, students, and builders study how real companies make product and business decisions. Explore 52 companies in an interactive 3D industry map or searchable directory, read source-linked dossiers, compare competitors side by side, check product metrics with formulas, and download clean PDF briefs.
+> **Orbitory** is an immersive, carefully researched **business-story encyclopedia** where industries are galaxies, niches are solar systems, and every company is a deeply sourced book written for curious beginners and product managers.
 
-**Live demo:** https://orbitory-omega.vercel.app
-
-**Working name:** "Orbitory" (*Orbit + Story*) is a working name until domain, trademark, and existing-product availability are checked.
+**Live Edition One:** https://orbitory-omega.vercel.app
 
 ---
 
-## Why Orbitory exists
+## Edition One — Food Delivery & Local Commerce
 
-Most business case studies are written in hindsight and blur the line between what a company **disclosed**, what someone **estimated**, and what is purely **opinion**. Orbitory keeps those distinctions visible:
+Our first edition focuses deeply on **one galaxy and five complete company books** instead of shallow summaries across dozens of names:
 
-- **Every claim is labeled.** Claims and metrics carry explicit statuses (`Verified`, `Reported`, `Estimated`, `Interpretation`, `Illustrative`, `Unknown`) and link to sources when recorded.
-- **Missing data stays honest.** Partial dossiers say what is recorded and what is not — never inventing revenue, user counts, or competitor scores.
-- **Two ways to explore.** Browse visually via the 3D industry map (`/`) when you want market context, or use the table/filter directory (`/explore`) when you want fast search and sorting.
-
----
-
-## Who it helps
-
-- **Product managers** researching competitors, pricing models, and metric definitions before writing a PRD or strategy memo.
-- **Aspiring PMs & students** learning how acquisition, activation, retention, churn, CAC, and MRR behave in real companies (starting with the deep Zerodha case study).
-- **Founders & analysts** pulling quick side-by-side comparisons and exportable PDF briefs without composite black-box scores.
+| Book | Company | Status & Ownership | Route | Download PDF |
+| :--- | :--- | :--- | :--- | :--- |
+| **Book I** | **Zomato** | Brand operated by **Eternal Limited** (formerly Zomato Ltd.; renamed March 20, 2025; NSE/BSE: `ETERNAL`) | [`/books/zomato`](https://orbitory-omega.vercel.app/books/zomato) | `/api/books/zomato/pdf` |
+| **Book II** | **Swiggy** | Independent public company (**Swiggy Limited**, NSE/BSE; listed Nov 2024) | [`/books/swiggy`](https://orbitory-omega.vercel.app/books/swiggy) | `/api/books/swiggy/pdf` |
+| **Book III** | **DoorDash** | Independent public parent (**DoorDash, Inc.**, `DASH`); owns **Wolt** (2022) & **Deliveroo** (Oct 2, 2025) | [`/books/doordash`](https://orbitory-omega.vercel.app/books/doordash) | `/api/books/doordash/pdf` |
+| **Book IV** | **Uber Eats** | Product & **Delivery segment** inside **Uber Technologies, Inc.** (`NYSE: UBER`) | [`/books/uber-eats`](https://orbitory-omega.vercel.app/books/uber-eats) | `/api/books/uber-eats/pdf` |
+| **Book V** | **Deliveroo** | Independent history preserved; **acquired by DoorDash on Oct 2, 2025** (~£2.9B; delisted from LSE) | [`/books/deliveroo`](https://orbitory-omega.vercel.app/books/deliveroo) | `/api/books/deliveroo/pdf` |
 
 ---
 
-## Feature walkthrough
+## The Visual Journey
 
-| Feature | Route | What you can do |
-| :--- | :--- | :--- |
-| **Universe** | `/` | Explore 52 unique companies grouped into **9 active industries** ("galaxies") and **markets** ("systems") using an interactive Three.js 3D map, or switch to the accessible **List view** anytime. Includes a beginner orientation card, zoom/reset controls, and keyboard navigation. |
-| **Explore** | `/explore` | Search across companies, products, founders, industries, markets, metrics, and decisions. Filter by industry, market/niche, status, research depth, business model, or region; sort by name, founding year, or last updated; paginate cleanly. |
-| **Company dossiers** | `/companies/[slug]` | Structured 8-tab (plus Evidence when claims exist) research pages: Overview, Origin Story, Products, Business Model, Strategy, Decisions, Failures, Metrics, and Evidence. Bookmark locally or sync to your account. |
-| **PM Metrics Lab** | `/metrics` | Browse plain-English metric definitions, formulas, "why it matters", and pitfalls with category filters, plus a working browser calculator for conversion rate, cohort retention, churn rate, CAC, and MRR. |
-| **PM Playbook** | `/playbook` | Study practical product lessons linked to real company dossiers (including Zerodha's *Stress-test the subsidy* plus reviewed case lessons from Stripe, Shopify, Airbnb, Netflix, Spotify, Uber, GitHub, Notion, and Figma). |
-| **Compare** | `/compare` | Compare 2–5 companies side by side with no composite scores, including a matched **NSE active brokerage clients** benchmark for Indian brokerages (`Zerodha`, `Groww`, `Upstox`, `Angel One`). Download a comparison PDF or save privately. |
-| **Saved Research** | `/saved` | Manage bookmarked companies (browser-local when signed out, synced across devices when signed in), saved comparisons, and dated private PDF snapshots. |
-| **Reports** | `/reports` | Download live PDF briefs (**Company dossier** or **PM metrics report**) with no sign-in required, or save a frozen dated snapshot inside your account. |
-| **Research workspace** | `/admin` | Operator-gated editor page for adding companies and managing cited sources. Public accounts are read-only for shared data. |
+Orbitory avoids generic SaaS dashboards and lets the story unfold in three calm, accessible steps:
+
+1. **Universe (`/`)** — Deep-space cinematic opening introducing Orbitory as a collection of detailed company stories, with a clear **Begin the journey** button.
+2. **Galaxy (`/?stage=galaxy`)** — Explains **Food Delivery & Local Commerce** in plain English as a **three-sided marketplace** coordinating customers, restaurants/dark stores, and couriers.
+3. **Solar System (`/?stage=solar`)** — Five distinct, glowing, labeled planets orbiting a central star. Click, tap, or press `Enter` on any planet to focus and open a translucent glass editorial panel with ownership context and **Read the full story**. Press `Escape` or Back to return to orbit.
+4. **Accessible 2D & Reduced-Motion Support** — Automatically respects `prefers-reduced-motion` and devices without WebGL, plus offers a manual **2D / 3D orbital view** toggle.
 
 ---
 
-## Current catalog coverage (verified)
+## Inside Every Company Book (`/books/[slug]`)
 
-- **52 companies** seeded in PostgreSQL across **9 active industries** (11 industries defined in seed data; 2 currently empty: Healthtech and Climate & Clean Energy) and **25 markets/niches**.
-- **5 deep/researched dossiers** (`zerodha`, `stripe`, `shopify`, `netflix`, `quibi`) and **47 partial dossiers** enriched with source-linked reviewed case studies or field notes in `src/data/company-research.ts` and `src/data/field-notes.ts`.
-- **11 canonical metric definitions** surfaced in the PM Metrics Lab library (merging database `MetricDefinition` records with `src/data/metric-library.ts` so raw slugs never show up without explanations).
-- **1 matched numeric benchmark** in Compare: NSE active brokerage clients (`src/data/benchmarks.ts`).
+Every book follows a consistent **12-chapter editorial structure** so readers can learn deeply and compare business models honestly:
+
+1. **One-minute introduction** — product, audience, geography, ownership, and why it matters.
+2. **Founders & origin story** — earliest problem, city, constraints, and first orders.
+3. **Dated biography & timeline** — launches, pivots, listings, acquisitions, exits, and labor/regulatory milestones.
+4. **Product & operations** — Orbitory-created **Three-Sided Marketplace Flow Diagram**.
+5. **Money flow & economics** — Orbitory-created **Who Pays Whom** diagram and definitions of GOV/GMV/GTV, Revenue, Take Rate, Contribution Margin, Adjusted EBITDA, and NOV.
+6. **Strategic bets** — what made sense *then*, observed outcomes, and trade-offs.
+7. **Public growth record** — zero-based bar charts using exact disclosed annual figures in the company's own currency and fiscal calendar (never interpolated or mixed).
+8. **PM analysis** — jobs to be done, flywheel, activation/retention, and hard trade-offs.
+9. **Balanced criticism & perspectives** — merchant economics, gig-worker classification, regulatory filings, and clearly attributed worker/merchant/customer perspectives.
+10. **Current position & unknowns** — what happened next and what remains publicly undisclosed.
+11. **Metrics chapter & glossary** — plain definitions, formulas, illustrative worked examples, decision uses, caveats, and disclosed vs. `Not disclosed` labels.
+12. **Source ledger & credits** — working clickable citations with publisher, publication date, access date, source type, and visual credits.
+
+At the **very bottom of each full book**, readers can click **Download this company book as PDF** to receive a professionally typeset multi-page PDF generated directly from the same structured book data.
 
 ---
 
-## Technology stack & why each piece is used
+## Content, Citations & Asset Rights Methodology
+
+- **Typed single source of truth:** All five books live in `src/content/books/*.ts`, governed by strict TypeScript interfaces in [src/content/types.ts](src/content/types.ts). Both the web reader and the PDF book generator read the exact same objects — so citations and numbers never drift.
+- **Evidence labeling:** Every narrative paragraph is labeled `disclosed` (official filings/releases), `reporting` (credible journalism/academic/court records), `analysis` (Orbitory interpretation), or `unknown` (explicitly not disclosed).
+- **Primary sources prioritized:** SEC EDGAR (10-K & 8-K), NSE/BSE filings, London Stock Exchange RNS, company annual reports, UK Supreme Court rulings, Competition Commission of India orders, and NYU Stern case research. Wikipedia is used solely for initial orientation.
+- **No fabricated numbers:** Missing internal metrics (CAC, LTV, refund rates, city-level utilization) are explicitly marked `Not disclosed`. Worked examples are always labeled *illustrative*.
+- **Zero unclear-rights hotlinks:** All planetary graphics, orbital rings, marketplace flow diagrams, money flow diagrams, and growth charts are **Orbitory-created original procedural/vector visuals** — no unlicensed stock photos or hotlinked brand imagery.
+
+---
+
+## PDF Book Architecture (`src/lib/book-pdf.ts`)
+
+`GET /api/books/[slug]/pdf` builds each book in memory using **`pdfkit`** and streams it directly in the HTTP response (no writable server filesystem required — works cleanly on Vercel serverless).
+
+Every PDF includes:
+- Geometric deep-space **Cover Page** with planet vector art, Edition badge, and ownership strip
+- **Table of Contents** and *At a glance* summary
+- All 12 chapters with inline `[n]` citation numbers
+- Dated vertical **Timeline**
+- **Vector 4-column Marketplace Flow Diagram** and **Money Flow Diagram**
+- **Strategic Bets** cards
+- **Vector zero-based Bar Chart** with exact periods, currency, source notes, and caveats
+- **Metrics Chapter & Plain-Language Glossary**
+- Full clickable **Source Ledger / Bibliography** & visual credits
+- Footer page numbers (`Page X of Y`) on all interior pages
+
+---
+
+## Adding a Sixth Company Book
+
+Adding another company takes two steps:
+
+1. Create `src/content/books/<slug>.ts` exporting a `CompanyBook` matching `src/content/types.ts`.
+2. Import and append it to `BOOKS` in [src/content/books/index.ts](src/content/books/index.ts).
+
+The Solar System selector, `/books/[slug]` static generation, `Five Books` navigation menu, PDF generator (`/api/books/[slug]/pdf`), and `tests/books.test.ts` validation suite pick it up automatically.
+
+---
+
+## Technology Stack & Why Each Piece Is Used
 
 | Layer | Technology | Why it is used here |
 | :--- | :--- | :--- |
-| **Framework** | **Next.js 15** (App Router) | Combines fast server-rendered pages (dossiers, directory, comparisons) with REST API route handlers in one repo and deploys cleanly to Vercel. |
-| **UI & Styling** | **React 19**, **Tailwind CSS 3**, **Radix UI**, **Lucide icons** | Accessible dialogs, tabs, switches, and labels paired with utility-first dark/light theming and clean responsive layouts. |
-| **3D Visualization** | **Three.js**, **@react-three/fiber**, **@react-three/drei** | Renders the interactive industry/market/company universe map with a reduced-motion hook, WebGL fallback, and full accessible List view. |
-| **Language** | **TypeScript** (strict mode) | Catches schema and API mismatches at compile time, including `noUncheckedIndexedAccess`. |
-| **Database & ORM** | **PostgreSQL 17** + **Prisma 6** | Explicit relational schema (`Company`, `Industry`, `Niche`, `Claim`, `Source`, `MetricDefinition`, `MetricObservation`, `ReportSnapshot`, `Session`) with committed SQL migrations. |
-| **Local DB** | **embedded-postgres** (`scripts/db.mjs`) | Lets developers run real PostgreSQL locally with zero Docker setup. |
-| **Validation & Security** | **Zod**, **bcryptjs** | Validates every API request payload and query string; hashes passwords with bcrypt (cost 12) and stores only SHA-256 hashes of opaque session tokens. |
-| **PDF Generation** | **pdfkit** | Generates downloadable dossier, metrics, and comparison PDFs in memory as streams — works cleanly on serverless hosts without writable disk. |
-| **Charts** | **recharts** | Installed for visual metric trends (currently dossiers use clean inline progress bars and tables). |
-| **Testing** | **Vitest** | Fast unit tests for metric formulas, universe layout geometry, and NSE benchmark matching. |
+| **Framework** | **Next.js 15** (App Router) | Static-ready editorial book pages + dynamic PDF API route handlers in one repository. |
+| **UI & Styling** | **React 19**, **Tailwind CSS 3**, **Lucide icons** | Clean, accessible, responsive deep-space & editorial reading surfaces. |
+| **3D Stage** | **Three.js**, **@react-three/fiber**, **@react-three/drei** | Smooth procedural Universe → Galaxy → Solar System stage, lazy-loaded only on `/` with 2D & reduced-motion fallbacks. |
+| **Content Engine** | **Typed TypeScript Modules** (`src/content/books/*`) | Enforces citation integrity, ownership clarity, and schema validation at compile & test time. |
+| **PDF Books** | **pdfkit** | Razor-sharp vector book PDFs (cover, diagrams, bar charts, clickable bibliography) generated in memory on serverless hosts. |
+| **Testing** | **Vitest** | Validates all 5 books (citation resolution, unique source IDs, growth series alignment, ownership disclosures, PDF generation). |
+| **Health / Legacy DB** | **PostgreSQL** + **Prisma 6** | Preserved untouched for `/api/health` and historical data safety (zero destructive migrations or drops). |
 
 ---
 
-## Architecture & data flow
-
-```text
-Browser (Desktop & Mobile)
-  │
-  ├── App Router pages (src/app/**/page.tsx)
-  │     /  /explore  /companies/[slug]  /metrics  /playbook
-  │     /compare  /reports  /saved  /admin  /login  /register
-  │        └── Interactive client views (Three.js map, calculator, bookmarks, forms)
-  │
-  └── API Route Handlers (src/app/api/**/route.ts)
-        handleApi() → error envelope → origin check → rate limit → Zod validation
-           │
-           ▼
-        Shared Server Modules (src/server/*)
-          universe · dossier · compare · report-snapshots · auth · session · authorization
-           │
-           ├── Prisma 6 ──► PostgreSQL 17 (committed migrations in prisma/migrations/)
-           ├── Research data modules (src/data/*)
-           └── pdfkit (src/lib/pdf.ts) → in-memory PDF Buffer
-```
-
-Key design rules:
-- **Pages and API routes share the same server loaders** (`src/server/dossier.ts`, `src/server/universe.ts`, `src/server/compare.ts`) so rendered HTML and JSON stay consistent.
-- **Sessions are opaque, hashed tokens**: the browser stores a random 32-byte cookie (`orbitory_session`, `HttpOnly`, `SameSite=Lax`, `Secure` in production); Postgres stores only its SHA-256 hash.
-- **Write access fails closed**: creating or editing shared research requires the user's database ID to appear in `RESEARCH_EDITOR_IDS`. Self-registration never grants write access.
-- **Safe signed-out UX**: browsing, filtering, comparing, calculating metrics, and downloading live PDFs all work without signing in. Bookmarks gracefully fall back to browser `localStorage` when signed out.
-
----
-
-## Prerequisites & local setup
+## Setup & Commands
 
 ### Prerequisites
 - **Node.js 22+** and **npm**
-- No Docker required on Windows (local embedded PostgreSQL 17 is bundled via `scripts/db.mjs`)
 
-### Quick start (Windows PowerShell)
-
-```powershell
+```bash
 git clone https://github.com/Gunjannnn30/orbitory.git
 cd orbitory
 npm install
-Copy-Item .env.example .env
-npm run db:setup   # starts embedded Postgres, runs migrations, seeds data
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:3000>. Stop the local database anytime with `npm run db:stop`.
+Open <http://localhost:3000>.
 
-### Quick start (using your own PostgreSQL)
-
-```bash
-cp .env.example .env
-# Edit DATABASE_URL in .env to point to your Postgres instance
-npx prisma migrate deploy
-npm run db:seed
-npm run dev
-```
-
-> **Note:** `npm run db:seed` resets and recreates research and demo data in the target database. Only run it against a local or fresh database — never against a live production database holding user data.
-
----
-
-## Environment variables
-
-Copy `.env.example` to `.env`. Never commit `.env` or secret values.
-
-| Variable | Required | Purpose |
-| :--- | :--- | :--- |
-| `DATABASE_URL` | **Yes** | PostgreSQL connection string used by Prisma Client and migrations. |
-| `APP_URL` | No | Public origin URL for trusted origin/CSRF checks (defaults to `http://localhost:3000`). |
-| `NODE_ENV` | No | Runtime mode (`development`, `test`, or `production`). |
-| `SESSION_TTL_DAYS` | No | Session cookie lifetime in days (default `30`, range `1–365`). |
-| `RESEARCH_EDITOR_IDS` | No | Comma-separated user IDs allowed to edit shared research via `/admin`. Empty by default (read-only). |
-| `ORBITORY_ENABLE_LOCAL_DEMO` | No | Set to `1` only in local testing to allow the seeded `pm@orbitory.demo` login on `localhost`. Disabled in production. |
-| `TEST_DATABASE_URL` | No | Optional separate Postgres URL for integration tests. |
-| `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE`, `PG_TEST_DATABASE`, `PG_DATA_DIR` | No | Local embedded PostgreSQL helper settings used only by `scripts/db.mjs`. |
-
----
-
-## Database & migrations
-
-Schema: [prisma/schema.prisma](prisma/schema.prisma)
-
-Committed migrations under `prisma/migrations/`:
-1. `20261029025328_init` — initial relational schema (users, sessions, industries, niches, companies, products, founders, timelines, decisions, claims, sources, metrics, competitors, collections, comparisons, reports).
-2. `20261217190000_report_snapshots` — stores dated private PDF snapshots (`ReportSnapshot`) per user.
-
-Apply pending migrations without dropping data:
-
-```bash
-npm run db:migrate   # runs: prisma migrate deploy
-```
-
-Inspect tables visually with:
-
-```bash
-npm run db:studio    # runs: prisma studio
-```
-
----
-
-## Available commands
-
-| Command | What it does |
+| Command | Purpose |
 | :--- | :--- |
-| `npm run dev` | Starts the custom Next.js development server (`tsx server.ts`). |
-| `npm run build` | Generates Prisma Client and builds the production Next.js bundle. |
-| `npm start` | Starts the built production server (`NODE_ENV=production`). |
-| `npm run typecheck` | Runs strict TypeScript checking (`tsc --noEmit`). |
-| `npm run lint` | Runs ESLint across the repository. |
-| `npm test` | Runs Vitest unit tests (`tests/metrics.test.ts`, `tests/universe-layout.test.ts`, `tests/benchmarks.test.ts`). |
-| `npm run db:start` / `db:stop` / `db:status` | Manages the embedded local PostgreSQL cluster in `.pgdata/`. |
-| `npm run db:setup` | Starts local Postgres, applies migrations, and seeds sample data. |
-| `npm run db:migrate` | Applies committed Prisma migrations (`prisma migrate deploy`). |
-| `npm run db:seed` | Seeds curated data via `prisma/seed.ts` (**local/fresh DB only**). |
-| `npm run db:studio` | Opens Prisma Studio to browse database records. |
+| `npm run dev` | Start development server (`tsx server.ts`). |
+| `npm run build` | Generate Prisma client and build Next.js production bundle. |
+| `npm run typecheck` | Run strict TypeScript checking (`tsc --noEmit`). |
+| `npm test` | Run Vitest suites (including `tests/books.test.ts` validating all 5 books & PDFs). |
+| `npm run lint` | Run ESLint. |
+
+### Environment Variables
+Only variable names are listed here; never commit `.env` or secret values:
+- `DATABASE_URL` — PostgreSQL connection string used by `/api/health` and legacy API routes (never reset/dropped by Orbitory Edition One).
+- `APP_URL` — Public site origin (defaults to `http://localhost:3000`).
+- `NODE_ENV` — `development` | `test` | `production`.
+- `SESSION_TTL_DAYS` — Optional legacy session lifetime setting.
+
+### Retired Routes
+Previous SaaS/directory routes (`/explore`, `/metrics`, `/playbook`, `/compare`, `/saved`, `/reports`, `/admin`, `/login`, `/register`, `/companies/[slug]`) redirect cleanly to `/` or the corresponding `/books/[slug]` page so old bookmarks never 404.
 
 ---
 
 ## Deploying to Vercel
 
-Orbitory includes [vercel.json](vercel.json) configured for Next.js App Router on Vercel (`npm run build` generates Prisma Client and builds Next.js).
+Configured via [vercel.json](vercel.json). Pushing to `master` automatically triggers a Vercel production build and deployment at **https://orbitory-omega.vercel.app**.
 
-1. Provision a PostgreSQL database (for example Prisma Postgres or Neon) and set `DATABASE_URL` in Vercel Environment Variables.
-2. Optionally set `APP_URL` to your production domain and `RESEARCH_EDITOR_IDS` to your own database user ID if you want editor access.
-3. Apply committed migrations safely against the production database:
-   ```bash
-   npx prisma migrate deploy
-   ```
-   See [docs/deploy/report-snapshots.md](docs/deploy/report-snapshots.md) for snapshot release/rollback notes.
-4. Deploy with Git push to `master` or via Vercel CLI (`vercel --prod`).
-5. Verify `GET /api/health` returns `{"status":"ok","database":"ok",...}`.
-
----
-
-## Troubleshooting
-
-- **`PostgreSQL not running` locally:** Run `npm run db:start` (or `npm run db:setup` on a fresh machine). Check `.pgdata/postgres.log` if port `5432` is already occupied by another Postgres instance — you can change `PG_PORT` and `DATABASE_URL` in `.env`.
-- **3D Universe map shows List view instead:** WebGL may be disabled, unavailable in your browser, or `prefers-reduced-motion` is turned on. Click **3D map** if supported, or continue using the accessible **List view** / **Explore** directory.
-- **Cannot sign in with `pm@orbitory.demo` on the live site:** That demo account is intentionally disabled on public production deployments for security. Create a free account at `/register` to sync bookmarks and save private PDF snapshots.
-- **Save private PDF snapshot asks to sign in:** Downloading live PDFs is always free and public; only storing a frozen dated snapshot inside your account requires signing in.
-- **`npm run lint` reports warnings/errors:** `next.config.mjs` sets `eslint.ignoreDuringBuilds: true` because legacy route handlers still contain a few pre-existing `@typescript-eslint/no-explicit-any` warnings. `npm run typecheck` checks strict TypeScript across the codebase.
+Verify after deploy:
+- `GET /api/health` returns `{"status":"ok","database":"ok",...}`
+- `GET /books/zomato` (and `/swiggy`, `/doordash`, `/uber-eats`, `/deliveroo`) return HTTP `200`
+- `GET /api/books/zomato/pdf` (and the other four) return HTTP `200` with `Content-Type: application/pdf`
 
 ---
 
 ## FAQ
 
-**Do I need an account to use Orbitory?**
-No. You can explore the 3D map, search/filter all 52 companies, read every dossier, use the PM Metrics Lab calculator, compare companies, and download live PDF reports without signing in. An account is only needed to sync bookmarks across devices, save comparisons, and store dated PDF snapshots.
+**Why only five companies in Edition One?**
+Depth beats breadth. Five richly researched, source-linked biographies teach far more about marketplace economics, product craft, and regulation than fifty thin blurbs.
 
-**Why are some companies marked "Partial" instead of "Researched"?**
-Only 5 companies currently have deeply structured multi-tab seed records; the other 47 include sourced company summaries, reviewed case notes, or field notes where publicly verified. Orbitory labels coverage honestly instead of filling gaps with guessed numbers.
+**Is Uber Eats a separate company?**
+No. Uber Eats is a product and operating segment (`Delivery`) inside **Uber Technologies, Inc.** (`NYSE: UBER`). Its book clearly distinguishes Delivery segment numbers from Uber's consolidated results.
 
-**Why does a galaxy count add up to more than 52?**
-Some multi-product companies (such as Stripe, Google / Alphabet, Amazon, or Netflix) belong to more than one industry. The footer shows unique companies (`52`).
+**Who owns Deliveroo now?**
+**DoorDash, Inc.** completed its acquisition of Deliveroo on **October 2, 2025** (~£2.9 billion equity value, 180 pence/share cash offer; SEC Form 8-K). Book V preserves Deliveroo's full twelve-year independent history while clearly labeling DoorDash's current ownership.
 
-**Does Orbitory compute a single score to rank companies?**
-No. Side-by-side comparisons avoid composite scores so you can examine business models, metrics, and primary sources directly.
+**Are the planet graphics or diagrams copied from third-party sites?**
+No. Every 3D sphere, nebula, marketplace diagram, money flow chart, and growth bar chart is an original Orbitory-created procedural or vector graphic.
 
-**How are PDFs generated on serverless hosting?**
-`src/lib/pdf.ts` uses `pdfkit` to stream PDFs into memory (`Buffer`) and sends them directly in the HTTP response — no writable server filesystem is required.
+**Can I compare INR, USD, and GBP charts directly?**
+No. Every company's growth chart stays in its own disclosed reporting currency and fiscal calendar (Indian FY ends March 31; U.S./UK calendar years end December 31).
 
 ---
 
-## Additional documentation
-
-- [docs/architecture.md](docs/architecture.md) — runtime topology, request lifecycle, and module boundaries
-- [docs/security.md](docs/security.md) — auth model, CSRF origin checks, rate limiting, and authorization rules
-- [docs/deploy/report-snapshots.md](docs/deploy/report-snapshots.md) — snapshot migration deployment and rollback checklist
-
 ## License
 
-UNLICENSED — internal build and portfolio project. Check domain, trademark, and existing-product availability before adopting the "Orbitory" name for commercial use.
+UNLICENSED — original Orbitory editorial build and portfolio project. Check domain and trademark availability before commercial use.

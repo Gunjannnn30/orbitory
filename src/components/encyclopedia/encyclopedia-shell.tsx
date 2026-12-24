@@ -70,10 +70,10 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
             {!isHome && (
               <Link
                 href="/?stage=solar"
-                className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:bg-white/10 sm:inline-flex"
+                className="hidden whitespace-nowrap items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:bg-white/10 sm:inline-flex"
               >
-                <Orbit className="h-3.5 w-3.5" aria-hidden />
-                Solar System
+                <Orbit className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>Solar System</span>
               </Link>
             )}
 
@@ -83,7 +83,7 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 onClick={() => setMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-amber-100/10 px-3.5 py-1.5 text-xs font-medium text-amber-100 transition hover:border-amber-200/60 hover:bg-amber-100/15"
+                className="inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-amber-200/30 bg-amber-100/10 px-3.5 py-1.5 text-xs font-medium text-amber-100 transition hover:border-amber-200/60 hover:bg-amber-100/15"
               >
                 {menuOpen ? (
                   <X className="h-3.5 w-3.5" aria-hidden />

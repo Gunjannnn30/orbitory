@@ -157,39 +157,41 @@ export function UniverseJourney() {
         <section
           id="universe"
           aria-label="Orbitory introduction"
-          className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-6 pt-20 pb-24 text-center"
+          className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-6 pt-20 pb-28 text-center"
         >
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-amber-200 backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            {EDITION_ONE.editionLabel}
-          </p>
-          <h1 className="font-display max-w-4xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-[#faf6ee] sm:text-6xl md:text-7xl">
-            {EDITION_ONE.heroTitle}
-          </h1>
-          <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-slate-300 sm:text-lg">
-            {EDITION_ONE.heroSubtitle}
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setStage("galaxy")}
-              className="group inline-flex items-center gap-2.5 rounded-full bg-amber-200 px-7 py-3.5 text-sm font-semibold text-[#111318] shadow-[0_0_50px_-10px_rgba(251,191,36,0.65)] transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-            >
-              Begin the journey
-              <ArrowDown className="h-4 w-4 transition group-hover:translate-y-0.5" aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={() => setStage("solar")}
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-white/40 hover:bg-white/10"
-            >
-              Jump to the 5 books
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </button>
+          <div className="mx-auto max-w-4xl rounded-[2rem] bg-[radial-gradient(ellipse_at_center,rgba(5,6,11,0.78)_0%,rgba(5,6,11,0.45)_60%,transparent_88%)] px-4 py-8 sm:px-10 sm:py-10">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-amber-200 backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              {EDITION_ONE.editionLabel}
+            </p>
+            <h1 className="font-display mx-auto max-w-4xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-[#faf6ee] drop-shadow-[0_4px_28px_rgba(0,0,0,0.9)] sm:text-6xl md:text-7xl">
+              {EDITION_ONE.heroTitle}
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-slate-100 drop-shadow-[0_2px_18px_rgba(0,0,0,0.95)] sm:text-lg">
+              {EDITION_ONE.heroSubtitle}
+            </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => setStage("galaxy")}
+                className="group inline-flex whitespace-nowrap items-center gap-2.5 rounded-full bg-amber-200 px-7 py-3.5 text-sm font-semibold text-[#111318] shadow-[0_0_50px_-10px_rgba(251,191,36,0.65)] transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                Begin the journey
+                <ArrowDown className="h-4 w-4 transition group-hover:translate-y-0.5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setStage("solar")}
+                className="inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-white/25 bg-[#070a14]/70 px-6 py-3.5 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-white/45 hover:bg-white/15"
+              >
+                Jump to the 5 books
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+            <p className="mt-10 text-[11px] uppercase tracking-[0.2em] text-slate-400">
+              Scroll or press Begin to enter the galaxy
+            </p>
           </div>
-          <p className="mt-10 text-[11px] uppercase tracking-[0.2em] text-slate-500">
-            Scroll or press Begin to enter the galaxy
-          </p>
         </section>
       )}
 
@@ -238,7 +240,7 @@ export function UniverseJourney() {
         <section
           id="solar-system"
           aria-label="The five company books"
-          className="relative z-20 flex min-h-dvh flex-col justify-between px-5 pt-20 pb-24 sm:px-8"
+          className="relative z-20 flex min-h-dvh flex-col justify-between px-5 pt-20 pb-32 sm:px-8 sm:pb-28"
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-xl rounded-2xl border border-white/10 bg-[#070a14]/70 p-4 backdrop-blur-xl sm:p-5">
@@ -269,10 +271,10 @@ export function UniverseJourney() {
                 <button
                   type="button"
                   onClick={() => setMode((m) => (m === "3d" ? "2d" : "3d"))}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#070a14]/75 px-3.5 py-2 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
+                  className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-full border border-white/15 bg-[#070a14]/75 px-3.5 py-2 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
                 >
-                  <Layers className="h-3.5 w-3.5" aria-hidden />
-                  {mode === "3d" ? "2D orbital view" : "3D orbital view"}
+                  <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span>{mode === "3d" ? "2D orbital view" : "3D orbital view"}</span>
                 </button>
               )}
             </div>

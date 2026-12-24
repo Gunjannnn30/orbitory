@@ -218,41 +218,44 @@ export function BookReader({
         </div>
       </header>
 
-      {/* Mobile TOC trigger */}
-      <div className="sticky top-[66px] z-20 flex items-center justify-between border-b border-white/10 bg-[#06080f]/95 px-5 py-2.5 backdrop-blur-xl lg:hidden">
-        <span className="inline-flex items-center gap-2 text-xs text-slate-300">
-          <BookOpen className="h-3.5 w-3.5 text-amber-200" aria-hidden />
-          {book.name} · {Math.round(progress)}% read
-        </span>
-        <button
-          type="button"
-          onClick={() => setTocOpen((o) => !o)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200"
-        >
-          {tocOpen ? <X className="h-3.5 w-3.5" aria-hidden /> : <List className="h-3.5 w-3.5" aria-hidden />}
-          Contents
-        </button>
+      {/* Mobile / compact sticky TOC bar + anchored drawer */}
+      <div className="sticky top-[66px] z-20 border-b border-white/10 bg-[#06080f]/95 backdrop-blur-xl lg:hidden">
+        <div className="flex items-center justify-between px-5 py-2.5">
+          <span className="inline-flex items-center gap-2 text-xs text-slate-300">
+            <BookOpen className="h-3.5 w-3.5 text-amber-200" aria-hidden />
+            {book.name} · {Math.round(progress)}% read
+          </span>
+          <button
+            type="button"
+            aria-expanded={tocOpen}
+            onClick={() => setTocOpen((o) => !o)}
+            className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200"
+          >
+            {tocOpen ? <X className="h-3.5 w-3.5" aria-hidden /> : <List className="h-3.5 w-3.5" aria-hidden />}
+            Contents
+          </button>
+        </div>
+        {tocOpen && (
+          <nav
+            aria-label="Book contents"
+            className="max-h-[65dvh] overflow-y-auto border-t border-white/10 bg-[#0b0f1c] px-5 py-4 shadow-2xl"
+          >
+            <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {TOC_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => setTocOpen(false)}
+                    className="block rounded-lg px-2 py-1.5 text-xs text-slate-300 hover:bg-white/5 hover:text-amber-200"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
-      {tocOpen && (
-        <nav
-          aria-label="Book contents"
-          className="border-b border-white/10 bg-[#0b0f1c] px-5 py-4 lg:hidden"
-        >
-          <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {TOC_ITEMS.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  onClick={() => setTocOpen(false)}
-                  className="block rounded-lg px-2 py-1.5 text-xs text-slate-300 hover:bg-white/5 hover:text-amber-200"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
 
       {/* Main Editorial Layout */}
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[220px_1fr]">

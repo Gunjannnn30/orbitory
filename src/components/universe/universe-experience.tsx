@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, List, Minus, Plus, RotateCcw, Search, Sparkles, Compass, PanelLeft } from "lucide-react";
+import { ChevronLeft, List, Minus, Plus, RotateCcw, Search, Sparkles, Compass, PanelLeft, ArrowRight } from "lucide-react";
+import { pluralize } from "@/lib/utils";
 import { buildLayout } from "./layout";
 import { PlanetPreview, StatusLegend, UniverseListView, UniverseRail } from "./universe-panels";
 import { useReducedMotion, useWebglSupport } from "./use-reduced-motion";
@@ -280,15 +281,16 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
   }
 
   return (
-    <div className="dark relative -mt-2 h-[calc(100dvh-8rem)] min-h-[500px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#05060b]">
+    <div className="dark relative h-[calc(100dvh-6rem)] min-h-[540px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#05060b]">
       {view === "scene" ? (
         <div
+          key="universe-scene-layer"
           ref={sceneRef}
           tabIndex={0}
           onKeyDown={onSceneKeyDown}
           role="application"
-          aria-label="Interactive 3D universe. Galaxies are industries, solar systems are niches, planets are companies. Use the browser panel to navigate, or arrow keys to move between bodies."
-          className="absolute inset-0 outline-none md:left-[17rem]"
+          aria-label="Interactive 3D industry map. Galaxies are industries, solar systems are markets, and planets are companies. Use the left browser panel to navigate, or arrow keys to move between items."
+          className="absolute inset-0 outline-none lg:left-[18.5rem]"
         >
           {mounted ? (
             <SceneBoundary onFail={() => setView("list")}>
@@ -310,21 +312,23 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
               <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
-              <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Aligning the universe</p>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Loading interactive map…</p>
             </div>
           )}
         </div>
       ) : (
-        <UniverseListView data={data} query={query} />
+        <div key="universe-list-layer" className="h-full">
+          <UniverseListView data={data} query={query} />
+        </div>
       )}
 
       <p aria-live="polite" className="sr-only">
         {announce}
       </p>
 
-      {/* Left: browser + search */}
+      {/* Left: industry browser + search */}
       {view === "scene" && (
-        <div className="absolute left-3 top-3 z-20 hidden max-h-[calc(100%-7rem)] w-[19rem] md:block">
+        <div className="absolute left-3 top-3 z-20 hidden max-h-[calc(100%-1.5rem)] w-[18rem] lg:block">
           <UniverseRail
             data={data}
             layout={layout}
@@ -340,26 +344,53 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
         </div>
       )}
 
-      {view === "scene" && focus.level === "universe" && <div className="pointer-events-none absolute inset-x-3 top-14 z-10 mx-auto w-fit text-center text-white md:left-[20rem] md:top-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-slate-400">Orbitory Observatory</p>
-        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-white md:text-3xl">Universe of Business</h1>
-        <p className="mx-auto mt-1 max-w-[18rem] text-xs text-slate-300">Pick an industry, then move in to a market or company.</p>
-        <Link className="pointer-events-auto mt-3 inline-flex rounded-full border border-indigo-400/50 bg-indigo-950/80 px-3 py-1.5 text-xs text-indigo-100 hover:bg-indigo-900" href="/companies/zerodha">Start with Zerodha</Link>
-      </div>}
+      {/* Beginner orientation header (clears left rail on lg and controls on top-right) */}
+      {view === "scene" && focus.level === "universe" && (
+        <div className="pointer-events-none absolute left-3 right-3 top-14 z-10 flex flex-col items-start lg:left-[19.5rem] lg:right-auto lg:top-3 lg:max-w-md">
+          <div className="pointer-events-auto rounded-2xl border border-slate-700/70 bg-[#0b1020]/85 p-3.5 text-slate-100 shadow-xl backdrop-blur-xl sm:p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-300">
+              Product &amp; market research directory
+            </p>
+            <h1 className="mt-1 font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              Study how real companies make product decisions
+            </h1>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+              Orbitory maps {data.totals.planets} companies by industry and market. Open any company for sourced strategy notes, product timelines, and honest PM metrics.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link
+                href="/companies/zerodha"
+                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-400"
+              >
+                Start with Zerodha
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+              <Link
+                href="/explore"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-600 bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:border-slate-400 hover:bg-slate-800"
+              >
+                Browse directory
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
 
-      {/* Top right: controls */}
+      {/* Top right: view & zoom controls */}
       <div className="absolute right-3 top-3 z-30 flex items-center gap-1.5">
         {focus.level !== "universe" && (
           <button
+            type="button"
             onClick={back}
-            className="inline-flex items-center gap-1 rounded-lg border border-border/70 bg-card/80 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur transition hover:text-foreground"
+            className="inline-flex items-center gap-1 rounded-lg border border-border/70 bg-card/90 px-2.5 py-1.5 text-[11px] font-medium text-foreground backdrop-blur transition hover:bg-accent/30"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Back
           </button>
         )}
         {view === "scene" && (
-          <div className="flex items-center rounded-lg border border-border/70 bg-card/80 backdrop-blur">
+          <div className="flex items-center rounded-lg border border-border/70 bg-card/90 backdrop-blur">
             <button
+              type="button"
               onClick={() => setZoom((value) => Math.max(0.55, Number((value - 0.15).toFixed(2))))}
               aria-label="Zoom out"
               className="px-2 py-1.5 text-muted-foreground transition hover:text-foreground"
@@ -367,6 +398,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
               <Minus className="h-3.5 w-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => setZoom((value) => Math.min(1.9, Number((value + 0.15).toFixed(2))))}
               aria-label="Zoom in"
               className="px-2 py-1.5 text-muted-foreground transition hover:text-foreground"
@@ -374,6 +406,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
               <Plus className="h-3.5 w-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => {
                 setZoom(1);
                 goUniverse();
@@ -386,18 +419,19 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
           </div>
         )}
         <button
+          type="button"
           disabled={!webgl && view === "list"}
           onClick={() => setView(view === "scene" ? "list" : "scene")}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/80 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur transition hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/90 px-2.5 py-1.5 text-[11px] font-medium text-foreground backdrop-blur transition hover:bg-accent/30"
         >
           {view === "scene" ? <List className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
-          {view === "scene" ? "List" : "Universe"}
+          {view === "scene" ? "List view" : "3D map"}
         </button>
       </div>
 
-      {/* Right: planet preview */}
+      {/* Right: company preview */}
       {selected && view === "scene" && (
-        <div className="pointer-events-auto absolute right-3 top-16 z-30 hidden max-h-[calc(100%-9rem)] w-[21rem] md:block">
+        <div className="pointer-events-auto absolute right-3 top-16 z-30 hidden max-h-[calc(100%-8.5rem)] w-[21rem] md:block">
           <PlanetPreview
             planet={selected}
             galaxy={galaxyForSelection?.galaxy ?? null}
@@ -408,26 +442,29 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
         </div>
       )}
 
-      {/* Mobile: browse + preview sheets */}
-      <div className="absolute inset-x-3 bottom-3 z-30 flex items-end gap-2 md:hidden">
-        <button
-          onClick={() => setRailOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-card/85 px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur"
-        >
-          <PanelLeft className="h-3.5 w-3.5" /> Browse
-        </button>
+      {/* Mobile / narrow tablet: browse + directory buttons */}
+      <div className="absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 lg:hidden">
+        {view === "scene" && (
+          <button
+            type="button"
+            onClick={() => setRailOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-card/90 px-3 py-2 text-xs font-medium text-foreground backdrop-blur"
+          >
+            <PanelLeft className="h-3.5 w-3.5" /> Industries
+          </button>
+        )}
         <Link
           href="/explore"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-card/85 px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-card/90 px-3 py-2 text-xs font-medium text-foreground backdrop-blur"
         >
           <Compass className="h-3.5 w-3.5" /> Directory
         </Link>
       </div>
 
       {railOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setRailOpen(false)} aria-hidden="true" />
-          <div className="relative m-3 flex w-full flex-col">
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setRailOpen(false)} aria-hidden="true" />
+          <div className="relative m-3 flex w-full max-w-sm flex-col">
             <UniverseRail
               data={data}
               layout={layout}
@@ -457,25 +494,27 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
         </div>
       )}
 
-      {/* Bottom left: legend + counts */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-20 hidden flex-col gap-2 md:left-[20.5rem] md:flex">
-        <StatusLegend />
-        <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
-          <span>{data.totals.galaxies} galaxies</span>
-          <span>{data.totals.systems} systems</span>
-          <span>{data.totals.planets} planets</span>
+      {/* Bottom left: legend + unique company counts */}
+      {view === "scene" && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-20 hidden flex-col gap-1.5 lg:left-[19.5rem] lg:flex">
+          <StatusLegend />
+          <p className="text-[11px] text-slate-400">
+            {pluralize(data.totals.planets, "unique company", "unique companies")} · {pluralize(data.totals.galaxies, "industry", "industries")} · {pluralize(data.totals.systems, "market", "markets")} (some companies span multiple industries)
+          </p>
         </div>
-      </div>
+      )}
 
-      <Link
-        href="/explore"
-        className="absolute bottom-3 right-3 z-20 hidden items-center gap-2 rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur transition hover:text-foreground md:flex"
-      >
-        <Compass className="h-3.5 w-3.5" /> Conventional directory
-      </Link>
+      {view === "scene" && (
+        <Link
+          href="/explore"
+          className="absolute bottom-3 right-3 z-20 hidden items-center gap-2 rounded-xl border border-border/70 bg-card/90 px-3 py-2 text-xs font-medium text-foreground backdrop-blur transition hover:bg-accent/30 lg:flex"
+        >
+          <Compass className="h-3.5 w-3.5" /> Table &amp; filters
+        </Link>
+      )}
 
       {view === "list" && (
-        <div className="absolute left-3 top-3 z-30 w-[19rem]">
+        <div className="absolute left-3 right-36 top-3 z-30 max-w-xs">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -483,7 +522,7 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Filter companies…"
               aria-label="Filter companies"
-              className="h-10 w-full rounded-xl border border-border/70 bg-card/85 pl-9 pr-3 text-sm backdrop-blur placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              className="h-9 w-full rounded-xl border border-border/70 bg-card/90 pl-9 pr-3 text-sm text-foreground backdrop-blur placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
           </div>
         </div>

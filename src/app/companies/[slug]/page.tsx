@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { ChevronRight, ExternalLink, Timer, AlertTriangle } from "lucide-react";
 import Link from "next/link";
+import { humanizeEnum, humanizeSlug, formatYear } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -37,16 +38,16 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant={company.researchStatus === "RESEARCHED" ? "success" : company.researchStatus === "PARTIAL" ? "warn" : "muted"}>
-              {company.researchStatus}
+              {humanizeEnum(company.researchStatus)}
             </Badge>
-            <Badge variant="ghost">{company.companyStatus}</Badge>
+            <Badge variant="ghost">{humanizeEnum(company.companyStatus)}</Badge>
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight">{company.name}</h1>
           <p className="text-muted-foreground">{company.shortDescription ?? company.description}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+        <div className="flex flex-wrap items-start gap-2 md:ml-auto">
           <BookmarkToggle slug={company.slug} name={company.name} />
           <a href={`/api/reports/download/${company.slug}/company-intelligence`} className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary hover:bg-primary/20">
             <Download className="h-4 w-4" /> Download dossier PDF
@@ -61,10 +62,10 @@ export default async function CompanyDossierPage({ params }: DossierPageParams) 
 
       {/* Meta strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetaItem label="Founded" value={company.foundedAt ? String(company.foundedAt.getFullYear()) : "—"} />
+        <MetaItem label="Founded" value={formatYear(company.foundedAt) ?? "—"} />
         <MetaItem label="Headquarters" value={company.headquarters || "—"} />
-        <MetaItem label="Status" value={String(company.companyStatus)} />
-        <MetaItem label="Business model" value={String(company.businessModel)} />
+        <MetaItem label="Status" value={humanizeEnum(company.companyStatus)} />
+        <MetaItem label="Business model" value={humanizeEnum(company.businessModel)} />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
@@ -246,12 +247,18 @@ function StoryTab({ company }: { company: Dossier }) {
       <Card>
         <CardHeader>
           <CardTitle>Origin story</CardTitle>
-          <CardDescription>The documented founding context and early decisions.</CardDescription>
+          <CardDescription>Documented founding context and early product decisions.</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground leading-relaxed">
-            Origin narrative for {company.name} is captured in timeline events and strategic decisions on this dossier.
-          </p>
+          {company.timelineEvents.length > 0 ? (
+            <p className="text-muted-foreground leading-relaxed">
+              See the Overview tab for {company.name}’s dated timeline events, or the Decisions tab for key strategic choices.
+            </p>
+          ) : (
+            <p className="text-muted-foreground leading-relaxed">
+              A detailed origin narrative has not been added for {company.name} yet. Check the Overview tab for the sourced research summary and field note.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -263,21 +270,20 @@ function ProductsTab({ company }: { company: Dossier }) {
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Product portfolio</h2>
       {company.products.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No products recorded.</p>
+        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          Individual products have not been cataloged for {company.name} yet. Browse the Overview tab for the company’s core offering and sources.
+        </p>
       ) : (
         <div className="space-y-3">
           {company.products.map((p) => (
             <Card key={p.id} className="p-4">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="font-medium">{p.name}</div>
-                  <div className="text-xs text-muted-foreground">{p.status ?? "Status not recorded"}</div>
-                </div>
-                <Badge variant="ghost">{p.status ?? "—"}</Badge>
+                <div className="font-medium">{p.name}</div>
+                <Badge variant="ghost">{p.status ? humanizeEnum(p.status) : "Status unrecorded"}</Badge>
               </div>
               {p.description && <p className="mt-1.5 text-sm text-muted-foreground">{p.description}</p>}
               {p.pricingModel && (
-                <p className="mt-1 text-[11px] font-medium text-muted-foreground">Pricing: {p.pricingModel}</p>
+                <p className="mt-1.5 text-xs font-medium text-muted-foreground">Pricing: {p.pricingModel}</p>
               )}
             </Card>
           ))}
@@ -291,14 +297,20 @@ function ModelTab({ company }: { company: Dossier }) {
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Business model</h2>
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-muted-foreground">
-          Business model: <span className="font-medium capitalize">{String(company.businessModel)}</span>{" "}
-          · Ownership: <span className="font-medium">{String(company.ownershipType)}</span>
+      <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+        <p className="text-sm text-foreground">
+          <span className="text-muted-foreground">Primary model:</span>{" "}
+          <span className="font-semibold">{humanizeEnum(company.businessModel)}</span>
+          <span className="mx-2 text-muted-foreground">·</span>
+          <span className="text-muted-foreground">Ownership:</span>{" "}
+          <span className="font-semibold">{humanizeEnum(company.ownershipType)}</span>
         </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Detailed business-model analysis (value proposition, revenue streams, cost structure) is captured in the
-          research workspace. Strategic decisions and their outcomes appear under Strategy and Decisions.
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          A full breakdown of revenue streams and cost structure has not been published for {company.name} yet. Compare it against peers in the{" "}
+          <Link href={`/compare?slug=${company.slug}`} className="text-primary underline underline-offset-4">
+            Compare tool
+          </Link>{" "}
+          or review the Overview tab for sourced context.
         </p>
       </div>
     </div>
@@ -310,23 +322,29 @@ function StrategyTab({ company }: { company: Dossier }) {
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Strategy &amp; positioning</h2>
       <p className="text-sm text-muted-foreground">
-        Competitive differentiation, growth strategy, and defensibility are documented in strategic decisions and the
-        competitor list below.
+        Competitive differentiation, growth strategy, and documented competitors for {company.name}.
       </p>
       <div className="rounded-xl border border-border bg-card p-5">
         <h3 className="font-medium text-sm">Documented competitors</h3>
-        {company.asCompetitor.length > 0 && <Link className="mt-2 inline-block text-sm text-primary hover:underline" href={`/compare?${new URLSearchParams([company.slug, ...company.asCompetitor.slice(0,4).map((c) => c.competitor.slug)].map(slug => ["slug",slug])).toString()}`}>Compare these companies</Link>}
+        {company.asCompetitor.length > 0 && (
+          <Link
+            className="mt-2 inline-block text-sm text-primary hover:underline"
+            href={`/compare?${new URLSearchParams([company.slug, ...company.asCompetitor.slice(0, 4).map((c) => c.competitor.slug)].map((slug) => ["slug", slug])).toString()}`}
+          >
+            Compare these companies side by side
+          </Link>
+        )}
         {company.asCompetitor.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">No competitor relationships recorded.</p>
+          <p className="mt-2 text-sm text-muted-foreground">No competitor relationships recorded yet.</p>
         ) : (
-          <ul className="mt-2 space-y-2 text-sm">
+          <ul className="mt-3 space-y-2.5 text-sm">
             {company.asCompetitor.map((c) => (
-              <li key={c.competitorCompanyId} className="flex items-center gap-3">
-                <Link href={`/companies/${c.competitor.slug}`} className="font-medium hover:underline">
+              <li key={c.competitorCompanyId} className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background/40 p-3">
+                <Link href={`/companies/${c.competitor.slug}`} className="font-medium text-primary hover:underline">
                   {c.competitor.name}
                 </Link>
-                <Badge variant="ghost" className="ml-auto">{String(c.relationshipType)}</Badge>
-                {c.notes && <span className="text-xs text-muted-foreground">— {c.notes}</span>}
+                <Badge variant="ghost">{humanizeEnum(c.relationshipType)}</Badge>
+                {c.notes && <span className="w-full text-xs text-muted-foreground sm:w-auto">{c.notes}</span>}
               </li>
             ))}
           </ul>
@@ -341,26 +359,26 @@ function DecisionsTab({ company }: { company: Dossier }) {
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Strategic decisions</h2>
       {company.strategicDecisions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No strategic decisions recorded.</p>
+        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          No individual strategic decisions have been logged for {company.name} yet. Check the Overview tab for sourced product analysis.
+        </p>
       ) : (
         <div className="space-y-4">
           {company.strategicDecisions.map((d) => (
             <Card key={d.id} className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="font-medium">{d.title}</div>
-                  <Badge variant={d.evidenceStatus === "VERIFIED" ? "success" : d.evidenceStatus === "REPORTED" ? "muted" : "warn"}>
-                    {d.evidenceStatus}
-                  </Badge>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-medium">{d.title}</div>
+                <Badge variant={d.evidenceStatus === "VERIFIED" ? "success" : d.evidenceStatus === "REPORTED" ? "muted" : "warn"}>
+                  {humanizeEnum(d.evidenceStatus)}
+                </Badge>
               </div>
               {d.context && <p className="mt-1.5 text-sm text-muted-foreground">{d.context}</p>}
               {d.decision && <p className="mt-1 text-sm">{d.decision}</p>}
               {d.documentedOutcome && (
-                <p className="mt-1 text-[11px] font-medium text-green-foreground">Outcome: {d.documentedOutcome}</p>
+                <p className="mt-1.5 text-xs font-medium text-success">Outcome: {d.documentedOutcome}</p>
               )}
               {d.limitations && (
-                <p className="mt-1 text-[11px] font-medium text-muted-foreground">Limitations: {d.limitations}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Limitations: {d.limitations}</p>
               )}
             </Card>
           ))}
@@ -371,35 +389,40 @@ function DecisionsTab({ company }: { company: Dossier }) {
 }
 
 function FailuresTab({ company }: { company: Dossier }) {
+  const reversalEvents = company.timelineEvents.filter((e) =>
+    ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType),
+  );
   return (
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">Failures &amp; unresolved risks</h2>
       <p className="text-sm text-muted-foreground">
-        Failures are treated as a first-class research category. Discontinued products, unsuccessful pivots, and
-        strategic reversals appear in the timeline below with evidence labels.
+        Discontinued products, unsuccessful pivots, and strategic reversals are recorded here with evidence labels so you can learn from what did not work.
       </p>
       <div className="rounded-xl border border-border bg-card p-5">
         <h3 className="font-medium text-sm">Timeline events (failures &amp; reversals)</h3>
-        <ul className="mt-2 space-y-3 text-sm">
-          {company.timelineEvents.filter((e) => ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType)).length > 0 ? (
-            company.timelineEvents
-              .filter((e) => ["FAILURE", "CLOSURE", "RESTRUCTURING", "PIVOT"].includes(e.eventType))
-              .map((e) => (
-                <li key={e.id} className="flex gap-3">
-                  <div className="w-8 text-xs font-medium text-danger">{e.eventDate ? String(e.eventDate.getFullYear()) : "—"}</div>
-                  <div>
-                    <div className="font-medium">{e.title}</div>
-                    {e.description && <div className="text-xs text-muted-foreground">{e.description}</div>}
-                    <div className="flex items-center gap-1 mt-1 text-[10px]">
-                      <AlertTriangle className="h-3 w-3 text-danger" /> <span className="text-muted-foreground">{e.evidenceStatus}</span>
-                    </div>
+        {reversalEvents.length > 0 ? (
+          <ul className="mt-3 space-y-3 text-sm">
+            {reversalEvents.map((e) => (
+              <li key={e.id} className="flex gap-3">
+                <div className="w-10 shrink-0 text-xs font-medium text-destructive">
+                  {formatYear(e.eventDate) ?? "—"}
+                </div>
+                <div>
+                  <div className="font-medium">{e.title}</div>
+                  {e.description && <div className="text-xs text-muted-foreground">{e.description}</div>}
+                  <div className="mt-1 flex items-center gap-1 text-[10px]">
+                    <AlertTriangle className="h-3 w-3 text-destructive" />
+                    <span className="text-muted-foreground">{humanizeEnum(e.evidenceStatus)}</span>
                   </div>
-                </li>
-              ))
-          ) : (
-            <p className="text-sm text-muted-foreground">No documented failures or reversals.</p>
-          )}
-        </ul>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">
+            No documented failures or reversals are recorded in {company.name}’s timeline yet.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -410,26 +433,39 @@ function MetricsTab({ company }: { company: Dossier }) {
     <div className="space-y-4">
       <h2 className="font-display text-lg font-semibold">PM Metrics</h2>
       <p className="text-sm text-muted-foreground">
-        Observed metric values for this company. Values are labeled by type (reported / calculated / estimated /
-        illustrative) so you can distinguish documented performance from inferred figures.
+        Observed metrics are labeled by type (Reported, Calculated, Estimated, or Illustrative) so you always know what comes from a source versus an example.
       </p>
       {company.metrics.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No metrics recorded for this company.</p>
+        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          No company-specific metric observations are recorded yet. Visit the{" "}
+          <Link href="/metrics" className="text-primary underline underline-offset-4">
+            PM Metrics Lab
+          </Link>{" "}
+          to explore standard definitions and run your own calculations.
+        </p>
       ) : (
         <div className="space-y-3">
           {company.metrics.map((m) => (
             <Card key={m.id} className="p-4">
-              <div className="flex items-start justify-between gap-3 mb-1">
+              <div className="mb-1 flex items-start justify-between gap-3">
                 <div className="flex flex-col">
-                  <div className="font-medium">{m.metricDefinition.name}</div>
-                  <div className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{m.metricDefinition.category}</div>
+                  <div className="font-medium">
+                    {m.metricDefinition.name === m.metricDefinition.slug
+                      ? humanizeSlug(m.metricDefinition.slug)
+                      : m.metricDefinition.name}
+                  </div>
+                  <div className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    {humanizeSlug(m.metricDefinition.category)}
+                  </div>
                 </div>
                 <Badge variant={m.valueType === "REPORTED" ? "success" : m.valueType === "ILLUSTRATIVE" ? "warn" : "muted"}>
-                  {m.valueType}
+                  {humanizeEnum(m.valueType)}
                 </Badge>
               </div>
-              <p className="text-xs text-muted-foreground mb-2">{m.metricDefinition.definition ?? "No definition."}</p>
-              <div className="flex items-center gap-4 text-sm">
+              {m.metricDefinition.definition && (
+                <p className="mb-2 text-xs text-muted-foreground">{m.metricDefinition.definition}</p>
+              )}
+              <div className="flex flex-wrap items-center gap-4 text-sm">
                 <span className="font-medium">{m.valueText ?? m.value?.toString() ?? "—"} {m.unit ?? ""}</span>
                 {m.periodEnd && <span className="text-muted-foreground">Period: {m.periodEnd.toISOString().slice(0, 7)}</span>}
                 {m.reportedAt && <span className="text-muted-foreground">Reported: {m.reportedAt.toISOString().slice(0, 10)}</span>}
@@ -437,7 +473,11 @@ function MetricsTab({ company }: { company: Dossier }) {
               {m.metricDefinition.formula && (
                 <p className="mt-1 text-[10px] text-muted-foreground">Formula: {m.metricDefinition.formula}</p>
               )}
-              {m.sources.filter(({source}) => /^https?:\/\//i.test(source.url)).map(({source}) => <a className="mt-1 block text-sm text-primary underline" key={source.id} href={source.url} rel="noreferrer" target="_blank">{source.title}</a>)}
+              {m.sources.filter(({ source }) => /^https?:\/\//i.test(source.url)).map(({ source }) => (
+                <a className="mt-1 block text-sm text-primary underline" key={source.id} href={source.url} rel="noreferrer" target="_blank">
+                  {source.title}
+                </a>
+              ))}
               {m.notes && (
                 <p className="mt-1 text-[10px] text-muted-foreground">Note: {m.notes}</p>
               )}

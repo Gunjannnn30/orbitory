@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight, ChevronLeft, Globe2, Layers, Star, ArrowUpRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, humanizeEnum, pluralize } from "@/lib/utils";
 import { STATUS_LABELS, type UniverseLayout } from "./layout";
 import type { UniverseData, UniverseFocus, UniverseGalaxy, UniversePlanet } from "./types";
 
@@ -22,8 +22,8 @@ export function StatusLegend() {
           </span>
         ))}
       </div>
-      <p className="mt-1 normal-case tracking-normal text-[10px] text-muted-foreground/70">
-        Size reads research depth · click a planet to open it
+      <p className="mt-1 normal-case tracking-normal text-[10px] text-muted-foreground/80">
+        Color = company status · Size = research depth · Click a planet for details
       </p>
     </div>
   );
@@ -112,7 +112,7 @@ export function UniverseRail({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-medium text-foreground">{entry.name}</span>
                     <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                      {entry.planetCount} planets · {entry.systems.length} systems
+                      {pluralize(entry.planetCount, "company", "companies")} · {pluralize(entry.systems.length, "market", "markets")}
                     </span>
                   </span>
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
@@ -126,7 +126,7 @@ export function UniverseRail({
               <div className="flex items-center gap-2 px-1">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: galaxy.galaxy.color }} />
                 <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {galaxy.galaxy.planetCount} planets in orbit
+                  {pluralize(galaxy.galaxy.planetCount, "company", "companies")} in industry
                 </span>
               </div>
               {galaxy.systems.map((systemEntry) => (
@@ -263,9 +263,9 @@ export function PlanetPreview({
 
       <div className="scroll-thin flex-1 space-y-3 overflow-y-auto px-4 py-3">
         <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.14em]">
-          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">{planet.status}</span>
-          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">{planet.businessModel}</span>
-          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">{planet.researchStatus}</span>
+          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">{humanizeEnum(planet.status)}</span>
+          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">{humanizeEnum(planet.businessModel)}</span>
+          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">{humanizeEnum(planet.researchStatus)}</span>
         </div>
         <p className="text-[13px] leading-relaxed text-foreground/85">
           {planet.description ?? "No description recorded yet."}
@@ -281,10 +281,10 @@ export function PlanetPreview({
           </div>
         </dl>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          <span>{planet.counts.claims} claims</span>
-          <span>{planet.counts.timelineEvents} events</span>
-          <span>{planet.counts.metrics} metrics</span>
-          <span>{planet.counts.products} products</span>
+          <span>{pluralize(planet.counts.claims, "claim")}</span>
+          <span>{pluralize(planet.counts.timelineEvents, "event")}</span>
+          <span>{pluralize(planet.counts.metrics, "metric")}</span>
+          <span>{pluralize(planet.counts.products, "product")}</span>
         </div>
       </div>
 
@@ -310,11 +310,16 @@ export function UniverseListView({ data, query }: { data: UniverseData; query: s
     (planet.description ?? "").toLowerCase().includes(needle);
 
   return (
-    <div className="scroll-thin h-full overflow-y-auto px-4 pb-24 pt-4 md:px-6">
+    <div className="scroll-thin h-full overflow-y-auto px-4 pb-24 pt-16 md:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-          <Globe2 className="h-3.5 w-3.5" />
-          List view · every company without the 3D scene
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            <Globe2 className="h-3.5 w-3.5" />
+            Accessible list view · all {data.totals.planets} companies grouped by industry
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Some companies belong to more than one industry, so they may appear under multiple headings below.
+          </p>
         </div>
         {data.galaxies.map((galaxy) => {
           const planets = [...galaxy.systems.flatMap((s) => s.planets), ...galaxy.drift].filter(matches);

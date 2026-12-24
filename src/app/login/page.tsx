@@ -2,85 +2,116 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui";
-import { Input } from "@/components/ui";
-import { Label } from "@/components/ui";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui";
 import Link from "next/link";
-import { LogIn, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, Input, Label } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     const form = new FormData(e.currentTarget);
+    const identifier = String(form.get("identifier") ?? "").trim();
+    const password = String(form.get("password") ?? "");
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identifier: form.get("identifier"),
-          password: form.get("password"),
-        }),
+        body: JSON.stringify({ identifier, password }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setError(data.error?.message || "Invalid email/username or password.");
         return;
       }
-      router.push("/");
+      router.push("/saved");
+      router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Could not reach the server. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-dvh">
-      <Card className="w-full max-w-md shadow-lift">
+    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-md items-center justify-center py-6">
+      <Card className="w-full shadow-lift">
         <CardHeader>
-          <CardTitle className="font-display text-2xl">Sign in</CardTitle>
-          <CardDescription>Access your saved research, collections, and reports.</CardDescription>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            Orbitory account
+          </p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+            Sign in
+          </h1>
+          <CardDescription>
+            Sign in to sync company bookmarks, saved comparisons, and dated PDF report snapshots across devices. Browsing companies and downloading reports works without an account.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="identifier">Email or username</Label>
-              <Input id="identifier" placeholder="pm@orbitory.demo" />
+              <Input
+                id="identifier"
+                name="identifier"
+                type="text"
+                autoComplete="username"
+                required
+                placeholder="you@example.com"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" />
+              <div className="relative">
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             {error && (
-              <div className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
+              <div
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
                 {error}
               </div>
             )}
-            <Button type="submit" className="w-full bg-primary text-primary-foreground shadow-glow-signal" disabled={loading}>
+            <Button type="submit" variant="primary" className="w-full" disabled={loading}>
               {loading ? "Signing in…" : "Sign in"}
-              <ArrowRight className="h-3.5 w-3.5 ml-2" />
+              <ArrowRight className="ml-2 h-3.5 w-3.5" />
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="border-t border-border/60">
-          <div className="flex items-center space-x-2 text-sm">
-            <span className="text-muted-foreground">Don’t have an account?</span>
-            <Link href="/register" className="text-primary hover:underline font-medium">
-              Create account
+        <CardFooter className="flex flex-col items-start gap-3 border-t border-border/60 pt-4">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">New to Orbitory?</span>
+            <Link href="/register" className="font-medium text-primary hover:underline">
+              Create free account
             </Link>
           </div>
-          <div className="text-xs text-muted-foreground mt-2">
-            Demo account: <code className="bg-muted px-1.5 py-0.5 rounded">pm@orbitory.demo</code> /{" "}
-            <code className="bg-muted px-1.5 py-0.5 rounded">DemoPass123!</code>
-          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Running locally? You can seed a demo account (<code className="rounded bg-muted px-1 py-0.5">pm@orbitory.demo</code>). Public deployments disable the demo login for security.
+          </p>
         </CardFooter>
       </Card>
     </div>

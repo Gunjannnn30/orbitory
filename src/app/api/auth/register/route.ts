@@ -11,7 +11,10 @@ export async function POST(req: NextRequest) {
     enforceRate(`register:${clientIp(req)}`, 20, 1_800_000);
     const body = await req.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);
-    if (!parsed.success) throw badRequest("Invalid registration payload.");
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0]?.message;
+      throw badRequest(firstIssue || "Please check your registration details.");
+    }
 
     const { email, username, name, password } = parsed.data;
 
@@ -30,9 +33,17 @@ export async function POST(req: NextRequest) {
     });
     await prisma.userSettings.create({ data: { userId: user.id, theme: "dark" } });
 
-    const res = NextResponse.json({
-      user: { id: user.id, email: user.email, username: user.username, name: user.name },
+    const { createSession, sessionCookieOptions } = await import("@/server/session");
+    const { token, expiresAt } = await createSession(user.id, {
+      userAgent: req.headers.get("user-agent") ?? undefined,
+      ip: req.headers.get("x-forwarded-for") ?? undefined,
     });
+
+    const res = NextResponse.json(
+      { user: { id: user.id, email: user.email, username: user.username, name: user.name } },
+      { status: 201 },
+    );
+    res.cookies.set("orbitory_session", token, sessionCookieOptions(expiresAt));
     return res;
   });
 }

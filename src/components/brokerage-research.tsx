@@ -1,10 +1,21 @@
 import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { brokerageMetricTree, caseSources, marginBook, retrieved, zerodha, type Citation } from '@/data/zerodha-research';
 import { FunnelCalculator } from '@/components/funnel-calculator';
 
 export function Evidence({ cite }: { cite: Citation }) {
   const source = caseSources[cite];
-  return <a className="inline-block text-sm text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-current" href={source.url} rel="noreferrer" target="_blank">{source.name}</a>;
+  return (
+    <a
+      className="inline-flex items-center gap-1 text-sm text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-current"
+      href={source.url}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <span>{source.name}</span>
+      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+    </a>
+  );
 }
 
 export function ResearchNote({ title, text, category, cites = [] }: { title: string; text: string; category: string; cites?: Citation[] }) {

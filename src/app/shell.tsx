@@ -4,13 +4,13 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  Star,
+  Orbit,
   Compass,
   Search,
   BarChart3,
   BookOpen,
-  ShieldCheck,
-  Save,
+  Scale,
+  Bookmark,
   FileText,
   Settings,
   ChevronLeft,
@@ -25,20 +25,20 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/", label: "Universe", icon: Star },
-  { href: "/explore", label: "Explore", icon: Compass },
-  { href: "/metrics", label: "PM Metrics Lab", icon: BarChart3 },
-  { href: "/playbook", label: "PM Playbook", icon: BookOpen },
-  { href: "/compare", label: "Compare", icon: ShieldCheck },
-  { href: "/saved", label: "Saved Research", icon: Save },
-  { href: "/reports", label: "Reports", icon: FileText },
+  { href: "/", label: "Universe", desc: "Interactive industry map", icon: Orbit },
+  { href: "/explore", label: "Explore", desc: "Search & filter companies", icon: Compass },
+  { href: "/metrics", label: "PM Metrics Lab", desc: "Formulas & calculator", icon: BarChart3 },
+  { href: "/playbook", label: "PM Playbook", desc: "Real product lessons", icon: BookOpen },
+  { href: "/compare", label: "Compare", desc: "Side-by-side dossiers", icon: Scale },
+  { href: "/saved", label: "Saved Research", desc: "Bookmarks & PDF copies", icon: Bookmark },
+  { href: "/reports", label: "Reports", desc: "Downloadable PDF briefs", icon: FileText },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [session, setSession] = useState<{ name?: string | null; settings?: { theme?: string } | null } | null>(null);
-  const [theme, setTheme] = useState("dark");
+  const [session, setSession] = useState<{ name?: string | null; email?: string | null } | null>(null);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
 
@@ -60,7 +60,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           const data = await res.json();
           if (mounted) setSession(data.user ?? null);
-        } else if (mounted) setSession(null);
+        } else if (mounted) {
+          setSession(null);
+        }
       } catch {
         if (mounted) setSession(null);
       }
@@ -70,36 +72,94 @@ export function Shell({ children }: { children: React.ReactNode }) {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 768) setSidebarOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try {
+      localStorage.setItem("orbitory-theme", next);
+    } catch {
+      /* ignore storage restrictions */
+    }
+    document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.style.colorScheme = next;
+  };
+
   const active = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
+
+  const isUniverse = pathname === "/";
 
   return (
     <div className="relative min-h-dvh bg-background">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-50" />
+
       <aside
         className={cn(
-          "fixed z-40 left-0 top-0 h-full w-64 border-r border-border bg-card/70 backdrop-blur-xl transition-transform duration-300",
+          "fixed left-0 top-0 z-40 flex h-dvh w-64 flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-transform duration-200",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
-          "md:translate-x-0 md:w-64 md:border-r md:border-border",
+          "md:translate-x-0",
         )}
         aria-label="Main navigation"
       >
-        <div className="flex items-center justify-between h-16 px-4 border-b border-border/60">
-          <Link href="/" className="flex items-center gap-2" aria-label="Orbitory home">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_0_40px_-12px_hsl(var(--signal)/0.8)]">
-              <Star className="h-5 w-5" />
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-border/60 px-4">
+          <Link
+            href="/"
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center gap-2.5"
+            aria-label="Orbitory home"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_0_32px_-10px_hsl(var(--signal)/0.75)]">
+              <Orbit className="h-4.5 w-4.5" />
             </span>
-            <span className="font-display font-semibold tracking-tight">Orbitory</span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+                Orbitory
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                PM Research Directory
+              </span>
+            </span>
           </Link>
           <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1 rounded-md text-muted-foreground hover:bg-accent/30"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent/30 hover:text-foreground md:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <nav className="px-3 py-4 space-y-0.5" aria-label="Product navigation">
+
+        <form
+          action="/explore"
+          method="get"
+          className="border-b border-border/60 p-3 md:hidden"
+          onSubmit={() => setSidebarOpen(false)}
+        >
+          <div className="relative">
+            <Search aria-hidden className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              name="q"
+              aria-label="Search companies, products, or industries"
+              placeholder="Search companies…"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 pl-9 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+        </form>
+
+        <nav className="scroll-thin flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Product navigation">
+          <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Research Tools
+          </p>
           {NAV.map((item) => {
             const Icon = item.icon;
             const isActive = active(item.href);
@@ -109,126 +169,168 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all",
+                  "flex items-start gap-3 rounded-xl border px-3 py-2.5 text-sm transition-all",
                   isActive
-                    ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_20px_-10px_hsl(var(--signal)/0.3)]"
-                    : "text-muted-foreground hover:text-foreground hover:bg-accent/30 hover:border-border/50",
+                    ? "border-primary/25 bg-primary/10 text-primary"
+                    : "border-transparent text-muted-foreground hover:bg-accent/25 hover:text-foreground",
                 )}
                 aria-current={isActive ? "page" : undefined}
               >
-                <Icon className="h-4 w-4" />
-                <span className="font-medium">{item.label}</span>
+                <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+                <span className="min-w-0 leading-tight">
+                  <span className="block font-medium">{item.label}</span>
+                  <span
+                    className={cn(
+                      "mt-0.5 block truncate text-[11px]",
+                      isActive ? "text-primary/80" : "text-muted-foreground",
+                    )}
+                  >
+                    {item.desc}
+                  </span>
+                </span>
               </Link>
             );
           })}
         </nav>
-        <div className="mt-auto px-4 py-6 border-t border-border/60">
-          <div className="space-y-2">
-            <button
-              onClick={() => {
-                const next = theme === "dark" ? "light" : "dark";
-                setTheme(next);
-                localStorage.setItem("orbitory-theme", next);
-                document.documentElement.classList.toggle("dark", next === "dark");
-                document.documentElement.style.colorScheme = next;
-              }}
-              className="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/30 transition-all"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-              <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
-            </button>
-            {session ? (
-              <>
-                <Link
-                  href="/admin"
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/30 transition-all"
-                >
-                  <Settings className="h-4 w-4" />
-                  <span>Research workspace</span>
-                </Link>
-                <button
-                  onClick={async () => {
-                    try {
-                      const result = await fetch("/api/auth/logout", { method: "POST" });
-                      if (!result.ok) throw new Error();
-                      setSession(null); setSignOutError(false); setSidebarOpen(false); router.refresh();
-                    } catch { setSignOutError(true); }
-                  }}
-                  className="flex items-center gap-3 w-full rounded-xl px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-all"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Sign out</span>
-                </button>
-                {signOutError && <span role="status" className="text-sm">Could not sign out. Try again.</span>}
-              </>
-            ) : (
+
+        <div className="shrink-0 space-y-1.5 border-t border-border/60 px-3 py-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-all hover:bg-accent/25 hover:text-foreground"
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
+          </button>
+
+          {session ? (
+            <>
               <Link
-                href="/login"
-                className="flex items-center gap-3 w-full rounded-xl border border-border px-3 py-2.5 text-sm text-foreground hover:bg-accent transition-all"
+                href="/admin"
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted-foreground transition-all hover:bg-accent/25 hover:text-foreground"
               >
-                <LogIn className="h-4 w-4" />
-                <span>Sign in</span>
+                <Settings className="h-4 w-4" />
+                <span>Research workspace</span>
               </Link>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const result = await fetch("/api/auth/logout", { method: "POST" });
+                    if (!result.ok) throw new Error();
+                    setSession(null);
+                    setSignOutError(false);
+                    setSidebarOpen(false);
+                    router.refresh();
+                  } catch {
+                    setSignOutError(true);
+                  }
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-destructive transition-all hover:bg-destructive/10"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign out</span>
+              </button>
+              {signOutError && (
+                <p role="status" className="px-3 text-xs text-destructive">
+                  Could not sign out. Try again.
+                </p>
+              )}
+            </>
+          ) : (
+            <Link
+              href="/login"
+              onClick={() => setSidebarOpen(false)}
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-background/60 px-3 py-2 text-sm font-medium text-foreground transition-all hover:bg-accent/30"
+            >
+              <LogIn className="h-4 w-4" />
+              <span>Sign in to sync</span>
+            </Link>
+          )}
         </div>
       </aside>
 
-      <header className={cn("sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur-md", sidebarOpen ? "" : "md:pl-64")}>
-        <div className="flex items-center justify-between h-16 px-4">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-md md:pl-64">
+        <div className="flex h-16 items-center justify-between gap-3 px-4">
+          <div className="flex items-center gap-2.5 md:hidden">
             <button
+              type="button"
               onClick={() => setSidebarOpen((o) => !o)}
-              className="md:hidden p-1.5 rounded-md text-muted-foreground hover:bg-accent/30"
+              className="rounded-lg p-2 text-muted-foreground hover:bg-accent/30 hover:text-foreground"
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
+            <Link href="/" className="flex items-center gap-2" aria-label="Orbitory home">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Orbit className="h-4 w-4" />
+              </span>
+              <span className="font-display text-sm font-semibold tracking-tight">Orbitory</span>
+            </Link>
+          </div>
+
+          <div className="hidden items-center gap-2 md:flex">
             {pathname !== "/" && (
-              <button
-                onClick={() => router.push("/")}
-                className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/30 transition"
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-accent/30 hover:text-foreground"
                 aria-label="Back to Universe"
               >
                 <ChevronLeft className="h-4 w-4" />
-              </button>
+                <span>Universe</span>
+              </Link>
             )}
           </div>
 
-          <div className="hidden md:flex items-center flex-1 max-w-2xl px-4">
-            <form className="relative w-full" action="/explore" method="get">
-              <Search aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <input type="search" name="q" aria-label="Search the directory" placeholder="Search companies, products, industries…" className="w-full rounded-full border border-input bg-input/50 px-4 py-2 pl-10 text-sm placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+          <div className="hidden flex-1 justify-center px-4 md:flex">
+            <form className="relative w-full max-w-xl" action="/explore" method="get">
+              <Search aria-hidden className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                name="q"
+                aria-label="Search the company directory"
+                placeholder="Search companies, products, or industries…"
+                className="w-full rounded-full border border-input bg-background/70 px-4 py-2 pl-10 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
             </form>
           </div>
 
           <div className="flex items-center gap-2">
             {session ? (
-              <Link href="/saved" className="rounded-full p-1.5 text-muted-foreground hover:text-foreground" aria-label="Open saved research"><User className="h-5 w-5" /></Link>
+              <Link
+                href="/saved"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-accent/30"
+                aria-label="Open saved research"
+              >
+                <User className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{session.name || "Account"}</span>
+              </Link>
             ) : (
-              <Link href="/login" className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium shadow-[0_0_30px_-8px_hsl(var(--signal)/0.7)] transition hover:brightness-105">
+              <Link
+                href="/login"
+                className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-[0_0_24px_-8px_hsl(var(--signal)/0.6)] transition hover:brightness-110 sm:text-sm"
+              >
                 Sign in
               </Link>
             )}
           </div>
         </div>
-        <div className="hidden md:flex justify-center md:pl-64 pb-2">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            Universe of Business
-          </span>
-        </div>
       </header>
 
-      <main className="min-w-0 px-4 pt-4 pb-16 md:pl-[17rem] md:pr-4 lg:pl-[17.5rem] lg:pr-6">{children}</main>
+      <main
+        className={cn(
+          "min-w-0 px-4 pb-16 md:pl-[17.5rem] md:pr-6",
+          isUniverse ? "pt-3 pb-4" : "pt-6",
+        )}
+      >
+        {children}
+      </main>
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm md:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />

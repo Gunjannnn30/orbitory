@@ -3,22 +3,22 @@ import { ArrowRight } from 'lucide-react';
 import { ZerodhaLesson, ResearchNote } from '@/components/brokerage-research';
 import { researchCase, checkedOn } from '@/data/company-research';
 
-const FEATURED_SLUGS = [
-  'stripe',
-  'shopify',
-  'airbnb',
-  'netflix',
-  'spotify',
-  'uber',
-  'github',
-  'notion',
-  'figma',
+const FEATURED_CASES = [
+  { slug: 'stripe', label: 'Stripe' },
+  { slug: 'shopify', label: 'Shopify' },
+  { slug: 'airbnb', label: 'Airbnb' },
+  { slug: 'netflix', label: 'Netflix' },
+  { slug: 'spotify', label: 'Spotify' },
+  { slug: 'uber', label: 'Uber' },
+  { slug: 'github', label: 'GitHub' },
+  { slug: 'notion', label: 'Notion' },
+  { slug: 'figma', label: 'Figma' },
 ] as const;
 
 export default function PlaybookPage() {
-  const cases = FEATURED_SLUGS.map((slug) => {
+  const cases = FEATURED_CASES.map(({ slug, label }) => {
     const study = researchCase(slug);
-    return study ? { slug, ...study } : null;
+    return study ? { slug, label, ...study } : null;
   }).filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
@@ -54,7 +54,7 @@ export default function PlaybookPage() {
               <article key={item.slug} className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-5">
                 <div className="space-y-1.5">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
-                    {item.slug.charAt(0).toUpperCase() + item.slug.slice(1)} · PM lesson
+                    {item.label} · PM lesson
                   </p>
                   <h3 className="font-display text-base font-semibold leading-snug">{item.title}</h3>
                   <p className="line-clamp-3 text-sm text-muted-foreground">{item.interpretation}</p>

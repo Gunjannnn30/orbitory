@@ -282,42 +282,48 @@ export function UniverseExperience({ data, loadError }: { data: UniverseData; lo
 
   return (
     <div className="dark relative h-[calc(100dvh-6rem)] min-h-[540px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#05060b]">
-      {view === "scene" ? (
-        <div
-          key="universe-scene-layer"
-          ref={sceneRef}
-          tabIndex={0}
-          onKeyDown={onSceneKeyDown}
-          role="application"
-          aria-label="Interactive 3D industry map. Galaxies are industries, solar systems are markets, and planets are companies. Use the left browser panel to navigate, or arrow keys to move between items."
-          className="absolute inset-0 outline-none lg:left-[18.5rem]"
-        >
-          {mounted ? (
-            <SceneBoundary onFail={() => setView("list")}>
-              <UniverseScene
-                data={data}
-                focus={focus}
-                selectedSlug={selected?.slug ?? null}
-                hoveredSlug={hoveredSlug}
-                matchedSlugs={matchedSlugs}
-                reducedMotion={reducedMotion}
-                zoom={zoom}
-                onHoverPlanet={setHoveredSlug}
-                onSelectPlanet={selectPlanet}
-                onFocusGalaxy={focusGalaxy}
-                onFocusSystem={focusSystem}
-                onBack={back}
-              />
-            </SceneBoundary>
-          ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
-              <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Loading interactive map…</p>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div key="universe-list-layer" className="h-full">
+      {/* Keep the 3D scene mounted (hidden when List view is active) so drei <Html> portals never throw removeChild on unmount */}
+      <div
+        key="universe-scene-layer"
+        ref={sceneRef}
+        tabIndex={view === "scene" ? 0 : -1}
+        aria-hidden={view !== "scene"}
+        onKeyDown={onSceneKeyDown}
+        role="application"
+        aria-label="Interactive 3D industry map. Galaxies are industries, solar systems are markets, and planets are companies. Use the left browser panel to navigate, or arrow keys to move between items."
+        className={
+          view === "scene"
+            ? "absolute inset-0 outline-none lg:left-[18.5rem]"
+            : "pointer-events-none invisible absolute inset-0 lg:left-[18.5rem]"
+        }
+      >
+        {mounted ? (
+          <SceneBoundary onFail={() => setView("list")}>
+            <UniverseScene
+              data={data}
+              focus={focus}
+              selectedSlug={selected?.slug ?? null}
+              hoveredSlug={hoveredSlug}
+              matchedSlugs={matchedSlugs}
+              reducedMotion={reducedMotion}
+              zoom={zoom}
+              onHoverPlanet={setHoveredSlug}
+              onSelectPlanet={selectPlanet}
+              onFocusGalaxy={focusGalaxy}
+              onFocusSystem={focusSystem}
+              onBack={back}
+            />
+          </SceneBoundary>
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+            <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Loading interactive map…</p>
+          </div>
+        )}
+      </div>
+
+      {view === "list" && (
+        <div key="universe-list-layer" className="relative z-10 h-full bg-[#05060b]">
           <UniverseListView data={data} query={query} />
         </div>
       )}

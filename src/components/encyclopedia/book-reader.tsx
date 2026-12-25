@@ -120,7 +120,7 @@ export function BookReader({
       <div className="mt-6 space-y-5 max-w-[68ch]">
         {chapter.paragraphs.map((p, i) => (
           <div key={i} className="space-y-1.5">
-            <p className="text-[15.5px] leading-[1.82] text-[#e7e2d7]">
+            <p className="text-[15.5px] leading-[1.86] text-[#e7e2d7]">
               {p.text}
               {renderCitations(p.citeIds)}
             </p>
@@ -134,6 +134,32 @@ export function BookReader({
           </div>
         ))}
       </div>
+      {chapter.callouts && chapter.callouts.length > 0 && (
+        <div className="mt-7 grid max-w-[68ch] gap-4">
+          {chapter.callouts.map((callout, ci) => (
+            <aside
+              key={`${chapter.id}-callout-${ci}`}
+              className="rounded-2xl border-l-2 border-amber-200/70 bg-white/[0.035] px-5 py-4"
+              style={{ borderLeftColor: book.visual.color }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-sm font-semibold text-[#faf6ee]">
+                  {callout.title}
+                </p>
+                <span
+                  className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.12em] ${CLAIM_BADGE[callout.kind].className}`}
+                >
+                  {CLAIM_BADGE[callout.kind].label}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                {callout.body}
+                {renderCitations(callout.citeIds)}
+              </p>
+            </aside>
+          ))}
+        </div>
+      )}
       {extra}
     </section>
   );

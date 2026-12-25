@@ -170,18 +170,42 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       });
 
       // Summary callout on TOC page
-      doc.moveDown(0.6);
+      doc.moveDown(0.5);
       const sumText = pdfSafe(book.oneMinuteSummary);
-      doc.font("Times-Roman").fontSize(10.2);
-      const sumBoxH = doc.heightOfString(sumText, { width: CONTENT_W - 28, lineGap: 2.5 }) + 44;
-      ensureSpace(sumBoxH + 10);
+      doc.font("Times-Roman").fontSize(10);
+      const sumBoxH = doc.heightOfString(sumText, { width: CONTENT_W - 28, lineGap: 2.5 }) + 42;
+      ensureSpace(sumBoxH + 120);
       const sumY = doc.y;
       doc.roundedRect(MARGIN, sumY, CONTENT_W, sumBoxH, 8).fill("#f1f5f9");
       doc.fillColor("#334155").font("Helvetica-Bold").fontSize(8).text("AT A GLANCE", MARGIN + 14, sumY + 12, { characterSpacing: 0.9 });
-      doc.fillColor("#1e293b").font("Times-Roman").fontSize(10.2).text(sumText, MARGIN + 14, sumY + 28, {
+      doc.fillColor("#1e293b").font("Times-Roman").fontSize(10).text(sumText, MARGIN + 14, sumY + 27, {
         width: CONTENT_W - 28,
         lineGap: 2.5,
       });
+      doc.y = sumY + sumBoxH + 14;
+
+      // Corporate Fact Sheet table on TOC page
+      const factRows: Array<[string, string]> = [
+        ["Current Status", book.currentStatus],
+        ["Primary Offering", book.primaryOffering],
+        ["Key Geographies", book.geographies],
+        ["Total Citations", `${book.sources.length} verified references (last verified ${book.lastVerified})`],
+      ];
+      ensureSpace(120);
+      doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(7.8).text("CORPORATE FACT SHEET", MARGIN, doc.y, { characterSpacing: 0.9 });
+      doc.moveDown(0.35);
+      factRows.forEach(([label, val]) => {
+        doc.font("Helvetica").fontSize(8.2);
+        const valH = doc.heightOfString(pdfSafe(val), { width: CONTENT_W - 120, lineGap: 1.8 });
+        const rowH = Math.max(20, valH + 8);
+        ensureSpace(rowH + 6);
+        const ry = doc.y;
+        doc.strokeColor("#e2e8f0").lineWidth(0.5).moveTo(MARGIN, ry).lineTo(PAGE_W - MARGIN, ry).stroke();
+        doc.fillColor("#475569").font("Helvetica-Bold").fontSize(7.8).text(pdfSafe(label.toUpperCase()), MARGIN, ry + 5, { width: 112 });
+        doc.fillColor("#0f172a").font("Helvetica").fontSize(8.2).text(pdfSafe(val), MARGIN + 118, ry + 4, { width: CONTENT_W - 118, lineGap: 1.8 });
+        doc.y = ry + rowH;
+      });
+      doc.strokeColor("#cbd5e1").lineWidth(0.6).moveTo(MARGIN, doc.y).lineTo(PAGE_W - MARGIN, doc.y).stroke();
 
       // -------------------- CHAPTER HELPER --------------------
       const writeChapter = (ch: BookChapter) => {
@@ -190,26 +214,46 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
           characterSpacing: 1,
         });
         doc.fillColor("#0f172a").font("Times-Bold").fontSize(22).text(pdfSafe(ch.title), MARGIN, doc.y + 6, { width: CONTENT_W });
-        doc.fillColor("#475569").font("Times-Italic").fontSize(12).text(pdfSafe(ch.lead), MARGIN, doc.y + 8, {
+        doc.fillColor("#475569").font("Times-Italic").fontSize(11.8).text(pdfSafe(ch.lead), MARGIN, doc.y + 8, {
           width: CONTENT_W,
           lineGap: 3,
         });
-        doc.moveDown(0.6);
+        doc.moveDown(0.55);
         doc.strokeColor("#cbd5e1").lineWidth(0.75).moveTo(MARGIN, doc.y).lineTo(PAGE_W - MARGIN, doc.y).stroke();
-        doc.moveDown(0.9);
+        doc.moveDown(0.85);
 
         ch.paragraphs.forEach((p) => {
-          ensureSpace(64);
-          doc.fillColor("#1e293b").font("Helvetica").fontSize(10).text(pdfSafe(`${p.text}${formatCiteSuffix(p.citeIds)}`), {
+          const pText = pdfSafe(`${p.text}${formatCiteSuffix(p.citeIds)}`);
+          doc.font("Helvetica").fontSize(9.8);
+          const pH = doc.heightOfString(pText, { width: CONTENT_W, lineGap: 3.4 });
+          ensureSpace(Math.min(pH + 22, 160));
+          doc.fillColor("#1e293b").font("Helvetica").fontSize(9.8).text(pText, MARGIN, doc.y, {
             width: CONTENT_W,
-            lineGap: 3.5,
+            lineGap: 3.4,
             align: "left",
           });
           if (p.kind) {
-            doc.fillColor("#64748b").font("Helvetica-Oblique").fontSize(7.5).text(`Evidence label: ${p.kind}`, { width: CONTENT_W });
+            doc.fillColor("#64748b").font("Helvetica-Oblique").fontSize(7.4).text(`Evidence label: ${p.kind}`, MARGIN, doc.y + 2, { width: CONTENT_W });
           }
-          doc.moveDown(0.7);
+          doc.moveDown(0.65);
         });
+
+        if (ch.callouts && ch.callouts.length > 0) {
+          ch.callouts.forEach((callout) => {
+            const cBody = pdfSafe(`${callout.body}${formatCiteSuffix(callout.citeIds)}`);
+            doc.font("Helvetica").fontSize(8.7);
+            const cBodyH = doc.heightOfString(cBody, { width: CONTENT_W - 28, lineGap: 2.2 });
+            const cBoxH = cBodyH + 34;
+            ensureSpace(cBoxH + 12);
+            const cy = doc.y + 2;
+            doc.roundedRect(MARGIN, cy, CONTENT_W, cBoxH, 5).fill("#f8fafc");
+            doc.rect(MARGIN, cy, 3.5, cBoxH).fill(interiorAccent);
+            doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(8.8).text(pdfSafe(callout.title), MARGIN + 14, cy + 9, { width: CONTENT_W - 110 });
+            doc.fillColor("#64748b").font("Helvetica-Bold").fontSize(6.6).text(pdfSafe(callout.kind.toUpperCase()), PAGE_W - MARGIN - 90, cy + 10, { width: 80, align: "right" });
+            doc.fillColor("#334155").font("Helvetica").fontSize(8.7).text(cBody, MARGIN + 14, cy + 23, { width: CONTENT_W - 28, lineGap: 2.2 });
+            doc.y = cy + cBoxH + 10;
+          });
+        }
       };
 
       // -------------------- CHAPTERS 01-03 + ARCHIVE PHOTOS + TIMELINE --------------------
@@ -387,14 +431,40 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       writeChapter(book.chapters.pmAnalysis);
       writeChapter(book.chapters.criticism);
       book.criticisms.forEach((c) => {
-        ensureSpace(72);
-        doc.fillColor("#9f1239").font("Helvetica-Bold").fontSize(8.5).text(pdfSafe(`${c.theme}  [${c.period}]`), MARGIN, doc.y, { width: CONTENT_W });
-        doc.fillColor("#1e293b").font("Helvetica").fontSize(8.8).text(pdfSafe(`${c.summary}${formatCiteSuffix(c.citeIds)}`), MARGIN, doc.y + 2, { width: CONTENT_W, lineGap: 2 });
+        const cText = pdfSafe(`${c.summary}${formatCiteSuffix(c.citeIds)}`);
+        doc.font("Helvetica").fontSize(8.8);
+        const cH = doc.heightOfString(cText, { width: CONTENT_W - 22, lineGap: 2 });
+        const respH = c.companyResponse ? doc.heightOfString(pdfSafe(`Company stance: ${c.companyResponse}`), { width: CONTENT_W - 22, lineGap: 1.8 }) + 6 : 0;
+        const boxH = cH + respH + 30;
+        ensureSpace(boxH + 10);
+        const cy = doc.y;
+        doc.roundedRect(MARGIN, cy, CONTENT_W, boxH, 5).fill("#fff1f2").strokeColor("#fecdd3").lineWidth(0.6).stroke();
+        doc.fillColor("#9f1239").font("Helvetica-Bold").fontSize(8.6).text(pdfSafe(`${c.theme}  [${c.period}]`), MARGIN + 11, cy + 8, { width: CONTENT_W - 22 });
+        doc.fillColor("#1e293b").font("Helvetica").fontSize(8.8).text(cText, MARGIN + 11, cy + 21, { width: CONTENT_W - 22, lineGap: 2 });
         if (c.companyResponse) {
-          doc.fillColor("#475569").font("Helvetica-Oblique").fontSize(8.2).text(pdfSafe(`Company stance: ${c.companyResponse}`), MARGIN, doc.y + 2, { width: CONTENT_W });
+          doc.fillColor("#475569").font("Helvetica-Oblique").fontSize(8.1).text(pdfSafe(`Company stance: ${c.companyResponse}`), MARGIN + 11, cy + 25 + cH, { width: CONTENT_W - 22, lineGap: 1.8 });
         }
-        doc.moveDown(0.6);
+        doc.y = cy + boxH + 8;
       });
+
+      if (book.communityPerspective?.items?.length > 0) {
+        doc.moveDown(0.6);
+        ensureSpace(120);
+        doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(8.2).text(pdfSafe(book.communityPerspective.heading.toUpperCase()), MARGIN, doc.y, { characterSpacing: 0.7 });
+        doc.fillColor("#64748b").font("Helvetica-Oblique").fontSize(7.6).text(pdfSafe(book.communityPerspective.note), MARGIN, doc.y + 2, { width: CONTENT_W });
+        doc.moveDown(0.45);
+        book.communityPerspective.items.forEach((item) => {
+          const itemText = pdfSafe(`${item.summary}${formatCiteSuffix(item.citeIds)}`);
+          doc.font("Helvetica").fontSize(8.3);
+          const ih = doc.heightOfString(itemText, { width: CONTENT_W - 20, lineGap: 1.8 }) + 26;
+          ensureSpace(ih + 8);
+          const iy = doc.y;
+          doc.roundedRect(MARGIN, iy, CONTENT_W, ih, 4).fill("#f8fafc").strokeColor("#e2e8f0").lineWidth(0.5).stroke();
+          doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(8.2).text(pdfSafe(`${item.role}  (${item.dateContext})`), MARGIN + 10, iy + 7, { width: CONTENT_W - 20 });
+          doc.fillColor("#334155").font("Helvetica").fontSize(8.3).text(itemText, MARGIN + 10, iy + 19, { width: CONTENT_W - 20, lineGap: 1.8 });
+          doc.y = iy + ih + 6;
+        });
+      }
       writeChapter(book.chapters.present);
 
       // -------------------- CHAPTER 11 METRICS & GLOSSARY --------------------
@@ -459,13 +529,30 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       });
       doc.fillColor("#475569").font("Helvetica").fontSize(7.6).text(pdfSafe(`- Space backdrops: ${NASA_BACKDROPS.universe.creditLabel} (${NASA_BACKDROPS.universe.sourceUrl}) & ${NASA_BACKDROPS.system.creditLabel} (${NASA_BACKDROPS.system.sourceUrl}) — Public Domain.`), MARGIN, doc.y, { width: CONTENT_W });
 
-      // -------------------- PAGE NUMBERS (skip cover page; prevent auto page break) --------------------
+      // -------------------- RUNNING HEADERS & PAGE NUMBERS (skip cover page) --------------------
       const range = doc.bufferedPageRange();
       const totalInterior = range.count - 1;
       for (let i = range.start + 1; i < range.start + range.count; i++) {
         doc.switchToPage(i);
         const oldBottom = doc.page.margins.bottom;
+        const oldTop = doc.page.margins.top;
         doc.page.margins.bottom = 0;
+        doc.page.margins.top = 0;
+        // Subtle running header line on interior pages
+        if (i >= range.start + 2) {
+          doc.strokeColor("#e2e8f0").lineWidth(0.5).moveTo(MARGIN, 34).lineTo(PAGE_W - MARGIN, 34).stroke();
+          doc.fillColor("#94a3b8").font("Helvetica").fontSize(7).text(
+            pdfSafe(`${book.systemName ?? "Orbitory"}  |  ${book.name}`),
+            MARGIN,
+            22,
+            { width: CONTENT_W * 0.7, align: "left", lineBreak: false },
+          );
+          doc.text(pdfSafe(book.editionNumber.toUpperCase()), MARGIN + CONTENT_W * 0.7, 22, {
+            width: CONTENT_W * 0.3,
+            align: "right",
+            lineBreak: false,
+          });
+        }
         doc.fillColor("#94a3b8").font("Helvetica").fontSize(7.5).text(
           pdfSafe(`Orbitory  |  ${book.name}  (${book.editionNumber})`),
           MARGIN,
@@ -478,6 +565,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
           lineBreak: false,
         });
         doc.page.margins.bottom = oldBottom;
+        doc.page.margins.top = oldTop;
       }
 
       doc.end();

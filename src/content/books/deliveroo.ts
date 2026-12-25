@@ -3,10 +3,10 @@ import type { CompanyBook } from "../types";
 export const deliverooBook: CompanyBook = {
   slug: "deliveroo",
   name: "Deliveroo",
-  editionNumber: "Book V",
+  editionNumber: "Story 05",
   subtitle: "From London's restaurant delivery gap to its first profitable year — and DoorDash's 2025 acquisition",
   parentRelationship:
-    "Acquired by DoorDash, Inc. on October 2, 2025 (~£2.9B equity value, 180 pence/share cash scheme of arrangement) and delisted from the London Stock Exchange. This book preserves Deliveroo's full independent history while labeling its current DoorDash ownership clearly.",
+    "Acquired by DoorDash, Inc. on October 2, 2025 (~£2.9B equity value, 180 pence/share cash scheme of arrangement) and delisted from the London Stock Exchange. This story preserves Deliveroo's full independent history while labeling its current DoorDash ownership clearly.",
   currentStatus: "Acquired subsidiary of DoorDash, Inc. (closed October 2, 2025; formerly LSE: ROO)",
   founded: "February 2013 in London, United Kingdom",
   founders: ["Will Shu", "Greg Orlowski"],
@@ -299,7 +299,7 @@ export const deliverooBook: CompanyBook = {
       lead: "Founded in 2013 by Will Shu and Greg Orlowski, Deliveroo spent twelve years as an independent British delivery icon before DoorDash completed its ~£2.9 billion acquisition on October 2, 2025.",
       paragraphs: [
         {
-          text: "Why keep Deliveroo as its own complete book inside Orbitory? Because its story teaches lessons no other company here covers as starkly: how premium selection builds a brand, why tough UK labor law matters, how painful market exits can rescue a balance sheet, and how a newly profitable #2 regional player becomes a prime M&A target.",
+          text: "Why keep Deliveroo as its own complete story inside Orbitory? Because its history teaches lessons no other company here covers as starkly: how premium selection builds a brand, why tough UK labor law matters, how painful market exits can rescue a balance sheet, and how a newly profitable #2 regional player becomes a prime M&A target.",
           citeIds: ["deliveroo-ar24", "dash-8k-2025"],
           kind: "disclosed",
         },

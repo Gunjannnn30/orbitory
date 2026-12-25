@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const swiggyBook: CompanyBook = {
   slug: "swiggy",
   name: "Swiggy",
-  editionNumber: "Book II",
+  editionNumber: "Story 02",
   subtitle: "From a failed courier experiment in Bengaluru to India's logistics-first convenience app",
   parentRelationship: "Independent publicly listed company: Swiggy Limited (NSE/BSE; listed November 2024).",
   currentStatus: "Publicly listed (NSE/BSE) · Food Delivery profitable; heavy FY25 investment in Instamart",

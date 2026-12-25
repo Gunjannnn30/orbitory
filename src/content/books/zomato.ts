@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const zomatoBook: CompanyBook = {
   slug: "zomato",
   name: "Zomato",
-  editionNumber: "Book I",
+  editionNumber: "Story 01",
   subtitle: "From scanned office menus in Delhi to Eternal's multi-vertical local commerce group",
   parentRelationship:
     "Consumer brand operated by Eternal Limited (formerly Zomato Limited; corporate rename effective March 20, 2025; NSE/BSE ticker changed from ZOMATO to ETERNAL on April 9, 2025). The Zomato app retains its brand name alongside Blinkit, District, and Hyperpure.",
@@ -352,7 +352,7 @@ export const zomatoBook: CompanyBook = {
       id: "overview",
       number: "01",
       eyebrow: "One-minute introduction",
-      title: "The menu book that became India's local commerce giant",
+      title: "The menu directory that became India's local commerce giant",
       lead: "If you open the Zomato app in an Indian city today, you are looking at one flagship brand inside Eternal Limited — a publicly traded group spanning restaurant delivery, 10-minute grocery dark stores, wholesale kitchen supplies, and dining-out ticketing.",
       paragraphs: [
         {

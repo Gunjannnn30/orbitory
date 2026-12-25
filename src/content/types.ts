@@ -1,10 +1,10 @@
 /**
  * Orbitory Encyclopedia — Typed Content Schema
  *
- * Adding a new company book is intentionally simple:
+ * Adding a new company story is intentionally simple:
  *   1. Create `src/content/books/<slug>.ts` exporting a `CompanyBook`.
  *   2. Add it to `BOOKS` in `src/content/books/index.ts`.
- * Both the web reader, solar system map, and PDF book generator consume this
+ * Both the web reader, five-world map, and PDF generator consume this
  * single typed structure so citations, numbers, and disclosures never drift.
  */
 
@@ -153,7 +153,7 @@ export interface PlanetVisualConfig {
 export interface CompanyBook {
   slug: string;
   name: string;
-  editionNumber: string; // "Book I".."Book V"
+  editionNumber: string; // "Story 01".."Story 05"
   subtitle: string;
   parentRelationship: string; // Plain ownership / product relationship
   currentStatus: string;

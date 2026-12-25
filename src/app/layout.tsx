@@ -4,11 +4,11 @@ import { EncyclopediaShell } from "@/components/encyclopedia/encyclopedia-shell"
 
 export const metadata: Metadata = {
   title: {
-    default: "Orbitory — A Universe of Company Stories, Told as Books",
+    default: "Orbitory — Inside the Companies Reshaping Everyday Life",
     template: "%s · Orbitory",
   },
   description:
-    "An interactive business-story encyclopedia. Edition One explores Food Delivery & Local Commerce through five deeply sourced company books: Zomato, Swiggy, DoorDash, Uber Eats, and Deliveroo.",
+    "An interactive atlas of deeply sourced company stories. Edition One explores Food Delivery & Local Commerce across five worlds: Zomato, Swiggy, DoorDash, Uber Eats, and Deliveroo.",
   applicationName: "Orbitory",
   keywords: [
     "business stories",
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Orbitory" }],
   openGraph: {
-    title: "Orbitory — A Universe of Company Stories, Told as Books",
+    title: "Orbitory — Inside the Companies Reshaping Everyday Life",
     description:
-      "Explore five complete, source-linked business biographies in Food Delivery & Local Commerce.",
+      "Explore five deeply sourced company stories in Food Delivery & Local Commerce.",
     type: "website",
   },
 };

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s · Orbitory",
   },
   description:
-    "An interactive atlas of deeply sourced company stories spanning three solar systems and fifteen complete profiles across Food Delivery & Local Commerce, Ride-Hailing & Urban Mobility, and Frontier AI & Foundation Models.",
+    "An interactive atlas of deeply sourced company stories spanning four solar systems and twenty complete profiles across Food Delivery & Local Commerce, Ride-Hailing & Urban Mobility, Frontier AI & Foundation Models, and Big Tech & Cloud Ecosystems.",
   applicationName: "Orbitory",
   keywords: [
     "business stories",
@@ -16,6 +16,13 @@ export const metadata: Metadata = {
     "food delivery",
     "ride-hailing",
     "artificial intelligence",
+    "big tech",
+    "cloud computing",
+    "google",
+    "apple",
+    "microsoft",
+    "amazon",
+    "meta",
     "openai",
     "anthropic",
     "deepmind",
@@ -35,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Orbitory — A Universe of Company Stories",
     description:
-      "Explore three solar systems and fifteen complete, source-linked company profiles across Food Delivery, Ride-Hailing, and Frontier AI.",
+      "Explore four solar systems and twenty complete, source-linked company profiles across Food Delivery, Ride-Hailing, Frontier AI, and Big Tech.",
     type: "website",
   },
 };

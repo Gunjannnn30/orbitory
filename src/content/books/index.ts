@@ -14,6 +14,11 @@ import { anthropicBook } from "./anthropic";
 import { googleDeepmindBook } from "./google-deepmind";
 import { xaiBook } from "./xai";
 import { mistralAiBook } from "./mistral-ai";
+import { googleBook } from "./google";
+import { appleBook } from "./apple";
+import { microsoftBook } from "./microsoft";
+import { amazonBook } from "./amazon";
+import { metaBook } from "./meta";
 
 /**
  * Orbitory Multi-System Registry
@@ -46,7 +51,7 @@ export const FOOD_DELIVERY_SYSTEM: SolarSystemEdition = {
   accentClass: "text-amber-200",
   heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning three solar systems and fifteen complete company profiles.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning four solar systems and twenty complete company profiles.",
   books: tagSystem(
     [zomatoBook, swiggyBook, doordashBook, uberEatsBook, deliverooBook],
     "food-delivery-local-commerce",
@@ -69,7 +74,7 @@ export const MOBILITY_SYSTEM: SolarSystemEdition = {
   accentClass: "text-sky-300",
   heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning three solar systems and fifteen complete company profiles.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning four solar systems and twenty complete company profiles.",
   books: tagSystem(
     [uberBook, lyftBook, grabBook, didiBook, boltBook],
     "ride-hailing-urban-mobility",
@@ -92,7 +97,7 @@ export const AI_SYSTEM: SolarSystemEdition = {
   accentClass: "text-violet-300",
   heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning three solar systems and fifteen complete company profiles.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning four solar systems and twenty complete company profiles.",
   books: tagSystem(
     [openaiBook, anthropicBook, googleDeepmindBook, xaiBook, mistralAiBook],
     "frontier-ai-foundation-models",
@@ -100,10 +105,34 @@ export const AI_SYSTEM: SolarSystemEdition = {
   ),
 };
 
+export const BIG_TECH_SYSTEM: SolarSystemEdition = {
+  id: "big-tech-cloud-ecosystems",
+  shortLabel: "Big Tech",
+  editionLabel: "System IV · Five Company Stories",
+  galaxyName: "Big Tech & Cloud Ecosystems",
+  galaxySummary:
+    "How five platform giants turned search, smartphones, enterprise software, logistics, and social networks into global ecosystems generating hundreds of billions in annual revenue — and bankrolling the AI infrastructure wave.",
+  systemName: "Big Tech & Cloud Ecosystems",
+  systemSummary:
+    "Alphabet's $402.8B search & cloud powerhouse (Google), Cupertino's $416.2B hardware-plus-services engine (Apple), Redmond's $331.8B cloud & enterprise titan (Microsoft), Seattle's $716.9B retail & AWS flywheel (Amazon), and Menlo Park's $201.0B social-ad & AI lab (Meta).",
+  starColor: "#10b981",
+  starCoreColor: "#d1fae5",
+  accentClass: "text-emerald-300",
+  heroTitle: "A universe of company stories.",
+  heroSubtitle:
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning four solar systems and twenty complete company profiles.",
+  books: tagSystem(
+    [googleBook, appleBook, microsoftBook, amazonBook, metaBook],
+    "big-tech-cloud-ecosystems",
+    "Big Tech & Cloud Ecosystems",
+  ),
+};
+
 export const SYSTEMS: SolarSystemEdition[] = [
   FOOD_DELIVERY_SYSTEM,
   MOBILITY_SYSTEM,
   AI_SYSTEM,
+  BIG_TECH_SYSTEM,
 ];
 
 /** Default system alias kept for backwards compatibility */

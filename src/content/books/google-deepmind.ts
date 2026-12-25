@@ -4,6 +4,9 @@ export const googleDeepmindBook: CompanyBook = {
   slug: "google-deepmind",
   name: "Google DeepMind",
   editionNumber: "Story 03",
+  siblingBookSlug: "google",
+  siblingBookNote:
+    "Looking for parent company Alphabet's full business story (Search, YouTube, Android, Cloud)? Read Google in Big Tech & Cloud Ecosystems.",
   subtitle:
     "Inside Alphabet's unified AI engine — from AlphaGo and Nobel-winning AlphaFold to Gemini across billions of users",
   parentRelationship:

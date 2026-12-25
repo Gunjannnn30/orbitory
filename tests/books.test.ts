@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AI_SYSTEM,
+  BIG_TECH_SYSTEM,
   BOOKS,
   FOOD_DELIVERY_SYSTEM,
   MOBILITY_SYSTEM,
@@ -14,10 +15,10 @@ import {
 import { NASA_BACKDROPS, getCompanyPhotos } from "@/content/media";
 import { renderBookPdf } from "@/lib/book-pdf";
 
-describe("Orbitory three-system story atlas", () => {
-  it("contains three distinct solar systems with five stories each (15 total)", () => {
-    expect(SYSTEMS).toHaveLength(3);
-    expect(BOOKS).toHaveLength(15);
+describe("Orbitory four-system story atlas", () => {
+  it("contains four distinct solar systems with five stories each (20 total)", () => {
+    expect(SYSTEMS).toHaveLength(4);
+    expect(BOOKS).toHaveLength(20);
     expect(FOOD_DELIVERY_SYSTEM.books.map((s) => s.slug)).toEqual([
       "zomato",
       "swiggy",
@@ -39,9 +40,16 @@ describe("Orbitory three-system story atlas", () => {
       "xai",
       "mistral-ai",
     ]);
+    expect(BIG_TECH_SYSTEM.books.map((s) => s.slug)).toEqual([
+      "google",
+      "apple",
+      "microsoft",
+      "amazon",
+      "meta",
+    ]);
   });
 
-  it("exposes clear ownership disclosures across all three solar systems", () => {
+  it("exposes clear ownership disclosures across all four solar systems", () => {
     expect(getBookBySlug("zomato")?.parentRelationship).toContain("Eternal Limited");
     expect(getBookBySlug("doordash")?.parentRelationship).toContain("NASDAQ: DASH");
     expect(getBookBySlug("doordash")?.parentRelationship).not.toContain("NASDAQ/NYSE");
@@ -56,11 +64,18 @@ describe("Orbitory three-system story atlas", () => {
     expect(getBookBySlug("openai")?.parentRelationship).toContain("OpenAI Group PBC");
     expect(getBookBySlug("anthropic")?.parentRelationship).toContain("NASDAQ: ANT");
     expect(getBookBySlug("google-deepmind")?.parentRelationship).toContain("Alphabet Inc.");
+    expect(getBookBySlug("google-deepmind")?.siblingBookSlug).toBe("google");
+    expect(getBookBySlug("google")?.siblingBookSlug).toBe("google-deepmind");
     expect(getBookBySlug("xai")?.parentRelationship).toContain("SpaceX");
     expect(getBookBySlug("mistral-ai")?.parentRelationship).toContain("Mistral AI SAS");
+    expect(getBookBySlug("google")?.parentRelationship).toContain("Alphabet Inc.");
+    expect(getBookBySlug("apple")?.parentRelationship).toContain("NASDAQ: AAPL");
+    expect(getBookBySlug("microsoft")?.parentRelationship).toContain("NASDAQ: MSFT");
+    expect(getBookBySlug("amazon")?.parentRelationship).toContain("NASDAQ: AMZN");
+    expect(getBookBySlug("meta")?.parentRelationship).toContain("NASDAQ: META");
   });
 
-  it("removes public 'book', 'books', 'Book I..V', and 'min read' phrasing from all fifteen stories", () => {
+  it("removes public 'book', 'books', 'Book I..V', and 'min read' phrasing from all twenty stories", () => {
     const publicStrings = [
       ...SYSTEMS.flatMap((sys) => [sys.editionLabel, sys.heroTitle, sys.heroSubtitle, sys.galaxyName, sys.galaxySummary]),
       ...BOOKS.flatMap((s) => [
@@ -84,7 +99,7 @@ describe("Orbitory three-system story atlas", () => {
     }
   });
 
-  it("includes verified local Wikimedia Commons photos and NASA poster fallbacks for all fifteen stories", () => {
+  it("includes verified local Wikimedia Commons photos and NASA poster fallbacks for all twenty stories", () => {
     for (const b of Object.values(NASA_BACKDROPS)) {
       const p = path.join(process.cwd(), "public", b.posterUrl.replace(/^\//, ""));
       expect(fs.existsSync(p), `Missing NASA poster: ${p}`).toBe(true);
@@ -116,9 +131,13 @@ describe("Orbitory three-system story atlas", () => {
     expect(getAdjacentBooks("openai").next?.slug).toBe("anthropic");
     expect(getAdjacentBooks("mistral-ai").next).toBeNull();
     expect(getAdjacentBooks("mistral-ai").prev?.slug).toBe("xai");
+    expect(getAdjacentBooks("google").prev).toBeNull();
+    expect(getAdjacentBooks("google").next?.slug).toBe("apple");
+    expect(getAdjacentBooks("meta").next).toBeNull();
+    expect(getAdjacentBooks("meta").prev?.slug).toBe("amazon");
   });
 
-  it("has valid unique source IDs and resolves every inline citation in all fifteen stories", () => {
+  it("has valid unique source IDs and resolves every inline citation in all twenty stories", () => {
     for (const story of BOOKS) {
       const ids = story.sources.map((s) => s.id);
       expect(new Set(ids).size, `${story.slug} has duplicate source IDs`).toBe(ids.length);
@@ -158,11 +177,11 @@ describe("Orbitory three-system story atlas", () => {
     }
   });
 
-  it("generates a valid PDF profile buffer with embedded photos for all fifteen stories", async () => {
+  it("generates a valid PDF profile buffer with embedded photos for all twenty stories", async () => {
     for (const story of BOOKS) {
       const buf = await renderBookPdf(story);
       expect(buf.length, `${story.slug} PDF too small`).toBeGreaterThan(50000);
       expect(buf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
     }
-  }, 45000);
+  }, 60000);
 });

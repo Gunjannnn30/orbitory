@@ -8,18 +8,22 @@ export const metadata: Metadata = {
     template: "%s · Orbitory",
   },
   description:
-    "An interactive atlas of deeply sourced company stories spanning two solar systems and ten complete profiles: Food Delivery & Local Commerce (Zomato, Swiggy, DoorDash, Uber Eats, Deliveroo) and Ride-Hailing & Urban Mobility (Uber, Lyft, Grab, DiDi, Bolt).",
+    "An interactive atlas of deeply sourced company stories spanning three solar systems and fifteen complete profiles across Food Delivery & Local Commerce, Ride-Hailing & Urban Mobility, and Frontier AI & Foundation Models.",
   applicationName: "Orbitory",
   keywords: [
     "business stories",
-    "company biographies",
+    "company profiles",
     "food delivery",
     "ride-hailing",
+    "artificial intelligence",
+    "openai",
+    "anthropic",
+    "deepmind",
+    "xai",
+    "mistral ai",
     "zomato",
     "swiggy",
     "doordash",
-    "uber eats",
-    "deliveroo",
     "uber",
     "lyft",
     "grab",
@@ -31,7 +35,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Orbitory — A Universe of Company Stories",
     description:
-      "Explore two solar systems and ten complete, source-linked company profiles across Food Delivery & Local Commerce and Ride-Hailing & Urban Mobility.",
+      "Explore three solar systems and fifteen complete, source-linked company profiles across Food Delivery, Ride-Hailing, and Frontier AI.",
     type: "website",
   },
 };

@@ -164,7 +164,7 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                       className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-white/5"
                     >
                       <Orbit className="h-3.5 w-3.5" aria-hidden />
-                      Explore Both Solar Systems
+                      Explore All {SYSTEMS.length} Solar Systems
                     </Link>
                   </div>
                 </div>

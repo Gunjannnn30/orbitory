@@ -30,7 +30,7 @@ const PlanetSystemScene = dynamic(
 
 const STAGES: Array<{ id: JourneyStage; step: string; label: string }> = [
   { id: "universe", step: "01", label: "Universe" },
-  { id: "galaxy", step: "02", label: "Two Systems" },
+  { id: "galaxy", step: "02", label: "Three Systems" },
   { id: "solar", step: "03", label: "Solar System" },
 ];
 
@@ -346,13 +346,13 @@ export function UniverseJourney() {
           className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-6 pt-20 pb-36 text-center"
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-amber-200/95">
-            01 / 03 &nbsp;·&nbsp; Two Solar Systems · Ten Stories
+            01 / 03 &nbsp;·&nbsp; Three Solar Systems · Fifteen Stories
           </p>
           <h1 className="font-display mt-5 max-w-4xl text-balance text-4xl font-semibold leading-[1.06] tracking-tight text-[#faf6ee] drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl">
             {FOOD_DELIVERY_SYSTEM.heroTitle}
           </h1>
           <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-slate-200/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.95)] sm:text-lg">
-            Source-linked field notes across Food Delivery and Ride-Hailing.
+            Source-linked field notes across Food Delivery, Ride-Hailing, and Frontier AI.
           </p>
           <div className="mt-10 flex flex-col items-center gap-4">
             <button
@@ -386,11 +386,11 @@ export function UniverseJourney() {
               02 / 03 &nbsp;·&nbsp; Choose a System
             </p>
             <h1 className="font-display mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-[#faf6ee] drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-5xl">
-              Two worlds of everyday platforms
+              Three worlds of defining companies
             </h1>
           </div>
 
-          <div className="mt-6 grid w-full max-w-5xl gap-4 md:grid-cols-2">
+          <div className="mt-6 grid w-full max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-3">
             {SYSTEMS.map((sys) => (
               <button
                 key={sys.id}

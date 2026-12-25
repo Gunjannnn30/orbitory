@@ -9,6 +9,11 @@ import { lyftBook } from "./lyft";
 import { grabBook } from "./grab";
 import { didiBook } from "./didi";
 import { boltBook } from "./bolt";
+import { openaiBook } from "./openai";
+import { anthropicBook } from "./anthropic";
+import { googleDeepmindBook } from "./google-deepmind";
+import { xaiBook } from "./xai";
+import { mistralAiBook } from "./mistral-ai";
 
 /**
  * Orbitory Multi-System Registry
@@ -16,7 +21,7 @@ import { boltBook } from "./bolt";
  * To add another company story to an existing solar system:
  *   1. Create `src/content/books/<slug>.ts` exporting a `CompanyBook`.
  *   2. Add it to the matching array below.
- * Both solar systems, reader routes, navigation menus, and PDF exports update automatically.
+ * All solar systems, reader routes, navigation menus, and PDF exports update automatically.
  */
 function tagSystem(books: CompanyBook[], systemId: string, systemName: string): CompanyBook[] {
   return books.map((book) => ({
@@ -41,7 +46,7 @@ export const FOOD_DELIVERY_SYSTEM: SolarSystemEdition = {
   accentClass: "text-amber-200",
   heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning two solar systems and ten complete company profiles.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning three solar systems and fifteen complete company profiles.",
   books: tagSystem(
     [zomatoBook, swiggyBook, doordashBook, uberEatsBook, deliverooBook],
     "food-delivery-local-commerce",
@@ -64,7 +69,7 @@ export const MOBILITY_SYSTEM: SolarSystemEdition = {
   accentClass: "text-sky-300",
   heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning two solar systems and ten complete company profiles.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning three solar systems and fifteen complete company profiles.",
   books: tagSystem(
     [uberBook, lyftBook, grabBook, didiBook, boltBook],
     "ride-hailing-urban-mobility",
@@ -72,9 +77,33 @@ export const MOBILITY_SYSTEM: SolarSystemEdition = {
   ),
 };
 
+export const AI_SYSTEM: SolarSystemEdition = {
+  id: "frontier-ai-foundation-models",
+  shortLabel: "Frontier AI",
+  editionLabel: "System III · Five Company Stories",
+  galaxyName: "Frontier AI & Foundation Models",
+  galaxySummary:
+    "How foundation-model labs turned giant GPU/TPU clusters and alignment research into global consumer assistants, coding agents, sovereign enterprise APIs, and historic restructurings.",
+  systemName: "Frontier AI & Foundation Models",
+  systemSummary:
+    "The nonprofit-turned-PBC behind ChatGPT (OpenAI), newly public safety-first leader behind Claude (Anthropic), Alphabet's Nobel-winning lab behind Gemini (Google DeepMind), SpaceX-acquired creator of Grok (xAI), and Paris's open-weight champion (Mistral AI).",
+  starColor: "#a78bfa",
+  starCoreColor: "#ede9fe",
+  accentClass: "text-violet-300",
+  heroTitle: "A universe of company stories.",
+  heroSubtitle:
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning three solar systems and fifteen complete company profiles.",
+  books: tagSystem(
+    [openaiBook, anthropicBook, googleDeepmindBook, xaiBook, mistralAiBook],
+    "frontier-ai-foundation-models",
+    "Frontier AI & Foundation Models",
+  ),
+};
+
 export const SYSTEMS: SolarSystemEdition[] = [
   FOOD_DELIVERY_SYSTEM,
   MOBILITY_SYSTEM,
+  AI_SYSTEM,
 ];
 
 /** Default system alias kept for backwards compatibility */

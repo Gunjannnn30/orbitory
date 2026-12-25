@@ -173,7 +173,7 @@ export interface CompanyBook {
     title: string;
     caption: string;
     nodes: Array<{
-      role: "Customer" | "Platform" | "Merchant" | "Courier";
+      role: string;
       summary: string;
       steps: string[];
     }>;
@@ -204,7 +204,7 @@ export interface CompanyBook {
     heading: string;
     note: string;
     items: Array<{
-      role: "Customer" | "Courier / Rider" | "Merchant / Restaurant";
+      role: string;
       dateContext: string;
       summary: string;
       citeIds: string[];

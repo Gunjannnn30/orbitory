@@ -57,8 +57,8 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       doc.on("error", reject);
 
       const accent = book.visual.color;
-      // Use a higher-contrast ink on white interior pages for pale planet colors (e.g., Uber's silver)
-      const interiorAccent = book.slug === "uber" ? "#1e293b" : accent;
+      // Use a higher-contrast ink on white interior pages for pale planet colors (e.g., Uber's silver, OpenAI's chalk)
+      const interiorAccent = book.slug === "uber" || book.slug === "openai" ? "#1e293b" : accent;
       const sourceIndex = new Map<string, number>();
       book.sources.forEach((s, i) => sourceIndex.set(s.id, i + 1));
 

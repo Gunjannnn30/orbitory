@@ -13,7 +13,7 @@
 
 ---
 
-## Two Solar Systems · Ten Complete Stories
+## Three Solar Systems · Fifteen Complete Stories
 
 ### System I — Food Delivery & Local Commerce
 
@@ -35,6 +35,16 @@
 | **Story 04** | **DiDi** | Trading OTC (**DiDi Global Inc.**, `OTC: DIDIY`; delisted NYSE June 2022; VIE structure) | [`/stories/didi`](https://orbitory-omega.vercel.app/stories/didi) | `/api/stories/didi/pdf` |
 | **Story 05** | **Bolt** | Private company (**Bolt Technology OÜ**, Tallinn, Estonia); first full-year net profit in FY25 | [`/stories/bolt`](https://orbitory-omega.vercel.app/stories/bolt) | `/api/stories/bolt/pdf` |
 
+### System III — Frontier AI & Foundation Models
+
+| Story | Company | Status & Ownership | Route | Download PDF |
+| :--- | :--- | :--- | :--- | :--- |
+| **Story 01** | **OpenAI** | **OpenAI Foundation** (nonprofit) → **OpenAI Group PBC** (restructured Oct 28, 2025; Microsoft ~24–27% stake through 2032) | [`/stories/openai`](https://orbitory-omega.vercel.app/stories/openai) | `/api/stories/openai/pdf` |
+| **Story 02** | **Anthropic** | Public PBC (**Anthropic, PBC**, `NASDAQ: ANT`; listed Nov 19, 2026) | [`/stories/anthropic`](https://orbitory-omega.vercel.app/stories/anthropic) | `/api/stories/anthropic/pdf` |
+| **Story 03** | **Google DeepMind** | Core AI unit inside **Alphabet Inc.** (`NASDAQ: GOOGL`); 2024 Nobel Prize in Chemistry (AlphaFold) | [`/stories/google-deepmind`](https://orbitory-omega.vercel.app/stories/google-deepmind) | `/api/stories/google-deepmind/pdf` |
+| **Story 04** | **xAI** | Independent origin history preserved; **acquired by SpaceX on Feb 2, 2026** ($250B all-stock) | [`/stories/xai`](https://orbitory-omega.vercel.app/stories/xai) | `/api/stories/xai/pdf` |
+| **Story 05** | **Mistral AI** | Private (**Mistral AI SAS**, Paris); Series C (ASML, €11.7B) & Series D (Samsung/EQT, >€21B Sept 2026) | [`/stories/mistral-ai`](https://orbitory-omega.vercel.app/stories/mistral-ai) | `/api/stories/mistral-ai/pdf` |
+
 ---
 
 ## Visual Experience & Official NASA Media
@@ -42,7 +52,7 @@
 Orbitory combines moving official NASA scientific visualizations with interactive 3D orbiting worlds across three calm steps (`1/3` → `2/3` → `3/3`):
 
 1. **01 / 03 · Universe (`/`)** — Sparse cinematic opening over **NASA SVS #14950** (*Flying Through Galaxies*, Nancy Grace Roman Space Telescope artist's concept visualization; public domain) with a single **Enter Orbit** button and quiet **Skip to overview** link.
-2. **02 / 03 · Two Systems (`/?stage=galaxy`)** — Side-by-side chooser for **Food Delivery & Local Commerce** (amber star) and **Ride-Hailing & Urban Mobility** (sky-blue star).
+2. **02 / 03 · Three Systems (`/?stage=galaxy`)** — Side-by-side chooser for **Food Delivery & Local Commerce** (amber star), **Ride-Hailing & Urban Mobility** (sky-blue star), and **Frontier AI & Foundation Models** (violet star).
 3. **03 / 03 · Solar System (`/?stage=solar&system=<id>`)** — Five interactive 3D orbiting planets layered transparently over **NASA SVS #4851** (*Deep Star Maps 2020*, Hipparcos/Tycho-2 star-catalog visualization by Ernie Wright; public domain), with a live switcher between the two systems and a **2D / 3D view** toggle.
 4. **Accessibility & Controls** — Pause/Play motion toggle, automatic `prefers-reduced-motion` static poster fallback, mobile (`<768px`) / `saveData` poster default with opt-in play, keyboard arrows / `Enter` / `Space` / `Escape` focus restoration, touch swipe, and strong adaptive dark scrims.
 
@@ -57,7 +67,7 @@ Orbitory combines moving official NASA scientific visualizations with interactiv
 
 Every story page and its generated PDF dossier include **locally bundled, rights-cleared photographs** downloaded from **Wikimedia Commons** (`CC0`, `CC BY 2.0/3.0/4.0`, or `CC BY-SA 2.0/4.0`), tracked in [src/content/media.ts](src/content/media.ts) with exact creator, license link, date, and source URL.
 
-- **Founders / leadership verified on Commons:** Tony Xu & Andy Fang (DoorDash), Will Shu (Deliveroo), Travis Kalanick & Dara Khosrowshahi (Uber), Logan Green (Lyft), Anthony Tan (Grab), Markus Villig (Bolt).
+- **Founders / leadership verified on Commons:** Tony Xu & Andy Fang (DoorDash), Will Shu (Deliveroo), Travis Kalanick & Dara Khosrowshahi (Uber), Logan Green (Lyft), Anthony Tan (Grab), Markus Villig (Bolt), Sam Altman (OpenAI), Dario Amodei (Anthropic), Demis Hassabis (Google DeepMind), Elon Musk (xAI), and Arthur Mensch (Mistral AI).
 - **Where no openly licensed founder portrait exists on Commons** (Deepinder Goyal, Pankaj Chaddah, Sriharsha Majety, Cheng Wei), Orbitory explicitly notes that limitation rather than hotlinking unclear-rights images, and features verified HQ, street delivery, and EV fleet photographs instead.
 
 ---
@@ -83,9 +93,9 @@ npm run dev
 | Command | Purpose |
 | :--- | :--- |
 | `npm run dev` | Start development server (`tsx server.ts`). |
-| `npm run build` | Generate Prisma client and build Next.js production bundle (`35` static pages). |
+| `npm run build` | Generate Prisma client and build Next.js production bundle (`40` static pages). |
 | `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`). |
-| `npm test` | Run Vitest suites (validates both systems, 10 stories, zero `book`/`min read` leaks, all local media files, citations, and 10 PDF dossiers). |
+| `npm test` | Run Vitest suites (validates all 3 systems, 15 stories, zero `book`/`min read` leaks, all local media files, citations, and 15 PDF dossiers). |
 | `npm run lint` | Run ESLint. |
 
 ### Environment Variables

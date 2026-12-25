@@ -234,27 +234,27 @@ export function UniverseJourney() {
         <section
           id="galaxy"
           aria-label="Choose a solar system"
-          className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-5 pt-20 pb-28 sm:px-8"
+          className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-5 pt-20 pb-28 sm:px-8 sm:pt-18 sm:pb-24"
         >
           <div className="text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-300">
               Orbitory Galaxy · Choose a System
             </p>
-            <h1 className="font-display mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-tight text-[#faf6ee] sm:text-5xl">
+            <h1 className="font-display mt-2 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-[#faf6ee] sm:text-5xl">
               Two worlds of everyday platforms
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
               Pick a solar system below to enter its orbit and explore five deeply sourced company books.
             </p>
           </div>
 
-          <div className="mt-8 grid w-full max-w-5xl gap-5 md:grid-cols-2">
+          <div className="mt-6 grid w-full max-w-5xl gap-4 md:grid-cols-2">
             {SYSTEMS.map((sys) => (
               <button
                 key={sys.id}
                 type="button"
                 onClick={() => enterSystem(sys.id)}
-                className="group flex flex-col justify-between rounded-3xl border border-white/15 bg-[#070a14]/78 p-6 text-left backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-[#0c1120]/88 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:p-7"
+                className="group flex flex-col justify-between rounded-3xl border border-white/15 bg-[#070a14]/78 p-5 text-left backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-[#0c1120]/88 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:p-6"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -270,17 +270,17 @@ export function UniverseJourney() {
                       aria-hidden
                     />
                   </div>
-                  <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight text-[#faf6ee] sm:text-3xl">
+                  <h2 className="font-display mt-2.5 text-2xl font-semibold tracking-tight text-[#faf6ee] sm:text-[1.75rem]">
                     {sys.galaxyName}
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
                     {sys.galaxySummary}
                   </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-1.5">
                     {sys.books.map((b) => (
                       <span
                         key={b.slug}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-slate-200"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[11px] text-slate-200"
                       >
                         <span
                           className="h-2 w-2 rounded-full"
@@ -292,7 +292,7 @@ export function UniverseJourney() {
                     ))}
                   </div>
                 </div>
-                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-amber-200">
+                <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3.5 text-xs font-semibold text-amber-200">
                   <span>Enter {sys.shortLabel} System</span>
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
                 </div>
@@ -300,11 +300,11 @@ export function UniverseJourney() {
             ))}
           </div>
 
-          <div className="mt-7">
+          <div className="mt-5">
             <button
               type="button"
               onClick={() => setStage("universe")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
               Back to Universe

@@ -4,7 +4,13 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, BookOpen, ChevronLeft, Compass, Layers, Sparkles, X } from "lucide-react";
-import { EDITION_ONE, getBookBySlug } from "@/content/books";
+import {
+  FOOD_DELIVERY_SYSTEM,
+  SYSTEMS,
+  getBookBySlug,
+  getSystemById,
+  getSystemForBook,
+} from "@/content/books";
 import type { JourneyStage } from "./planet-system-scene";
 
 const PlanetSystemScene = dynamic(
@@ -14,17 +20,19 @@ const PlanetSystemScene = dynamic(
 
 const STAGES: Array<{ id: JourneyStage; label: string }> = [
   { id: "universe", label: "Universe" },
-  { id: "galaxy", label: "Galaxy" },
+  { id: "galaxy", label: "Two Systems" },
   { id: "solar", label: "Solar System" },
 ];
 
 export function UniverseJourney() {
   const [stage, setStage] = useState<JourneyStage>("universe");
+  const [activeSystemId, setActiveSystemId] = useState<string>(FOOD_DELIVERY_SYSTEM.id);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [webglReady, setWebglReady] = useState(true);
   const [mode, setMode] = useState<"3d" | "2d">("3d");
 
+  const activeSystem = getSystemById(activeSystemId);
   const selectedBook = selectedSlug ? getBookBySlug(selectedSlug) ?? null : null;
 
   // Respect prefers-reduced-motion and WebGL capability gracefully.
@@ -46,14 +54,21 @@ export function UniverseJourney() {
       setMode("2d");
     }
 
-    // Restore deep link from URL query params (e.g. /?stage=solar&planet=zomato)
+    // Restore deep link from URL query params (e.g. /?stage=solar&system=ride-hailing-urban-mobility&planet=uber)
     const params = new URLSearchParams(window.location.search);
     const pStage = params.get("stage");
+    const pSystem = params.get("system");
     const pPlanet = params.get("planet");
+
+    if (pSystem && SYSTEMS.some((s) => s.id === pSystem)) {
+      setActiveSystemId(pSystem);
+    }
     if (pStage === "galaxy" || pStage === "solar" || pStage === "universe") {
       setStage(pStage);
     }
     if (pPlanet && getBookBySlug(pPlanet)) {
+      const bookSys = getSystemForBook(pPlanet);
+      if (bookSys) setActiveSystemId(bookSys.id);
       setStage("solar");
       setSelectedSlug(pPlanet);
     }
@@ -66,13 +81,16 @@ export function UniverseJourney() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams();
     if (stage !== "universe") params.set("stage", stage);
+    if (stage === "solar" || selectedSlug) {
+      params.set("system", activeSystemId);
+    }
     if (selectedSlug) params.set("planet", selectedSlug);
     const qs = params.toString();
     const target = qs ? `/?${qs}` : "/";
     if (`${window.location.pathname}${window.location.search}` !== target) {
       window.history.replaceState(null, "", target);
     }
-  }, [stage, selectedSlug]);
+  }, [stage, activeSystemId, selectedSlug]);
 
   // Escape closes focused planet preview and returns smoothly to the solar system.
   useEffect(() => {
@@ -90,7 +108,15 @@ export function UniverseJourney() {
     else if (stage === "galaxy") setStage("solar");
   }, [stage]);
 
+  const enterSystem = useCallback((systemId: string) => {
+    setActiveSystemId(systemId);
+    setSelectedSlug(null);
+    setStage("solar");
+  }, []);
+
   const selectPlanet = useCallback((slug: string) => {
+    const bookSys = getSystemForBook(slug);
+    if (bookSys) setActiveSystemId(bookSys.id);
     setStage("solar");
     setSelectedSlug(slug);
   }, []);
@@ -129,10 +155,12 @@ export function UniverseJourney() {
           aria-hidden="true"
         >
           <PlanetSystemScene
-            books={EDITION_ONE.books}
+            books={activeSystem.books}
             stage={stage}
             selectedSlug={selectedSlug}
             reducedMotion={reducedMotion}
+            starColor={activeSystem.starColor}
+            starCoreColor={activeSystem.starCoreColor}
             onSelectBook={selectPlanet}
           />
         </div>
@@ -142,7 +170,13 @@ export function UniverseJourney() {
       {(mode === "2d" || reducedMotion || !webglReady) && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(245,158,11,0.18),transparent_42%),radial-gradient(ellipse_at_25%_75%,rgba(20,184,166,0.14),transparent_45%),radial-gradient(ellipse_at_80%_20%,rgba(99,102,241,0.14),transparent_45%),#05060b]"
+          className="fixed inset-0 z-0 transition-all duration-700"
+          style={{
+            background:
+              activeSystem.id === "ride-hailing-urban-mobility"
+                ? "radial-gradient(ellipse at 50% 38%, rgba(56,189,248,0.18), transparent 44%), radial-gradient(ellipse at 25% 75%, rgba(0,177,79,0.13), transparent 45%), radial-gradient(ellipse at 80% 20%, rgba(255,0,191,0.10), transparent 45%), #05060b"
+                : "radial-gradient(ellipse at 50% 38%, rgba(245,158,11,0.18), transparent 42%), radial-gradient(ellipse at 25% 75%, rgba(20,184,166,0.14), transparent 45%), radial-gradient(ellipse at 80% 20%, rgba(99,102,241,0.14), transparent 45%), #05060b",
+          }}
         />
       )}
 
@@ -162,13 +196,13 @@ export function UniverseJourney() {
           <div className="mx-auto max-w-4xl rounded-[2rem] bg-[radial-gradient(ellipse_at_center,rgba(5,6,11,0.78)_0%,rgba(5,6,11,0.45)_60%,transparent_88%)] px-4 py-8 sm:px-10 sm:py-10">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-100/10 px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-amber-200 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {EDITION_ONE.editionLabel}
+              Two Solar Systems · Ten Complete Books
             </p>
             <h1 className="font-display mx-auto max-w-4xl text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-[#faf6ee] drop-shadow-[0_4px_28px_rgba(0,0,0,0.9)] sm:text-6xl md:text-7xl">
-              {EDITION_ONE.heroTitle}
+              {FOOD_DELIVERY_SYSTEM.heroTitle}
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-slate-100 drop-shadow-[0_2px_18px_rgba(0,0,0,0.95)] sm:text-lg">
-              {EDITION_ONE.heroSubtitle}
+              {FOOD_DELIVERY_SYSTEM.heroSubtitle}
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <button
@@ -181,52 +215,96 @@ export function UniverseJourney() {
               </button>
               <button
                 type="button"
-                onClick={() => setStage("solar")}
+                onClick={() => setStage("galaxy")}
                 className="inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-white/25 bg-[#070a14]/70 px-6 py-3.5 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-white/45 hover:bg-white/15"
               >
-                Jump to the 5 books
+                Choose a solar system
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </button>
             </div>
             <p className="mt-10 text-[11px] uppercase tracking-[0.2em] text-slate-400">
-              Scroll or press Begin to enter the galaxy
+              Scroll or press Begin to choose a galaxy
             </p>
           </div>
         </section>
       )}
 
-      {/* STAGE 2: GALAXY — FOOD DELIVERY & LOCAL COMMERCE */}
+      {/* STAGE 2: TWO DISTINCT SOLAR SYSTEMS */}
       {stage === "galaxy" && (
         <section
           id="galaxy"
-          aria-label="Food Delivery and Local Commerce galaxy"
-          className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-6 pt-20 pb-28 text-center"
+          aria-label="Choose a solar system"
+          className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-5 pt-20 pb-28 sm:px-8"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-300">
-            Galaxy 01 · First Edition Niche
-          </p>
-          <h1 className="font-display mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-tight text-[#faf6ee] sm:text-6xl">
-            {EDITION_ONE.galaxyName}
-          </h1>
-          <p className="mt-5 max-w-2xl rounded-2xl border border-white/10 bg-[#070a14]/70 p-5 text-pretty text-base leading-relaxed text-slate-200 backdrop-blur-xl sm:text-lg">
-            {EDITION_ONE.galaxySummary}
-          </p>
-          <p className="mt-4 max-w-xl text-sm text-slate-400">
-            In plain terms, these are <strong className="text-slate-200">three-sided marketplaces</strong>: every order coordinates a hungry customer, a local restaurant or dark store, and a courier racing the clock.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setStage("solar")}
-              className="inline-flex items-center gap-2 rounded-full bg-amber-200 px-6 py-3 text-sm font-semibold text-[#111318] transition hover:bg-amber-100"
-            >
-              Enter the Solar System
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </button>
+          <div className="text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-300">
+              Orbitory Galaxy · Choose a System
+            </p>
+            <h1 className="font-display mt-3 max-w-3xl text-balance text-4xl font-semibold tracking-tight text-[#faf6ee] sm:text-5xl">
+              Two worlds of everyday platforms
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              Pick a solar system below to enter its orbit and explore five deeply sourced company books.
+            </p>
+          </div>
+
+          <div className="mt-8 grid w-full max-w-5xl gap-5 md:grid-cols-2">
+            {SYSTEMS.map((sys) => (
+              <button
+                key={sys.id}
+                type="button"
+                onClick={() => enterSystem(sys.id)}
+                className="group flex flex-col justify-between rounded-3xl border border-white/15 bg-[#070a14]/78 p-6 text-left backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-[#0c1120]/88 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:p-7"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${sys.accentClass}`}>
+                      {sys.editionLabel}
+                    </span>
+                    <span
+                      className="h-4 w-4 rounded-full ring-4 ring-white/10 transition group-hover:scale-110"
+                      style={{
+                        backgroundColor: sys.starCoreColor,
+                        boxShadow: `0 0 24px ${sys.starColor}`,
+                      }}
+                      aria-hidden
+                    />
+                  </div>
+                  <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight text-[#faf6ee] sm:text-3xl">
+                    {sys.galaxyName}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                    {sys.galaxySummary}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {sys.books.map((b) => (
+                      <span
+                        key={b.slug}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] text-slate-200"
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: b.visual.color }}
+                          aria-hidden
+                        />
+                        {b.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs font-semibold text-amber-200">
+                  <span>Enter {sys.shortLabel} System</span>
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-7">
             <button
               type="button"
               onClick={() => setStage("universe")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm text-slate-200 backdrop-blur-md transition hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
               Back to Universe
@@ -239,23 +317,54 @@ export function UniverseJourney() {
       {stage === "solar" && (
         <section
           id="solar-system"
-          aria-label="The five company books"
+          aria-label={`${activeSystem.systemName} company books`}
           className="relative z-20 flex min-h-dvh flex-col justify-between px-5 pt-20 pb-32 sm:px-8 sm:pb-28"
         >
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-xl rounded-2xl border border-white/10 bg-[#070a14]/70 p-4 backdrop-blur-xl sm:p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200">
-                {EDITION_ONE.systemName}
+              <p className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${activeSystem.accentClass}`}>
+                {activeSystem.editionLabel} · {activeSystem.systemName}
               </p>
               <h1 className="font-display mt-1 text-2xl font-semibold tracking-tight text-[#faf6ee] sm:text-3xl">
                 Choose a planet to read its book
               </h1>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                Five complete biographies: click or tap any planet below (or directly in the 3D scene) to preview its ownership, story, and full book.
+                Click or tap any planet below (or directly in the 3D scene) to preview its ownership, story, and full book.
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-end">
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-end">
+              {/* System Switcher */}
+              <div
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#070a14]/75 p-1 backdrop-blur-md"
+                role="group"
+                aria-label="Switch solar system"
+              >
+                {SYSTEMS.map((sys) => {
+                  const isActive = sys.id === activeSystem.id;
+                  return (
+                    <button
+                      key={sys.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => enterSystem(sys.id)}
+                      className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                        isActive
+                          ? "bg-amber-200 text-[#111318]"
+                          : "text-slate-300 hover:text-white"
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: sys.starColor }}
+                        aria-hidden
+                      />
+                      {sys.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
@@ -265,7 +374,7 @@ export function UniverseJourney() {
                 className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#070a14]/75 px-3.5 py-2 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-                Galaxy
+                Both Systems
               </button>
               {webglReady && !reducedMotion && (
                 <button
@@ -283,10 +392,10 @@ export function UniverseJourney() {
           {/* Interactive Labeled Planet Selector Cards (always accessible on keyboard, touch, mobile, 2D & 3D!) */}
           <div className="mx-auto mt-auto w-full max-w-6xl pt-6">
             <div
-              aria-label="Five orbiting company books"
+              aria-label={`Five orbiting books in ${activeSystem.systemName}`}
               className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5"
             >
-              {EDITION_ONE.books.map((book) => {
+              {activeSystem.books.map((book) => {
                 const isSelected = selectedSlug === book.slug;
                 return (
                   <button

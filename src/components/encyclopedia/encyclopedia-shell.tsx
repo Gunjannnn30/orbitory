@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, Orbit, X } from "lucide-react";
-import { BOOKS, EDITION_ONE } from "@/content/books";
+import { BOOKS, SYSTEMS } from "@/content/books";
 
 export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,7 +46,7 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link
             href="/"
-            className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/70 rounded-lg"
+            className="group flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/70"
             aria-label="Orbitory home"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-200/30 bg-amber-100/10 text-amber-200 transition group-hover:border-amber-200/60 group-hover:bg-amber-100/15">
@@ -64,16 +64,16 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-3 sm:gap-5">
             <span className="hidden text-[11px] uppercase tracking-[0.18em] text-slate-400 md:inline">
-              {EDITION_ONE.galaxyName}
+              {SYSTEMS.length} Solar Systems · {BOOKS.length} Books
             </span>
 
             {!isHome && (
               <Link
-                href="/?stage=solar"
+                href="/?stage=galaxy"
                 className="hidden whitespace-nowrap items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/30 hover:bg-white/10 sm:inline-flex"
               >
                 <Orbit className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                <span>Solar System</span>
+                <span>Solar Systems</span>
               </Link>
             )}
 
@@ -90,7 +90,7 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                 ) : (
                   <BookOpen className="h-3.5 w-3.5" aria-hidden />
                 )}
-                <span>Five Books</span>
+                <span>{BOOKS.length} Books</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${menuOpen ? "rotate-180" : ""}`}
                   aria-hidden
@@ -100,58 +100,71 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
               {menuOpen && (
                 <div
                   role="menu"
-                  aria-label="Edition One company books"
-                  className="absolute right-0 mt-2.5 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/15 bg-[#0b0e18]/95 p-2 shadow-2xl backdrop-blur-2xl"
+                  aria-label="Orbitory solar systems and company books"
+                  className="absolute right-0 mt-2.5 max-h-[78dvh] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/15 bg-[#0b0e18]/95 p-2 shadow-2xl backdrop-blur-2xl"
                 >
-                  <p className="px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    Edition One · {EDITION_ONE.galaxyName}
-                  </p>
-                  <ul className="space-y-0.5">
-                    {BOOKS.map((book) => {
-                      const active = pathname === `/books/${book.slug}`;
-                      return (
-                        <li key={book.slug} role="none">
-                          <Link
-                            role="menuitem"
-                            href={`/books/${book.slug}`}
-                            onClick={() => setMenuOpen(false)}
-                            className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition ${
-                              active
-                                ? "bg-amber-200/15 text-amber-100"
-                                : "text-slate-200 hover:bg-white/5"
-                            }`}
-                          >
-                            <span
-                              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/15"
-                              style={{ backgroundColor: book.visual.color }}
-                              aria-hidden
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="flex items-baseline justify-between gap-2">
-                                <span className="font-display text-sm font-semibold">
-                                  {book.name}
+                  {SYSTEMS.map((system, sIdx) => (
+                    <div
+                      key={system.id}
+                      className={sIdx > 0 ? "mt-2 border-t border-white/10 pt-2" : ""}
+                    >
+                      <div className="flex items-center justify-between px-3 py-1.5">
+                        <Link
+                          href={`/?stage=solar&system=${system.id}`}
+                          onClick={() => setMenuOpen(false)}
+                          className={`text-[10px] font-semibold uppercase tracking-[0.16em] hover:underline ${system.accentClass}`}
+                        >
+                          {system.galaxyName}
+                        </Link>
+                      </div>
+                      <ul className="space-y-0.5">
+                        {system.books.map((book) => {
+                          const active = pathname === `/books/${book.slug}`;
+                          return (
+                            <li key={book.slug} role="none">
+                              <Link
+                                role="menuitem"
+                                href={`/books/${book.slug}`}
+                                onClick={() => setMenuOpen(false)}
+                                className={`flex items-start gap-3 rounded-xl px-3 py-2 transition ${
+                                  active
+                                    ? "bg-amber-200/15 text-amber-100"
+                                    : "text-slate-200 hover:bg-white/5"
+                                }`}
+                              >
+                                <span
+                                  className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/15"
+                                  style={{ backgroundColor: book.visual.color }}
+                                  aria-hidden
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-baseline justify-between gap-2">
+                                    <span className="font-display text-sm font-semibold">
+                                      {book.name}
+                                    </span>
+                                    <span className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
+                                      {book.editionNumber}
+                                    </span>
+                                  </span>
+                                  <span className="mt-0.5 block truncate text-[11px] text-slate-400">
+                                    {book.visual.parentNote ?? `${book.visual.regionLabel} · ${book.visual.foundingYear}`}
+                                  </span>
                                 </span>
-                                <span className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
-                                  {book.editionNumber}
-                                </span>
-                              </span>
-                              <span className="mt-0.5 block truncate text-[11px] text-slate-400">
-                                {book.visual.parentNote ?? `${book.visual.regionLabel} · ${book.visual.foundingYear}`}
-                              </span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
                   <div className="mt-2 border-t border-white/10 pt-2">
                     <Link
-                      href="/?stage=solar"
+                      href="/?stage=galaxy"
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-white/5"
                     >
                       <Orbit className="h-3.5 w-3.5" aria-hidden />
-                      Explore the Solar System Map
+                      Compare Both Solar Systems
                     </Link>
                   </div>
                 </div>

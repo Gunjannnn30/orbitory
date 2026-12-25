@@ -54,6 +54,8 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       doc.on("error", reject);
 
       const accent = book.visual.color;
+      // Use a higher-contrast ink on white interior pages for pale planet colors (e.g., Uber's silver)
+      const interiorAccent = book.slug === "uber" ? "#1e293b" : accent;
       const sourceIndex = new Map<string, number>();
       book.sources.forEach((s, i) => sourceIndex.set(s.id, i + 1));
 
@@ -88,7 +90,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       doc.fillColor("#fde68a").font("Helvetica-Bold").fontSize(10).text("ORBITORY  |  BUSINESS STORY ENCYCLOPEDIA", MARGIN, 78, {
         characterSpacing: 1.5,
       });
-      doc.fillColor("#94a3b8").font("Helvetica").fontSize(10).text(pdfSafe(`Edition One  |  Food Delivery & Local Commerce  |  ${book.editionNumber}`), MARGIN, 98);
+      doc.fillColor("#94a3b8").font("Helvetica").fontSize(10).text(pdfSafe(`${book.systemName ?? "Food Delivery & Local Commerce"}  |  ${book.editionNumber}`), MARGIN, 98);
 
       doc.fillColor("#faf6ee").font("Times-Bold").fontSize(54).text(pdfSafe(book.name), MARGIN, 290, {
         width: CONTENT_W,
@@ -137,7 +139,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       // -------------------- TABLE OF CONTENTS --------------------
       doc.addPage();
       doc.fillColor("#0f172a").font("Times-Bold").fontSize(26).text("Contents", MARGIN, MARGIN + 10);
-      doc.strokeColor(accent).lineWidth(2).moveTo(MARGIN, doc.y + 6).lineTo(MARGIN + 56, doc.y + 6).stroke();
+      doc.strokeColor(interiorAccent).lineWidth(2).moveTo(MARGIN, doc.y + 6).lineTo(MARGIN + 56, doc.y + 6).stroke();
       doc.moveDown(1.4);
 
       const tocEntries = [
@@ -157,7 +159,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
 
       tocEntries.forEach(([num, section, sub]) => {
         const rowY = doc.y;
-        doc.fillColor(accent).font("Helvetica-Bold").fontSize(9.5).text(num!, MARGIN, rowY, { width: 24, lineBreak: false });
+        doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(9.5).text(num!, MARGIN, rowY, { width: 24, lineBreak: false });
         doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(10.5).text(pdfSafe(section!), MARGIN + 28, rowY, { width: CONTENT_W - 28 });
         doc.fillColor("#64748b").font("Helvetica").fontSize(8.8).text(pdfSafe(sub!), MARGIN + 28, doc.y + 1, { width: CONTENT_W - 28 });
         doc.y += 12;
@@ -180,7 +182,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       // -------------------- CHAPTER HELPER --------------------
       const writeChapter = (ch: BookChapter) => {
         doc.addPage();
-        doc.fillColor(accent).font("Helvetica-Bold").fontSize(8.5).text(pdfSafe(`CHAPTER ${ch.number}  |  ${ch.eyebrow.toUpperCase()}`), MARGIN, MARGIN, {
+        doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(8.5).text(pdfSafe(`CHAPTER ${ch.number}  |  ${ch.eyebrow.toUpperCase()}`), MARGIN, MARGIN, {
           characterSpacing: 1,
         });
         doc.fillColor("#0f172a").font("Times-Bold").fontSize(22).text(pdfSafe(ch.title), MARGIN, doc.y + 6, { width: CONTENT_W });
@@ -217,7 +219,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       book.timeline.forEach((t) => {
         ensureSpace(58);
         const lineY = doc.y + 5;
-        doc.circle(MARGIN + 5, lineY, 3.5).fill(accent);
+        doc.circle(MARGIN + 5, lineY, 3.5).fill(interiorAccent);
         doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(9.5).text(pdfSafe(`${t.date}  |  ${t.title}`), MARGIN + 18, doc.y, {
           width: CONTENT_W - 18,
         });
@@ -246,7 +248,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         const x = MARGIN + idx * (cardW + 6);
         const y = flowY + 16;
         doc.roundedRect(x, y, cardW, flowCardH, 6).fill("#f8fafc").strokeColor("#cbd5e1").lineWidth(0.7).stroke();
-        doc.fillColor(idx === 1 ? accent : "#0f172a").font("Helvetica-Bold").fontSize(8.2).text(node.role.toUpperCase(), x + 8, y + 8, { width: cardW - 16 });
+        doc.fillColor(idx === 1 ? interiorAccent : "#0f172a").font("Helvetica-Bold").fontSize(8.2).text(node.role.toUpperCase(), x + 8, y + 8, { width: cardW - 16 });
         doc.fillColor("#334155").font("Helvetica").fontSize(7.4);
         const hSum = doc.heightOfString(pdfSafe(node.summary), { width: cardW - 16, lineGap: 1.4 });
         doc.text(pdfSafe(node.summary), x + 8, y + 22, { width: cardW - 16, lineGap: 1.4 });
@@ -282,7 +284,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         ensureSpace(boxH + 10);
         const by = doc.y;
         doc.roundedRect(MARGIN, by, CONTENT_W, boxH, 6).fill("#f8fafc").strokeColor("#e2e8f0").lineWidth(0.7).stroke();
-        doc.fillColor(accent).font("Helvetica-Bold").fontSize(7.5).text(pdfSafe(`${bet.when}  |  ${bet.analysisLabel.toUpperCase()}`), MARGIN + 12, by + 9, { width: CONTENT_W - 24 });
+        doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(7.5).text(pdfSafe(`${bet.when}  |  ${bet.analysisLabel.toUpperCase()}`), MARGIN + 12, by + 9, { width: CONTENT_W - 24 });
         doc.fillColor("#0f172a").font("Times-Bold").fontSize(12.5).text(pdfSafe(bet.title), MARGIN + 12, by + 20, { width: CONTENT_W - 24 });
         doc.fillColor("#1e293b").font("Helvetica").fontSize(8.2).text(bodyText, MARGIN + 12, by + 39, { width: CONTENT_W - 24, lineGap: 2 });
         doc.y = by + boxH + 10;
@@ -291,7 +293,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       // -------------------- CHAPTER 07 VECTOR GROWTH CHART --------------------
       doc.addPage();
       const gs = book.growthSeries;
-      doc.fillColor(accent).font("Helvetica-Bold").fontSize(8.5).text("CHAPTER 07  |  DISCLOSED PUBLIC GROWTH RECORD", MARGIN, MARGIN, { characterSpacing: 1 });
+      doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(8.5).text("CHAPTER 07  |  DISCLOSED PUBLIC GROWTH RECORD", MARGIN, MARGIN, { characterSpacing: 1 });
       doc.fillColor("#0f172a").font("Times-Bold").fontSize(21).text(pdfSafe(gs.title), MARGIN, doc.y + 6, { width: CONTENT_W });
       doc.fillColor("#64748b").font("Helvetica").fontSize(9.5).text(pdfSafe(gs.subtitle), MARGIN, doc.y + 4, { width: CONTENT_W });
       doc.moveDown(1);
@@ -304,7 +306,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       doc.strokeColor("#94a3b8").lineWidth(0.8).moveTo(MARGIN + 36, chartTop).lineTo(MARGIN + 36, chartTop + chartH).lineTo(PAGE_W - MARGIN, chartTop + chartH).stroke();
 
       // Legend
-      doc.rect(MARGIN + 42, chartTop - 16, 10, 8).fill(accent);
+      doc.rect(MARGIN + 42, chartTop - 16, 10, 8).fill(interiorAccent);
       doc.fillColor("#0f172a").font("Helvetica").fontSize(8).text(pdfSafe(gs.primaryLabel), MARGIN + 56, chartTop - 16);
       if (gs.secondaryLabel) {
         doc.rect(MARGIN + 225, chartTop - 16, 10, 8).fill("#64748b");
@@ -317,7 +319,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         const cx = MARGIN + 44 + idx * slotW + slotW * 0.16;
         const barW = gs.secondaryPoints ? Math.min(28, slotW * 0.28) : Math.min(42, slotW * 0.45);
         const h1 = (pt.value / maxVal) * (chartH - 18);
-        doc.rect(cx, chartTop + chartH - h1, barW, h1).fill(accent);
+        doc.rect(cx, chartTop + chartH - h1, barW, h1).fill(interiorAccent);
         doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(7.2).text(pt.value.toLocaleString("en-US"), cx - 4, chartTop + chartH - h1 - 11, { width: barW + 10, align: "center" });
 
         const sec = gs.secondaryPoints?.[idx];
@@ -352,7 +354,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
 
       // -------------------- CHAPTER 11 METRICS & GLOSSARY --------------------
       doc.addPage();
-      doc.fillColor(accent).font("Helvetica-Bold").fontSize(8.5).text("CHAPTER 11  |  METRICS CHAPTER & GLOSSARY", MARGIN, MARGIN, { characterSpacing: 1 });
+      doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(8.5).text("CHAPTER 11  |  METRICS CHAPTER & GLOSSARY", MARGIN, MARGIN, { characterSpacing: 1 });
       doc.fillColor("#0f172a").font("Times-Bold").fontSize(22).text(pdfSafe(`How to read ${book.name}'s metrics`), MARGIN, doc.y + 6, { width: CONTENT_W });
       doc.moveDown(0.8);
 
@@ -382,7 +384,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
 
       // -------------------- CHAPTER 12 BIBLIOGRAPHY & CREDITS --------------------
       doc.addPage();
-      doc.fillColor(accent).font("Helvetica-Bold").fontSize(8.5).text("CHAPTER 12  |  SOURCE LEDGER & BIBLIOGRAPHY", MARGIN, MARGIN, { characterSpacing: 1 });
+      doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(8.5).text("CHAPTER 12  |  SOURCE LEDGER & BIBLIOGRAPHY", MARGIN, MARGIN, { characterSpacing: 1 });
       doc.fillColor("#0f172a").font("Times-Bold").fontSize(22).text("Sources & Citations", MARGIN, doc.y + 6, { width: CONTENT_W });
       doc.moveDown(0.8);
 

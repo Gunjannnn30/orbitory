@@ -157,11 +157,11 @@ export function BookReader({
         />
         <div className="relative mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
           <Link
-            href={`/?stage=solar&planet=${book.slug}`}
+            href={`/?stage=solar${book.systemId ? `&system=${book.systemId}` : ""}&planet=${book.slug}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-            Back to Solar System
+            Back to {book.systemName ?? "Solar System"}
           </Link>
 
           <div className="mt-8 grid items-end gap-10 lg:grid-cols-[1fr_320px]">
@@ -172,7 +172,7 @@ export function BookReader({
                   style={{ backgroundColor: book.visual.color }}
                   aria-hidden
                 />
-                <span>{book.editionNumber} · Food Delivery &amp; Local Commerce</span>
+                <span>{book.editionNumber} · {book.systemName ?? "Food Delivery & Local Commerce"}</span>
               </div>
               <h1 className="font-display mt-3 text-5xl font-semibold tracking-tight text-white sm:text-6xl md:text-7xl">
                 {book.name}
@@ -185,6 +185,18 @@ export function BookReader({
                 <strong className="font-semibold text-amber-200">Ownership &amp; status: </strong>
                 {book.parentRelationship}
               </div>
+
+              {book.siblingBookSlug && book.siblingBookNote && (
+                <div className="mt-3 max-w-2xl rounded-2xl border border-sky-300/25 bg-sky-400/5 p-3.5 text-xs leading-relaxed text-sky-100 backdrop-blur-md">
+                  <span>{book.siblingBookNote} </span>
+                  <Link
+                    href={`/books/${book.siblingBookSlug}`}
+                    className="font-semibold text-sky-200 underline decoration-sky-300/50 underline-offset-4 hover:text-white"
+                  >
+                    Open companion book →
+                  </Link>
+                </div>
+              )}
             </div>
 
             <aside className="rounded-2xl border border-white/12 bg-[#0a0e19]/80 p-5 text-xs backdrop-blur-xl">

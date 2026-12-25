@@ -153,7 +153,11 @@ export interface PlanetVisualConfig {
 export interface CompanyBook {
   slug: string;
   name: string;
-  editionNumber: string; // "Book I".."Book V"
+  editionNumber: string; // "Book I".."Book V" within its solar system
+  systemId?: string;
+  systemName?: string;
+  siblingBookSlug?: string;
+  siblingBookNote?: string;
   subtitle: string;
   parentRelationship: string; // Plain ownership / product relationship
   currentStatus: string;
@@ -218,11 +222,15 @@ export interface CompanyBook {
 
 export interface SolarSystemEdition {
   id: string;
+  shortLabel: string;
   editionLabel: string;
   galaxyName: string;
   galaxySummary: string;
   systemName: string;
   systemSummary: string;
+  starColor: string;
+  starCoreColor: string;
+  accentClass: string;
   heroTitle: string;
   heroSubtitle: string;
   books: CompanyBook[];

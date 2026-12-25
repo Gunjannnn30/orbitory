@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getBookBySlug } from "@/content/books";
 
 export default async function OldCompanyRedirect({
   params,
@@ -6,8 +7,7 @@ export default async function OldCompanyRedirect({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const valid = new Set(["zomato", "swiggy", "doordash", "uber-eats", "deliveroo"]);
-  if (valid.has(slug)) {
+  if (getBookBySlug(slug)) {
     redirect(`/books/${slug}`);
   }
   redirect("/?stage=solar");

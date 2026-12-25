@@ -8,24 +8,30 @@ export const metadata: Metadata = {
     template: "%s · Orbitory",
   },
   description:
-    "An interactive business-story encyclopedia. Edition One explores Food Delivery & Local Commerce through five deeply sourced company books: Zomato, Swiggy, DoorDash, Uber Eats, and Deliveroo.",
+    "An interactive business-story encyclopedia spanning two solar systems and ten deeply sourced company books: Food Delivery & Local Commerce (Zomato, Swiggy, DoorDash, Uber Eats, Deliveroo) and Ride-Hailing & Urban Mobility (Uber, Lyft, Grab, DiDi, Bolt).",
   applicationName: "Orbitory",
   keywords: [
     "business stories",
     "company biographies",
     "food delivery",
+    "ride-hailing",
     "zomato",
     "swiggy",
     "doordash",
     "uber eats",
     "deliveroo",
+    "uber",
+    "lyft",
+    "grab",
+    "didi",
+    "bolt",
     "product management",
   ],
   authors: [{ name: "Orbitory" }],
   openGraph: {
     title: "Orbitory — A Universe of Company Stories, Told as Books",
     description:
-      "Explore five complete, source-linked business biographies in Food Delivery & Local Commerce.",
+      "Explore two solar systems and ten complete, source-linked business biographies across Food Delivery & Local Commerce and Ride-Hailing & Urban Mobility.",
     type: "website",
   },
 };

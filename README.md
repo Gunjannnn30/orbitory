@@ -9,21 +9,33 @@
 
 > **Orbitory** is an immersive, carefully researched **business-story encyclopedia** where industries are galaxies, niches are solar systems, and every company is a deeply sourced book written for curious beginners and product managers.
 
-**Live Edition One:** https://orbitory-omega.vercel.app
+**Live Site:** https://orbitory-omega.vercel.app
 
 ---
 
-## Edition One — Food Delivery & Local Commerce
+## Two Solar Systems · Ten Complete Books
 
-Our first edition focuses deeply on **one galaxy and five complete company books** instead of shallow summaries across dozens of names:
+Orbitory now spans **two distinct solar systems** with **five complete company books each**:
+
+### System I — Food Delivery & Local Commerce
 
 | Book | Company | Status & Ownership | Route | Download PDF |
 | :--- | :--- | :--- | :--- | :--- |
 | **Book I** | **Zomato** | Brand operated by **Eternal Limited** (formerly Zomato Ltd.; renamed March 20, 2025; NSE/BSE: `ETERNAL`) | [`/books/zomato`](https://orbitory-omega.vercel.app/books/zomato) | `/api/books/zomato/pdf` |
 | **Book II** | **Swiggy** | Independent public company (**Swiggy Limited**, NSE/BSE; listed Nov 2024) | [`/books/swiggy`](https://orbitory-omega.vercel.app/books/swiggy) | `/api/books/swiggy/pdf` |
 | **Book III** | **DoorDash** | Independent public parent (**DoorDash, Inc.**, `DASH`); owns **Wolt** (2022) & **Deliveroo** (Oct 2, 2025) | [`/books/doordash`](https://orbitory-omega.vercel.app/books/doordash) | `/api/books/doordash/pdf` |
-| **Book IV** | **Uber Eats** | Product & **Delivery segment** inside **Uber Technologies, Inc.** (`NYSE: UBER`) | [`/books/uber-eats`](https://orbitory-omega.vercel.app/books/uber-eats) | `/api/books/uber-eats/pdf` |
+| **Book IV** | **Uber Eats** | Product & **Delivery segment** inside **Uber Technologies, Inc.** (`NYSE: UBER`); cross-linked to Uber's Mobility book | [`/books/uber-eats`](https://orbitory-omega.vercel.app/books/uber-eats) | `/api/books/uber-eats/pdf` |
 | **Book V** | **Deliveroo** | Independent history preserved; **acquired by DoorDash on Oct 2, 2025** (~£2.9B; delisted from LSE) | [`/books/deliveroo`](https://orbitory-omega.vercel.app/books/deliveroo) | `/api/books/deliveroo/pdf` |
+
+### System II — Ride-Hailing & Urban Mobility
+
+| Book | Company | Status & Ownership | Route | Download PDF |
+| :--- | :--- | :--- | :--- | :--- |
+| **Book I** | **Uber** | Independent public parent (**Uber Technologies, Inc.**, `NYSE: UBER`); core **Mobility** segment, cross-linked to Uber Eats | [`/books/uber`](https://orbitory-omega.vercel.app/books/uber) | `/api/books/uber/pdf` |
+| **Book II** | **Lyft** | Independent public company (**Lyft, Inc.**, `NASDAQ: LYFT`); acquired **FreeNow** (July 31, 2025, ~€175M) | [`/books/lyft`](https://orbitory-omega.vercel.app/books/lyft) | `/api/books/lyft/pdf` |
+| **Book III** | **Grab** | Independent public company (**Grab Holdings Limited**, `NASDAQ: GRAB`); Uber holds minority equity stake | [`/books/grab`](https://orbitory-omega.vercel.app/books/grab) | `/api/books/grab/pdf` |
+| **Book IV** | **DiDi** | Trading OTC (**DiDi Global Inc.**, `OTC: DIDIY`; delisted NYSE June 2022; VIE structure) | [`/books/didi`](https://orbitory-omega.vercel.app/books/didi) | `/api/books/didi/pdf` |
+| **Book V** | **Bolt** | Private company (**Bolt Technology OÜ**, Tallinn, Estonia); first full-year net profit in FY25 | [`/books/bolt`](https://orbitory-omega.vercel.app/books/bolt) | `/api/books/bolt/pdf` |
 
 ---
 
@@ -32,8 +44,8 @@ Our first edition focuses deeply on **one galaxy and five complete company books
 Orbitory avoids generic SaaS dashboards and lets the story unfold in three calm, accessible steps:
 
 1. **Universe (`/`)** — Deep-space cinematic opening introducing Orbitory as a collection of detailed company stories, with a clear **Begin the journey** button.
-2. **Galaxy (`/?stage=galaxy`)** — Explains **Food Delivery & Local Commerce** in plain English as a **three-sided marketplace** coordinating customers, restaurants/dark stores, and couriers.
-3. **Solar System (`/?stage=solar`)** — Five distinct, glowing, labeled planets orbiting a central star. Click, tap, or press `Enter` on any planet to focus and open a translucent glass editorial panel with ownership context and **Read the full story**. Press `Escape` or Back to return to orbit.
+2. **Two Systems (`/?stage=galaxy`)** — Displays both distinct solar systems side by side (**Food Delivery & Local Commerce** in warm amber, **Ride-Hailing & Urban Mobility** in cool sky blue) so readers choose either world.
+3. **Solar System (`/?stage=solar&system=<id>`)** — Five distinct, glowing, labeled planets orbiting each system's central star, with a live switcher between the two systems. Click, tap, or press `Enter` on any planet to focus and open a translucent glass editorial panel with ownership context and **Read the full story**. Press `Escape` or Back to return to orbit.
 4. **Accessible 2D & Reduced-Motion Support** — Automatically respects `prefers-reduced-motion` and devices without WebGL, plus offers a manual **2D / 3D orbital view** toggle.
 
 ---
@@ -153,8 +165,8 @@ Configured via [vercel.json](vercel.json). Pushing to `master` automatically tri
 
 Verify after deploy:
 - `GET /api/health` returns `{"status":"ok","database":"ok",...}`
-- `GET /books/zomato` (and `/swiggy`, `/doordash`, `/uber-eats`, `/deliveroo`) return HTTP `200`
-- `GET /api/books/zomato/pdf` (and the other four) return HTTP `200` with `Content-Type: application/pdf`
+- All 10 books (`/books/{zomato,swiggy,doordash,uber-eats,deliveroo,uber,lyft,grab,didi,bolt}`) return HTTP `200`
+- All 10 PDFs (`/api/books/<slug>/pdf`) return HTTP `200` with `Content-Type: application/pdf`
 
 ---
 

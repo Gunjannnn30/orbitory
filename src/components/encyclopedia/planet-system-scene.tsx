@@ -13,6 +13,8 @@ interface PlanetSystemSceneProps {
   stage: JourneyStage;
   selectedSlug: string | null;
   reducedMotion: boolean;
+  starColor?: string;
+  starCoreColor?: string;
   onSelectBook: (slug: string) => void;
 }
 
@@ -213,12 +215,14 @@ function SolarSystemWorld({
   stage,
   selectedSlug,
   reducedMotion,
+  starColor = "#f59e0b",
+  starCoreColor = "#fef3c7",
   onSelectBook,
 }: PlanetSystemSceneProps) {
   const { camera } = useThree();
   const controlsRef = useRef<{ target: THREE.Vector3; update: () => void } | null>(null);
   const elapsedRef = useRef(0);
-  const sunGlow = useMemo(() => createGlowTexture("#f59e0b"), []);
+  const sunGlow = useMemo(() => createGlowTexture(starColor), [starColor]);
 
   const targetCam = useMemo(() => new THREE.Vector3(0, 26, 56), []);
   const targetLook = useMemo(() => new THREE.Vector3(0, 0, 0), []);
@@ -258,7 +262,7 @@ function SolarSystemWorld({
     <>
       <color attach="background" args={["#05060b"]} />
       <ambientLight intensity={0.42} />
-      <pointLight position={[0, 0, 0]} intensity={140} distance={90} decay={1.7} color="#fde68a" />
+      <pointLight position={[0, 0, 0]} intensity={140} distance={90} decay={1.7} color={starCoreColor} />
       <directionalLight position={[18, 28, 24]} intensity={0.55} color="#cbd5e1" />
 
       <Stars radius={160} depth={80} count={2800} factor={3.2} saturation={0.18} fade speed={reducedMotion ? 0 : 0.35} />
@@ -280,7 +284,7 @@ function SolarSystemWorld({
         )}
         <mesh>
           <sphereGeometry args={[2.9, 48, 48]} />
-          <meshBasicMaterial color="#fef3c7" />
+          <meshBasicMaterial color={starCoreColor} />
         </mesh>
       </group>
 

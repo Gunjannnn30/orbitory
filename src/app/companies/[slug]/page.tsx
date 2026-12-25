@@ -8,7 +8,7 @@ export default async function OldCompanyRedirect({
 }) {
   const { slug } = await params;
   if (getBookBySlug(slug)) {
-    redirect(`/books/${slug}`);
+    redirect(`/stories/${slug}`);
   }
   redirect("/?stage=solar");
 }

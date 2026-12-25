@@ -2,7 +2,11 @@
 const nextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pdfkit"],
-  outputFileTracingIncludes: { "/api/reports/download/**": ["./node_modules/pdfkit/js/data/**/*"], "/api/compare/download": ["./node_modules/pdfkit/js/data/**/*"] },
+  outputFileTracingIncludes: {
+    "/api/reports/download/**": ["./node_modules/pdfkit/js/data/**/*"],
+    "/api/compare/download": ["./node_modules/pdfkit/js/data/**/*"],
+    "/api/stories/[slug]/pdf": ["./node_modules/pdfkit/js/data/**/*", "./public/media/companies/**/*"],
+  },
   devIndicators: false,
   eslint: {
     ignoreDuringBuilds: true,

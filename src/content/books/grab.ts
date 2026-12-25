@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const grabBook: CompanyBook = {
   slug: "grab",
   name: "Grab",
-  editionNumber: "Book III",
+  editionNumber: "Story 03",
   subtitle:
     "From a Harvard Business School taxi-safety project in Malaysia to Southeast Asia's everyday super-app",
   parentRelationship:

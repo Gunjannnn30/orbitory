@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const boltBook: CompanyBook = {
   slug: "bolt",
   name: "Bolt",
-  editionNumber: "Book V",
+  editionNumber: "Story 05",
   subtitle:
     "How a 19-year-old in Estonia turned a €5,000 family loan into Europe & Africa's profitable multi-mobility challenger",
   parentRelationship:

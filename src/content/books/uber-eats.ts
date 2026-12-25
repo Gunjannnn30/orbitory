@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const uberEatsBook: CompanyBook = {
   slug: "uber-eats",
   name: "Uber Eats",
-  editionNumber: "Book IV",
+  editionNumber: "Story 04",
   siblingBookSlug: "uber",
   siblingBookNote:
     "Looking for Uber's core ride-hailing (Mobility) story? Read the parent company dossier: Uber in Ride-Hailing & Urban Mobility.",

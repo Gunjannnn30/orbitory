@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
+  Compass,
   Download,
   ExternalLink,
   List,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { BookChapter, ClaimKind, CompanyBook } from "@/content/types";
 import { TERM_GLOSSARY } from "@/content/glossary";
+import { NASA_BACKDROPS, getCompanyPhotos } from "@/content/media";
 import { GrowthChart, MarketplaceFlowDiagram, MoneyFlowDiagram } from "./book-diagrams";
 
 const CLAIM_BADGE: Record<ClaimKind, { label: string; className: string }> = {
@@ -60,6 +61,7 @@ export function BookReader({
 }) {
   const [progress, setProgress] = useState(0);
   const [tocOpen, setTocOpen] = useState(false);
+  const photos = useMemo(() => getCompanyPhotos(book.slug), [book.slug]);
 
   const sourceIndex = useMemo(() => {
     const map = new Map<string, number>();
@@ -146,7 +148,7 @@ export function BookReader({
         />
       </div>
 
-      {/* Book Cover Hero */}
+      {/* Story Cover Hero */}
       <header className="relative overflow-hidden border-b border-white/10">
         <div
           aria-hidden="true"
@@ -190,10 +192,10 @@ export function BookReader({
                 <div className="mt-3 max-w-2xl rounded-2xl border border-sky-300/25 bg-sky-400/5 p-3.5 text-xs leading-relaxed text-sky-100 backdrop-blur-md">
                   <span>{book.siblingBookNote} </span>
                   <Link
-                    href={`/books/${book.siblingBookSlug}`}
+                    href={`/stories/${book.siblingBookSlug}`}
                     className="font-semibold text-sky-200 underline decoration-sky-300/50 underline-offset-4 hover:text-white"
                   >
-                    Open companion book →
+                    Open companion story →
                   </Link>
                 </div>
               )}
@@ -218,7 +220,7 @@ export function BookReader({
                   <dd className="mt-0.5 text-slate-100">{book.currentStatus}</dd>
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-3 text-slate-300">
-                  <span>{book.readingTimeMinutes} min read</span>
+                  <span>12 chapters</span>
                   <span>{book.sources.length} cited sources</span>
                 </div>
                 <p className="text-[11px] text-slate-400">
@@ -234,8 +236,8 @@ export function BookReader({
       <div className="sticky top-[66px] z-20 border-b border-white/10 bg-[#06080f]/95 backdrop-blur-xl lg:hidden">
         <div className="flex items-center justify-between px-5 py-2.5">
           <span className="inline-flex items-center gap-2 text-xs text-slate-300">
-            <BookOpen className="h-3.5 w-3.5 text-amber-200" aria-hidden />
-            {book.name} · {Math.round(progress)}% read
+            <Compass className="h-3.5 w-3.5 text-amber-200" aria-hidden />
+            {book.name} · {Math.round(progress)}%
           </span>
           <button
             type="button"
@@ -249,7 +251,7 @@ export function BookReader({
         </div>
         {tocOpen && (
           <nav
-            aria-label="Book contents"
+            aria-label="Story contents"
             className="max-h-[65dvh] overflow-y-auto border-t border-white/10 bg-[#0b0f1c] px-5 py-4 shadow-2xl"
           >
             <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -273,9 +275,9 @@ export function BookReader({
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[220px_1fr]">
         {/* Desktop Sticky Contents */}
         <aside className="hidden lg:block">
-          <nav aria-label="Book table of contents" className="sticky top-24 space-y-1">
+          <nav aria-label="Story contents" className="sticky top-24 space-y-1">
             <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-              Table of Contents
+              Story Contents
             </p>
             {TOC_ITEMS.map((item) => (
               <a
@@ -304,6 +306,68 @@ export function BookReader({
               {book.geographies}
             </p>
           </div>
+
+          {photos.length > 0 && (
+            <section
+              aria-label={`Verified photographs of ${book.name}`}
+              className="mb-10"
+            >
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                Field Photography &amp; Verified Archive ({photos.length})
+              </p>
+              <div
+                className={`grid gap-4 ${
+                  photos.length === 1
+                    ? "grid-cols-1 max-w-2xl"
+                    : photos.length === 2
+                      ? "grid-cols-1 sm:grid-cols-2"
+                      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                }`}
+              >
+                {photos.map((photo) => (
+                  <figure
+                    key={photo.id}
+                    className="overflow-hidden rounded-2xl border border-white/12 bg-[#0a0e19]"
+                  >
+                    <div className="flex h-60 items-center justify-center bg-[#060911] p-2">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        className="max-h-full max-w-full rounded-lg object-contain"
+                      />
+                    </div>
+                    <figcaption className="border-t border-white/10 p-3.5 text-xs">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
+                        {photo.role}
+                      </span>
+                      <p className="mt-1 leading-relaxed text-slate-200">{photo.caption}</p>
+                      <p className="mt-1.5 text-[11px] text-slate-400">
+                        {photo.creator} ·{" "}
+                        <a
+                          href={photo.licenseUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-white/25 underline-offset-2 hover:text-amber-200"
+                        >
+                          {photo.license}
+                        </a>{" "}
+                        ·{" "}
+                        <a
+                          href={photo.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-white/25 underline-offset-2 hover:text-amber-200"
+                        >
+                          Commons source
+                        </a>
+                      </p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
 
           {renderChapter(book.chapters.intro)}
           {renderChapter(book.chapters.origin)}
@@ -551,7 +615,7 @@ export function BookReader({
               Source ledger
             </h2>
             <p className="mt-3 max-w-[68ch] text-sm text-slate-300">
-              Every factual figure and historical milestone in this book links back to the numbered entries below.
+              Every factual figure and historical milestone in this story links back to the numbered entries below.
             </p>
             <ol className="mt-6 space-y-3">
               {book.sources.map((src, idx) => (
@@ -593,47 +657,84 @@ export function BookReader({
                 Imagery &amp; diagram credits
               </p>
               <ul className="mt-2 space-y-1.5 text-slate-400">
+                {photos.map((photo) => (
+                  <li key={photo.id}>
+                    <strong className="text-slate-200">{photo.role}: {photo.alt}</strong> — {photo.creator} ({photo.license}, {photo.date}).{" "}
+                    <a
+                      href={photo.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-white/30 underline-offset-2 hover:text-amber-200"
+                    >
+                      Wikimedia Commons
+                    </a>
+                  </li>
+                ))}
                 {book.imageCredits.map((cr) => (
                   <li key={cr.asset}>
                     <strong className="text-slate-200">{cr.asset}</strong> — {cr.creator} ({cr.license}). {cr.note}
                   </li>
                 ))}
+                <li>
+                  <strong className="text-slate-200">Universe backdrop</strong> —{" "}
+                  <a
+                    href={NASA_BACKDROPS.universe.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-white/30 underline-offset-2 hover:text-amber-200"
+                  >
+                    {NASA_BACKDROPS.universe.creditLabel}
+                  </a>{" "}
+                  (Public Domain). {NASA_BACKDROPS.universe.disclaimer}
+                </li>
+                <li>
+                  <strong className="text-slate-200">Solar system star-map backdrop</strong> —{" "}
+                  <a
+                    href={NASA_BACKDROPS.system.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-white/30 underline-offset-2 hover:text-amber-200"
+                  >
+                    {NASA_BACKDROPS.system.creditLabel}
+                  </a>{" "}
+                  (Public Domain). {NASA_BACKDROPS.system.disclaimer}
+                </li>
               </ul>
             </div>
           </section>
 
-          {/* FINAL CTA — ONLY AT THE VERY BOTTOM OF EACH FULL BOOK */}
+          {/* FINAL CTA — ONLY AT THE VERY BOTTOM OF EACH FULL STORY */}
           <section className="mt-8 rounded-3xl border border-amber-200/30 bg-gradient-to-br from-amber-100/10 via-[#0d111e] to-[#0a0e19] p-8 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200">
               End of {book.editionNumber}
             </p>
             <h2 className="font-display mt-2 text-3xl font-semibold text-white">
-              Take this book offline
+              Take this story offline
             </h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
-              A professionally typeset PDF edition of <strong>{book.name}</strong> — complete with cover page, table of contents, page numbers, vector diagrams, growth chart, metrics glossary, and full bibliography.
+              A typeset PDF dossier of <strong>{book.name}</strong> — cover page, contents, page numbers, rights-cleared photography, vector diagrams, growth chart, metrics glossary, and full bibliography.
             </p>
             <a
-              href={`/api/books/${book.slug}/pdf`}
+              href={`/api/stories/${book.slug}/pdf`}
               className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-amber-200 px-7 py-3.5 text-sm font-semibold text-[#111318] shadow-[0_0_45px_-10px_rgba(251,191,36,0.6)] transition hover:bg-amber-100"
             >
               <Download className="h-4 w-4" aria-hidden />
-              Download this company book as PDF
+              Download the full company story (PDF)
             </a>
           </section>
 
-          {/* Adjacent Book Navigation */}
+          {/* Adjacent Story Navigation */}
           <nav
-            aria-label="Adjacent company books"
+            aria-label="Adjacent company stories"
             className="mt-10 grid gap-3 border-t border-white/10 pt-8 sm:grid-cols-2"
           >
             {prevBook ? (
               <Link
-                href={`/books/${prevBook.slug}`}
+                href={`/stories/${prevBook.slug}`}
                 className="group flex flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition hover:border-white/25 hover:bg-white/[0.05]"
               >
                 <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  <ArrowLeft className="h-3 w-3" aria-hidden /> Previous book
+                  <ArrowLeft className="h-3 w-3" aria-hidden /> Previous story
                 </span>
                 <span className="font-display mt-1 text-lg font-semibold text-[#faf6ee] group-hover:text-amber-200">
                   {prevBook.name}
@@ -644,11 +745,11 @@ export function BookReader({
             )}
             {nextBook && (
               <Link
-                href={`/books/${nextBook.slug}`}
+                href={`/stories/${nextBook.slug}`}
                 className="group flex flex-col items-end rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-right transition hover:border-white/25 hover:bg-white/[0.05]"
               >
                 <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  Next book <ArrowRight className="h-3 w-3" aria-hidden />
+                  Next story <ArrowRight className="h-3 w-3" aria-hidden />
                 </span>
                 <span className="font-display mt-1 text-lg font-semibold text-[#faf6ee] group-hover:text-amber-200">
                   {nextBook.name}

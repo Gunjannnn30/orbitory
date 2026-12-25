@@ -1,6 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import PDFDocument from "pdfkit";
 import type { BookChapter, CompanyBook } from "@/content/types";
 import { TERM_GLOSSARY } from "@/content/glossary";
+import { NASA_BACKDROPS, getCompanyPhotos } from "@/content/media";
 
 /**
  * Normalizes characters unsupported by PDFKit's built-in Helvetica/Times encodings
@@ -42,7 +45,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         bufferPages: true,
         info: {
           Title: `Orbitory — ${book.name} (${book.editionNumber})`,
-          Author: "Orbitory Business Story Encyclopedia",
+          Author: "Orbitory",
           Subject: book.subtitle,
           Creator: "Orbitory",
         },
@@ -87,7 +90,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       }
       doc.restore();
 
-      doc.fillColor("#fde68a").font("Helvetica-Bold").fontSize(10).text("ORBITORY  |  BUSINESS STORY ENCYCLOPEDIA", MARGIN, 78, {
+      doc.fillColor("#fde68a").font("Helvetica-Bold").fontSize(10).text("ORBITORY  |  COMPANY STORY PROFILE", MARGIN, 78, {
         characterSpacing: 1.5,
       });
       doc.fillColor("#94a3b8").font("Helvetica").fontSize(10).text(pdfSafe(`${book.systemName ?? "Food Delivery & Local Commerce"}  |  ${book.editionNumber}`), MARGIN, 98);
@@ -208,8 +211,49 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         });
       };
 
-      // -------------------- CHAPTERS 01-03 + TIMELINE --------------------
+      // -------------------- CHAPTERS 01-03 + ARCHIVE PHOTOS + TIMELINE --------------------
       writeChapter(book.chapters.intro);
+
+      // Embed verified local Wikimedia Commons photos cleanly preserving aspect ratio
+      const companyPhotos = getCompanyPhotos(book.slug);
+      if (companyPhotos.length > 0) {
+        const usablePhotos = companyPhotos.filter((p) => {
+          const full = path.join(process.cwd(), "public", p.src.replace(/^\//, ""));
+          return fs.existsSync(full);
+        });
+        if (usablePhotos.length > 0) {
+          doc.addPage();
+          doc.fillColor(interiorAccent).font("Helvetica-Bold").fontSize(8.5).text("FIELD PHOTOGRAPHY  |  VERIFIED ARCHIVE", MARGIN, MARGIN, { characterSpacing: 1 });
+          doc.fillColor("#0f172a").font("Times-Bold").fontSize(20).text(pdfSafe(`Photographs & context for ${book.name}`), MARGIN, doc.y + 6, { width: CONTENT_W });
+          doc.moveDown(0.7);
+          for (const photo of usablePhotos) {
+            const fullPath = path.join(process.cwd(), "public", photo.src.replace(/^\//, ""));
+            const imgBoxH = usablePhotos.length === 1 ? 300 : usablePhotos.length === 2 ? 230 : 170;
+            const captionText = pdfSafe(`${photo.role.toUpperCase()} - ${photo.caption}`);
+            const creditText = pdfSafe(`Photo: ${photo.creator} (${photo.license}, ${photo.date}) | Wikimedia Commons`);
+            doc.font("Helvetica").fontSize(8.2);
+            const capH = doc.heightOfString(captionText, { width: CONTENT_W - 16, lineGap: 1.6 });
+            const totalH = imgBoxH + 16 + capH + 22;
+            ensureSpace(totalH + 10);
+            const boxY = doc.y;
+            doc.roundedRect(MARGIN, boxY, CONTENT_W, imgBoxH + 8, 6).fill("#f1f5f9").strokeColor("#cbd5e1").lineWidth(0.6).stroke();
+            try {
+              doc.image(fullPath, MARGIN + 8, boxY + 4, {
+                fit: [CONTENT_W - 16, imgBoxH],
+                align: "center",
+                valign: "center",
+              });
+            } catch {
+              doc.fillColor("#64748b").font("Helvetica-Oblique").fontSize(8.5).text("Image unavailable during PDF export.", MARGIN + 16, boxY + imgBoxH / 2, { width: CONTENT_W - 32, align: "center" });
+            }
+            doc.y = boxY + imgBoxH + 14;
+            doc.fillColor("#1e293b").font("Helvetica").fontSize(8.2).text(captionText, MARGIN, doc.y, { width: CONTENT_W, lineGap: 1.6 });
+            doc.fillColor("#2563eb").font("Helvetica").fontSize(7.4).text(creditText, MARGIN, doc.y + 2, { width: CONTENT_W, link: photo.sourceUrl, underline: true });
+            doc.moveDown(0.9);
+          }
+        }
+      }
+
       writeChapter(book.chapters.origin);
       writeChapter(book.chapters.history);
 
@@ -407,6 +451,12 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         doc.fillColor("#475569").font("Helvetica").fontSize(8).text(pdfSafe(`- ${c.asset}: ${c.creator} (${c.license}). ${c.note}`), MARGIN, doc.y, { width: CONTENT_W });
         doc.moveDown(0.25);
       });
+      companyPhotos.forEach((p) => {
+        doc.fillColor("#475569").font("Helvetica").fontSize(7.6).text(pdfSafe(`- Photo (${p.role}): ${p.creator} (${p.license}, ${p.date}).`), MARGIN, doc.y, { width: CONTENT_W });
+        doc.fillColor("#2563eb").font("Helvetica").fontSize(7.2).text(p.sourceUrl, MARGIN + 10, doc.y + 1, { width: CONTENT_W - 10, link: p.sourceUrl, underline: true });
+        doc.moveDown(0.22);
+      });
+      doc.fillColor("#475569").font("Helvetica").fontSize(7.6).text(pdfSafe(`- Space backdrops: ${NASA_BACKDROPS.universe.creditLabel} (${NASA_BACKDROPS.universe.sourceUrl}) & ${NASA_BACKDROPS.system.creditLabel} (${NASA_BACKDROPS.system.sourceUrl}) — Public Domain.`), MARGIN, doc.y, { width: CONTENT_W });
 
       // -------------------- PAGE NUMBERS (skip cover page; prevent auto page break) --------------------
       const range = doc.bufferedPageRange();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ChevronDown, Orbit, X } from "lucide-react";
+import { ChevronDown, Compass, Orbit, X } from "lucide-react";
 import { BOOKS, SYSTEMS } from "@/content/books";
 
 export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
@@ -57,14 +57,14 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                 Orbitory
               </span>
               <span className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-slate-400">
-                Business Story Encyclopedia
+                Company Story Atlas
               </span>
             </span>
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-5">
             <span className="hidden text-[11px] uppercase tracking-[0.18em] text-slate-400 md:inline">
-              {SYSTEMS.length} Solar Systems · {BOOKS.length} Books
+              {SYSTEMS.length} Solar Systems · {BOOKS.length} Stories
             </span>
 
             {!isHome && (
@@ -88,9 +88,9 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                 {menuOpen ? (
                   <X className="h-3.5 w-3.5" aria-hidden />
                 ) : (
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden />
+                  <Compass className="h-3.5 w-3.5" aria-hidden />
                 )}
-                <span>{BOOKS.length} Books</span>
+                <span>{BOOKS.length} Stories</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${menuOpen ? "rotate-180" : ""}`}
                   aria-hidden
@@ -100,7 +100,7 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
               {menuOpen && (
                 <div
                   role="menu"
-                  aria-label="Orbitory solar systems and company books"
+                  aria-label="Orbitory solar systems and company stories"
                   className="absolute right-0 mt-2.5 max-h-[78dvh] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/15 bg-[#0b0e18]/95 p-2 shadow-2xl backdrop-blur-2xl"
                 >
                   {SYSTEMS.map((system, sIdx) => (
@@ -118,13 +118,13 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                         </Link>
                       </div>
                       <ul className="space-y-0.5">
-                        {system.books.map((book) => {
-                          const active = pathname === `/books/${book.slug}`;
+                        {system.books.map((story) => {
+                          const active = pathname === `/stories/${story.slug}`;
                           return (
-                            <li key={book.slug} role="none">
+                            <li key={story.slug} role="none">
                               <Link
                                 role="menuitem"
-                                href={`/books/${book.slug}`}
+                                href={`/stories/${story.slug}`}
                                 onClick={() => setMenuOpen(false)}
                                 className={`flex items-start gap-3 rounded-xl px-3 py-2 transition ${
                                   active
@@ -134,20 +134,20 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                               >
                                 <span
                                   className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/15"
-                                  style={{ backgroundColor: book.visual.color }}
+                                  style={{ backgroundColor: story.visual.color }}
                                   aria-hidden
                                 />
                                 <span className="min-w-0 flex-1">
                                   <span className="flex items-baseline justify-between gap-2">
                                     <span className="font-display text-sm font-semibold">
-                                      {book.name}
+                                      {story.name}
                                     </span>
                                     <span className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
-                                      {book.editionNumber}
+                                      {story.editionNumber}
                                     </span>
                                   </span>
                                   <span className="mt-0.5 block truncate text-[11px] text-slate-400">
-                                    {book.visual.parentNote ?? `${book.visual.regionLabel} · ${book.visual.foundingYear}`}
+                                    {story.visual.parentNote ?? `${story.visual.regionLabel} · ${story.visual.foundingYear}`}
                                   </span>
                                 </span>
                               </Link>
@@ -164,7 +164,7 @@ export function EncyclopediaShell({ children }: { children: React.ReactNode }) {
                       className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-white/5"
                     >
                       <Orbit className="h-3.5 w-3.5" aria-hidden />
-                      Compare Both Solar Systems
+                      Explore Both Solar Systems
                     </Link>
                   </div>
                 </div>

@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const didiBook: CompanyBook = {
   slug: "didi",
   name: "DiDi",
-  editionNumber: "Book IV",
+  editionNumber: "Story 04",
   subtitle:
     "The giant that defeated Uber in China, survived a landmark cybersecurity crackdown, and scaled past 18 billion yearly trips",
   parentRelationship:

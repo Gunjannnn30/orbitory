@@ -1,6 +1,6 @@
 /**
- * Plain-language glossary rendered on first mention inside books and inside
- * each PDF book's metrics & terms appendix.
+ * Plain-language glossary rendered inside company stories and inside
+ * each PDF dossier's metrics & terms appendix.
  */
 export const TERM_GLOSSARY: Array<{ term: string; short: string; definition: string }> = [
   {

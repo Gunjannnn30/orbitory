@@ -13,7 +13,7 @@ import { boltBook } from "./bolt";
 /**
  * Orbitory Multi-System Registry
  *
- * To add another company book to an existing solar system:
+ * To add another company story to an existing solar system:
  *   1. Create `src/content/books/<slug>.ts` exporting a `CompanyBook`.
  *   2. Add it to the matching array below.
  * Both solar systems, reader routes, navigation menus, and PDF exports update automatically.
@@ -29,7 +29,7 @@ function tagSystem(books: CompanyBook[], systemId: string, systemName: string): 
 export const FOOD_DELIVERY_SYSTEM: SolarSystemEdition = {
   id: "food-delivery-local-commerce",
   shortLabel: "Food Delivery",
-  editionLabel: "System I · Five Complete Books",
+  editionLabel: "System I · Five Company Stories",
   galaxyName: "Food Delivery & Local Commerce",
   galaxySummary:
     "How on-demand apps coordinate hungry customers, neighborhood restaurants, and independent couriers — turning low-margin physical deliveries into billion-dollar global ecosystems and 10-minute dark stores.",
@@ -39,9 +39,9 @@ export const FOOD_DELIVERY_SYSTEM: SolarSystemEdition = {
   starColor: "#f59e0b",
   starCoreColor: "#fef3c7",
   accentClass: "text-amber-200",
-  heroTitle: "A universe of company stories, told as books.",
+  heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced, plain-language biographies of how real businesses work, earn money, and stumble — now spanning two solar systems and ten complete books.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning two solar systems and ten complete company profiles.",
   books: tagSystem(
     [zomatoBook, swiggyBook, doordashBook, uberEatsBook, deliverooBook],
     "food-delivery-local-commerce",
@@ -52,7 +52,7 @@ export const FOOD_DELIVERY_SYSTEM: SolarSystemEdition = {
 export const MOBILITY_SYSTEM: SolarSystemEdition = {
   id: "ride-hailing-urban-mobility",
   shortLabel: "Ride-Hailing",
-  editionLabel: "System II · Five Complete Books",
+  editionLabel: "System II · Five Company Stories",
   galaxyName: "Ride-Hailing & Urban Mobility",
   galaxySummary:
     "How smartphone dispatch, dynamic pricing, and gig-driver fleets rewired city transport worldwide — balancing thin net margins, auto insurance, autonomous fleets, and intense labor regulation.",
@@ -62,9 +62,9 @@ export const MOBILITY_SYSTEM: SolarSystemEdition = {
   starColor: "#38bdf8",
   starCoreColor: "#e0f2fe",
   accentClass: "text-sky-300",
-  heroTitle: "A universe of company stories, told as books.",
+  heroTitle: "A universe of company stories.",
   heroSubtitle:
-    "Deeply sourced, plain-language biographies of how real businesses work, earn money, and stumble — now spanning two solar systems and ten complete books.",
+    "Deeply sourced field notes on how real businesses work, earn money, and stumble — spanning two solar systems and ten complete company profiles.",
   books: tagSystem(
     [uberBook, lyftBook, grabBook, didiBook, boltBook],
     "ride-hailing-urban-mobility",

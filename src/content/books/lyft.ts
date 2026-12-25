@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const lyftBook: CompanyBook = {
   slug: "lyft",
   name: "Lyft",
-  editionNumber: "Book II",
+  editionNumber: "Story 02",
   subtitle:
     "From college carpooling (Zimride) to North America's #2 rideshare — and its 2025 European leap via FreeNow",
   parentRelationship:

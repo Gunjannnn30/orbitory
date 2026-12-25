@@ -3,14 +3,14 @@ import type { CompanyBook } from "../types";
 export const uberBook: CompanyBook = {
   slug: "uber",
   name: "Uber",
-  editionNumber: "Book I",
+  editionNumber: "Story 01",
   siblingBookSlug: "uber-eats",
   siblingBookNote:
     "Looking specifically for Uber's food, grocery, and convenience business? Read its separate Delivery segment dossier: Uber Eats in Food Delivery & Local Commerce.",
   subtitle:
     "From a snowy Paris taxi pain point to a $193B Gross Bookings global mobility and delivery platform",
   parentRelationship:
-    "Independent publicly listed parent company: Uber Technologies, Inc. (NYSE: UBER; IPO May 10, 2019). This book focuses on Uber's core ride-hailing (Mobility) segment — distinct from the Uber Eats (Delivery) book in the Food Delivery & Local Commerce system, though both share one wallet, identity graph, and Uber One membership.",
+    "Independent publicly listed parent company: Uber Technologies, Inc. (NYSE: UBER; IPO May 10, 2019). This profile focuses on Uber's core ride-hailing (Mobility) segment — distinct from the Uber Eats (Delivery) story in the Food Delivery & Local Commerce system, though both share one wallet, identity graph, and Uber One membership.",
   currentStatus:
     "Publicly listed (NYSE: UBER) · Profitable across Mobility and Delivery; $193.5B FY25 total Gross Bookings",
   founded: "March 2009 (as UberCab in San Francisco); app launched May 2010",
@@ -112,7 +112,7 @@ export const uberBook: CompanyBook = {
       },
     ],
     definitionsNote:
-      "Crucial distinction: Total company Gross Bookings ($193.5B in FY25) combine Mobility ($97.5B), Delivery/Uber Eats (covered in its own book), and Freight. Do not confuse Mobility Gross Bookings with Uber's total GAAP Revenue ($52.0B in FY25).",
+      "Crucial distinction: Total company Gross Bookings ($193.5B in FY25) combine Mobility ($97.5B), Delivery/Uber Eats (covered in its own story), and Freight. Do not confuse Mobility Gross Bookings with Uber's total GAAP Revenue ($52.0B in FY25).",
   },
   timeline: [
     {
@@ -380,7 +380,7 @@ export const uberBook: CompanyBook = {
       lead: "Open the Uber app and you are using the Mobility segment of Uber Technologies, Inc. (NYSE: UBER) — the same public company that operates Uber Eats in our Food Delivery & Local Commerce system.",
       paragraphs: [
         {
-          text: "Orbitory keeps Uber (core ride-hailing) and Uber Eats (food/grocery delivery) as two distinct books inside their respective solar systems so beginners can study passenger transport economics separately from restaurant logistics — while always making clear both live inside one parent company.",
+          text: "Orbitory keeps Uber (core ride-hailing) and Uber Eats (food/grocery delivery) as two distinct company stories inside their respective solar systems so beginners can study passenger transport economics separately from restaurant logistics — while always making clear both live inside one parent company.",
           kind: "analysis",
         },
         {

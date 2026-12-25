@@ -260,8 +260,7 @@ function SolarSystemWorld({
 
   return (
     <>
-      <color attach="background" args={["#05060b"]} />
-      <ambientLight intensity={0.42} />
+      <ambientLight intensity={0.48} />
       <pointLight position={[0, 0, 0]} intensity={140} distance={90} decay={1.7} color={starCoreColor} />
       <directionalLight position={[18, 28, 24]} intensity={0.55} color="#cbd5e1" />
 
@@ -324,7 +323,7 @@ export function PlanetSystemScene(props: PlanetSystemSceneProps) {
     <Canvas
       dpr={[1, 1.75]}
       camera={{ position: [0, 34, 86], fov: 46, near: 0.1, far: 450 }}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       className="h-full w-full"
     >
       <SolarSystemWorld {...props} />

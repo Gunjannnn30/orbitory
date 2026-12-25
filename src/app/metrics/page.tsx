@@ -1,2 +1,2 @@
 import { redirect } from "next/navigation";
-export default function MetricsRedirect() { redirect("/books/zomato#metrics"); }
+export default function MetricsRedirect() { redirect("/stories/zomato#metrics"); }

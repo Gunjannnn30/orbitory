@@ -3,10 +3,10 @@ import type { CompanyBook } from "../types";
 export const doordashBook: CompanyBook = {
   slug: "doordash",
   name: "DoorDash",
-  editionNumber: "Book III",
+  editionNumber: "Story 03",
   subtitle: "From a Stanford class project in Palo Alto to the world's largest local-commerce marketplace group",
   parentRelationship:
-    "Independent publicly listed parent company: DoorDash, Inc. (NASDAQ/NYSE: DASH; listed December 2020). Parent of Wolt (acquired May 2022) and Deliveroo (acquisition completed October 2, 2025).",
+    "Independent publicly listed parent company: DoorDash, Inc. (NASDAQ: DASH; listed NYSE Dec 2020, transferred to Nasdaq Sept 27, 2023). Parent of Wolt (acquired May 2022) and Deliveroo (acquisition completed October 2, 2025).",
   currentStatus: "Publicly listed (DASH) · GAAP profitable in FY24 ($123M) and FY25 ($935M)",
   founded: "January 2013 (as Palo Alto Delivery; renamed DoorDash in June 2013)",
   founders: ["Tony Xu", "Stanley Tang", "Andy Fang", "Evan Moore"],

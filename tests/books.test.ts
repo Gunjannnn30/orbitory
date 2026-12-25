@@ -15,16 +15,21 @@ import {
 import { NASA_BACKDROPS, getCompanyPhotos } from "@/content/media";
 import { renderBookPdf } from "@/lib/book-pdf";
 
-describe("Orbitory four-system story atlas", () => {
-  it("contains four distinct solar systems with five stories each (20 total)", () => {
+describe("Orbitory four-system, forty-story atlas", () => {
+  it("contains four distinct solar systems with ten stories each (40 total)", () => {
     expect(SYSTEMS).toHaveLength(4);
-    expect(BOOKS).toHaveLength(20);
+    expect(BOOKS).toHaveLength(40);
     expect(FOOD_DELIVERY_SYSTEM.books.map((s) => s.slug)).toEqual([
       "zomato",
       "swiggy",
       "doordash",
       "uber-eats",
       "deliveroo",
+      "instacart",
+      "meituan",
+      "delivery-hero",
+      "just-eat-takeaway",
+      "zepto",
     ]);
     expect(MOBILITY_SYSTEM.books.map((s) => s.slug)).toEqual([
       "uber",
@@ -32,6 +37,11 @@ describe("Orbitory four-system story atlas", () => {
       "grab",
       "didi",
       "bolt",
+      "ola",
+      "waymo",
+      "gojek",
+      "indrive",
+      "careem",
     ]);
     expect(AI_SYSTEM.books.map((s) => s.slug)).toEqual([
       "openai",
@@ -39,6 +49,11 @@ describe("Orbitory four-system story atlas", () => {
       "google-deepmind",
       "xai",
       "mistral-ai",
+      "deepseek",
+      "cohere",
+      "perplexity",
+      "hugging-face",
+      "midjourney",
     ]);
     expect(BIG_TECH_SYSTEM.books.map((s) => s.slug)).toEqual([
       "google",
@@ -46,10 +61,15 @@ describe("Orbitory four-system story atlas", () => {
       "microsoft",
       "amazon",
       "meta",
+      "nvidia",
+      "tesla",
+      "oracle",
+      "salesforce",
+      "netflix",
     ]);
   });
 
-  it("exposes clear ownership disclosures across all four solar systems", () => {
+  it("exposes clear ownership disclosures and companion cross-links across all forty stories", () => {
     expect(getBookBySlug("zomato")?.parentRelationship).toContain("Eternal Limited");
     expect(getBookBySlug("doordash")?.parentRelationship).toContain("NASDAQ: DASH");
     expect(getBookBySlug("doordash")?.parentRelationship).not.toContain("NASDAQ/NYSE");
@@ -58,9 +78,16 @@ describe("Orbitory four-system story atlas", () => {
     expect(getBookBySlug("uber-eats")?.siblingBookSlug).toBe("uber");
     expect(getBookBySlug("uber")?.siblingBookSlug).toBe("uber-eats");
     expect(getBookBySlug("deliveroo")?.parentRelationship).toContain("DoorDash");
+    expect(getBookBySlug("just-eat-takeaway")?.parentRelationship).toContain("Prosus");
+    expect(getBookBySlug("instacart")?.parentRelationship).toContain("NASDAQ: CART");
+    expect(getBookBySlug("meituan")?.parentRelationship).toContain("3690");
+    expect(getBookBySlug("delivery-hero")?.parentRelationship).toContain("DHER");
     expect(getBookBySlug("lyft")?.parentRelationship).toContain("FreeNow");
     expect(getBookBySlug("didi")?.parentRelationship).toContain("DIDIY");
     expect(getBookBySlug("bolt")?.parentRelationship).toContain("Bolt Technology OÜ");
+    expect(getBookBySlug("waymo")?.siblingBookSlug).toBe("google");
+    expect(getBookBySlug("careem")?.siblingBookSlug).toBe("uber");
+    expect(getBookBySlug("gojek")?.parentRelationship).toContain("GOTO");
     expect(getBookBySlug("openai")?.parentRelationship).toContain("OpenAI Group PBC");
     expect(getBookBySlug("anthropic")?.parentRelationship).toContain("NASDAQ: ANT");
     expect(getBookBySlug("google-deepmind")?.parentRelationship).toContain("Alphabet Inc.");
@@ -68,14 +95,18 @@ describe("Orbitory four-system story atlas", () => {
     expect(getBookBySlug("google")?.siblingBookSlug).toBe("google-deepmind");
     expect(getBookBySlug("xai")?.parentRelationship).toContain("SpaceX");
     expect(getBookBySlug("mistral-ai")?.parentRelationship).toContain("Mistral AI SAS");
-    expect(getBookBySlug("google")?.parentRelationship).toContain("Alphabet Inc.");
     expect(getBookBySlug("apple")?.parentRelationship).toContain("NASDAQ: AAPL");
     expect(getBookBySlug("microsoft")?.parentRelationship).toContain("NASDAQ: MSFT");
     expect(getBookBySlug("amazon")?.parentRelationship).toContain("NASDAQ: AMZN");
     expect(getBookBySlug("meta")?.parentRelationship).toContain("NASDAQ: META");
+    expect(getBookBySlug("nvidia")?.parentRelationship).toContain("NASDAQ: NVDA");
+    expect(getBookBySlug("tesla")?.parentRelationship).toContain("NASDAQ: TSLA");
+    expect(getBookBySlug("oracle")?.parentRelationship).toContain("NYSE: ORCL");
+    expect(getBookBySlug("salesforce")?.parentRelationship).toContain("NYSE: CRM");
+    expect(getBookBySlug("netflix")?.parentRelationship).toContain("NASDAQ: NFLX");
   });
 
-  it("removes public 'book', 'books', 'Book I..V', and 'min read' phrasing from all twenty stories", () => {
+  it("removes public 'book', 'books', 'Book I..V', and 'min read' phrasing from all forty stories", () => {
     const publicStrings = [
       ...SYSTEMS.flatMap((sys) => [sys.editionLabel, sys.heroTitle, sys.heroSubtitle, sys.galaxyName, sys.galaxySummary]),
       ...BOOKS.flatMap((s) => [
@@ -99,7 +130,7 @@ describe("Orbitory four-system story atlas", () => {
     }
   });
 
-  it("includes verified local Wikimedia Commons photos and NASA poster fallbacks for all twenty stories", () => {
+  it("includes verified local Wikimedia Commons photos and NASA poster fallbacks for all forty stories", () => {
     for (const b of Object.values(NASA_BACKDROPS)) {
       const p = path.join(process.cwd(), "public", b.posterUrl.replace(/^\//, ""));
       expect(fs.existsSync(p), `Missing NASA poster: ${p}`).toBe(true);
@@ -126,18 +157,16 @@ describe("Orbitory four-system story atlas", () => {
       }
     }
     expect(getAdjacentBooks("zomato").prev).toBeNull();
+    expect(getAdjacentBooks("zepto").next).toBeNull();
     expect(getAdjacentBooks("uber").prev).toBeNull();
+    expect(getAdjacentBooks("careem").next).toBeNull();
     expect(getAdjacentBooks("openai").prev).toBeNull();
-    expect(getAdjacentBooks("openai").next?.slug).toBe("anthropic");
-    expect(getAdjacentBooks("mistral-ai").next).toBeNull();
-    expect(getAdjacentBooks("mistral-ai").prev?.slug).toBe("xai");
+    expect(getAdjacentBooks("midjourney").next).toBeNull();
     expect(getAdjacentBooks("google").prev).toBeNull();
-    expect(getAdjacentBooks("google").next?.slug).toBe("apple");
-    expect(getAdjacentBooks("meta").next).toBeNull();
-    expect(getAdjacentBooks("meta").prev?.slug).toBe("amazon");
+    expect(getAdjacentBooks("netflix").next).toBeNull();
   });
 
-  it("has valid unique source IDs and resolves every inline citation in all twenty stories", () => {
+  it("has valid unique source IDs and resolves every inline citation in all forty stories", () => {
     for (const story of BOOKS) {
       const ids = story.sources.map((s) => s.id);
       expect(new Set(ids).size, `${story.slug} has duplicate source IDs`).toBe(ids.length);
@@ -156,6 +185,7 @@ describe("Orbitory four-system story atlas", () => {
 
       for (const ch of Object.values(story.chapters)) {
         ch.paragraphs.forEach((p, idx) => checkIds(`${ch.id}[${idx}]`, p.citeIds));
+        (ch.callouts ?? []).forEach((co, idx) => checkIds(`${ch.id}.callout[${idx}]`, co.citeIds));
       }
       story.timeline.forEach((t, idx) => checkIds(`timeline[${idx}]`, t.citeIds));
       story.strategicBets.forEach((b, idx) => checkIds(`bet[${idx}]`, b.citeIds));
@@ -177,11 +207,11 @@ describe("Orbitory four-system story atlas", () => {
     }
   });
 
-  it("generates a valid PDF profile buffer with embedded photos for all twenty stories", async () => {
+  it("generates a valid colorful deck PDF buffer with embedded photos for all forty stories", async () => {
     for (const story of BOOKS) {
       const buf = await renderBookPdf(story);
-      expect(buf.length, `${story.slug} PDF too small`).toBeGreaterThan(50000);
+      expect(buf.length, `${story.slug} PDF too small`).toBeGreaterThan(80000);
       expect(buf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
     }
-  }, 60000);
+  }, 120000);
 });

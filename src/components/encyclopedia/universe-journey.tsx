@@ -346,7 +346,7 @@ export function UniverseJourney() {
           className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-6 pt-20 pb-36 text-center"
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-amber-200/95">
-            01 / 03 &nbsp;·&nbsp; Four Solar Systems · Twenty Stories
+            01 / 03 &nbsp;·&nbsp; Four Solar Systems · Forty Stories
           </p>
           <h1 className="font-display mt-5 max-w-4xl text-balance text-4xl font-semibold leading-[1.06] tracking-tight text-[#faf6ee] drop-shadow-[0_4px_30px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl">
             {FOOD_DELIVERY_SYSTEM.heroTitle}
@@ -509,7 +509,7 @@ export function UniverseJourney() {
           {/* Accessible Planet / World Dock */}
           <div className="mx-auto mt-auto w-full max-w-6xl pt-6">
             <div
-              aria-label={`Five orbiting stories in ${activeSystem.systemName}`}
+              aria-label={`Ten orbiting stories in ${activeSystem.systemName}`}
               className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5"
             >
               {activeSystem.books.map((story) => {
@@ -520,7 +520,7 @@ export function UniverseJourney() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={(e) => selectPlanet(story.slug, e.currentTarget)}
-                    className={`group flex flex-col items-start rounded-2xl border p-4 text-left backdrop-blur-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                    className={`group flex flex-col items-start rounded-2xl border p-3 text-left backdrop-blur-xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
                       isSelected
                         ? "border-amber-200/75 bg-amber-100/15 shadow-[0_0_40px_-14px_rgba(251,191,36,0.55)]"
                         : "border-white/12 bg-[#080b14]/78 hover:border-white/35 hover:bg-[#0e1322]/88"
@@ -528,7 +528,7 @@ export function UniverseJourney() {
                   >
                     <div className="flex w-full items-center justify-between gap-2">
                       <span
-                        className="h-3.5 w-3.5 rounded-full ring-4 ring-white/10 transition group-hover:scale-110"
+                        className="h-3 w-3 rounded-full ring-4 ring-white/10 transition group-hover:scale-110"
                         style={{
                           backgroundColor: story.visual.color,
                           boxShadow: `0 0 18px ${story.visual.color}`,
@@ -539,14 +539,14 @@ export function UniverseJourney() {
                         {story.editionNumber}
                       </span>
                     </div>
-                    <span className="font-display mt-3 text-lg font-semibold text-[#faf6ee]">
+                    <span className="font-display mt-2 text-base font-semibold leading-tight text-[#faf6ee]">
                       {story.name}
                     </span>
-                    <span className="mt-0.5 text-[11px] text-slate-400">
+                    <span className="mt-0.5 text-[10.5px] text-slate-400">
                       {story.visual.regionLabel} · {story.visual.foundingYear}
                     </span>
                     {story.visual.parentNote && (
-                      <span className="mt-2 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-amber-200/90">
+                      <span className="mt-1.5 max-w-full truncate rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9.5px] text-amber-200/90">
                         {story.visual.parentNote}
                       </span>
                     )}

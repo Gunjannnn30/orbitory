@@ -224,6 +224,10 @@ function SolarSystemWorld({
   const elapsedRef = useRef(0);
   const sunGlow = useMemo(() => createGlowTexture(starColor), [starColor]);
 
+  const maxOrbit = useMemo(
+    () => Math.max(...books.map((b) => b.visual.orbitRadius), 27),
+    [books],
+  );
   const targetCam = useMemo(() => new THREE.Vector3(0, 26, 56), []);
   const targetLook = useMemo(() => new THREE.Vector3(0, 0, 0), []);
 
@@ -237,7 +241,7 @@ function SolarSystemWorld({
         const pos = getPlanetPos(book, elapsedRef.current, reducedMotion);
         targetLook.copy(pos);
         const offsetDir = pos.clone().normalize();
-        targetCam.copy(pos).addScaledVector(offsetDir, 7.5).add(new THREE.Vector3(0, 3.6, 5.5));
+        targetCam.copy(pos).addScaledVector(offsetDir, 7.8).add(new THREE.Vector3(0, 3.8, 5.8));
       }
     } else if (stage === "universe") {
       targetLook.set(0, 0, 0);
@@ -247,7 +251,7 @@ function SolarSystemWorld({
       targetCam.set(0, 42, 46);
     } else {
       targetLook.set(0, 0, 0);
-      targetCam.set(0, 21, 44);
+      targetCam.set(0, maxOrbit * 0.62, maxOrbit * 1.42);
     }
 
     const lerpFactor = reducedMotion ? 1 : 1 - Math.exp(-3.4 * dt);
@@ -261,7 +265,7 @@ function SolarSystemWorld({
   return (
     <>
       <ambientLight intensity={0.48} />
-      <pointLight position={[0, 0, 0]} intensity={140} distance={90} decay={1.7} color={starCoreColor} />
+      <pointLight position={[0, 0, 0]} intensity={180} distance={160} decay={1.6} color={starCoreColor} />
       <directionalLight position={[18, 28, 24]} intensity={0.55} color="#cbd5e1" />
 
       <Stars radius={160} depth={80} count={2800} factor={3.2} saturation={0.18} fade speed={reducedMotion ? 0 : 0.35} />
@@ -311,7 +315,7 @@ function SolarSystemWorld({
         enableZoom={stage === "solar" && !selectedSlug}
         enableRotate={stage === "solar" && !selectedSlug}
         minDistance={14}
-        maxDistance={72}
+        maxDistance={125}
         dampingFactor={0.07}
       />
     </>

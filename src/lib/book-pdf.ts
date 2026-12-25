@@ -42,7 +42,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
         bufferPages: true,
         info: {
           Title: `Orbitory — ${book.name} (${book.editionNumber})`,
-          Author: "Orbitory",
+          Author: "Orbitory Business Story Encyclopedia",
           Subject: book.subtitle,
           Creator: "Orbitory",
         },
@@ -85,7 +85,7 @@ export function renderBookPdf(book: CompanyBook): Promise<Buffer> {
       }
       doc.restore();
 
-      doc.fillColor("#fde68a").font("Helvetica-Bold").fontSize(10).text("ORBITORY  |  COMPANY STORY DOSSIER", MARGIN, 78, {
+      doc.fillColor("#fde68a").font("Helvetica-Bold").fontSize(10).text("ORBITORY  |  BUSINESS STORY ENCYCLOPEDIA", MARGIN, 78, {
         characterSpacing: 1.5,
       });
       doc.fillColor("#94a3b8").font("Helvetica").fontSize(10).text(pdfSafe(`Edition One  |  Food Delivery & Local Commerce  |  ${book.editionNumber}`), MARGIN, 98);

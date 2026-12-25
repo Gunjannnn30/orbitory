@@ -8,10 +8,10 @@ import { deliverooBook } from "./deliveroo";
 /**
  * Edition One Registry
  *
- * To add a sixth company story:
+ * To add a sixth company book:
  *   1. Create `src/content/books/<slug>.ts` exporting a `CompanyBook`.
  *   2. Import it here and append it to `BOOKS`.
- * The five-world map, story reader routes, and PDF generator pick it up automatically.
+ * Both the solar system map, book reader routes, and PDF generator pick it up automatically.
  */
 export const BOOKS: CompanyBook[] = [
   zomatoBook,
@@ -23,16 +23,16 @@ export const BOOKS: CompanyBook[] = [
 
 export const EDITION_ONE: SolarSystemEdition = {
   id: "food-delivery-local-commerce",
-  editionLabel: "Edition One · Five Stories",
+  editionLabel: "Edition One · Five Complete Books",
   galaxyName: "Food Delivery & Local Commerce",
   galaxySummary:
-    "Five three-sided marketplaces turning local kitchens, couriers, and 10-minute dark stores into global platforms.",
-  systemName: "Food Delivery & Local Commerce",
+    "How on-demand apps coordinate hungry customers, neighborhood restaurants, and independent couriers — turning low-margin physical deliveries into billion-dollar global ecosystems and 10-minute dark stores.",
+  systemName: "The Local Delivery System",
   systemSummary:
-    "Five orbiting company worlds: Zomato (Eternal), Swiggy, DoorDash, Uber Eats, and Deliveroo.",
-  heroTitle: "Inside the companies reshaping everyday life.",
+    "Five orbiting company books — two Indian public giants (Zomato/Eternal and Swiggy), one North American leader that absorbed Wolt and Deliveroo (DoorDash), a global delivery segment inside Uber (Uber Eats), and London's acquired pioneer (Deliveroo).",
+  heroTitle: "A universe of company stories, told as books.",
   heroSubtitle:
-    "Source-linked stories of how real businesses grew, earned money, and stumbled — starting with five worlds in Food Delivery & Local Commerce.",
+    "Deeply sourced, plain-language biographies of how real businesses work, earn money, and stumble — beginning with five complete books in Food Delivery & Local Commerce.",
   books: BOOKS,
 };
 

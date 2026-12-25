@@ -3,7 +3,7 @@ import type { CompanyBook } from "../types";
 export const uberEatsBook: CompanyBook = {
   slug: "uber-eats",
   name: "Uber Eats",
-  editionNumber: "Story 04",
+  editionNumber: "Book IV",
   subtitle: "How a Santa Monica lunch experiment grew into Uber's $100B+ run-rate delivery pillar",
   parentRelationship:
     "Product and operating segment ('Delivery') inside Uber Technologies, Inc. (NYSE: UBER) — NOT a separate standalone public company. Uber reports Uber Eats alongside grocery/convenience delivery inside its Delivery segment.",

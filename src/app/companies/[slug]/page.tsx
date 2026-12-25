@@ -8,7 +8,7 @@ export default async function OldCompanyRedirect({
   const { slug } = await params;
   const valid = new Set(["zomato", "swiggy", "doordash", "uber-eats", "deliveroo"]);
   if (valid.has(slug)) {
-    redirect(`/stories/${slug}`);
+    redirect(`/books/${slug}`);
   }
   redirect("/?stage=solar");
 }

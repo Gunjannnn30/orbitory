@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  Compass,
+  BookOpen,
   Download,
   ExternalLink,
   List,
@@ -146,7 +146,7 @@ export function BookReader({
         />
       </div>
 
-      {/* Story Cover Hero */}
+      {/* Book Cover Hero */}
       <header className="relative overflow-hidden border-b border-white/10">
         <div
           aria-hidden="true"
@@ -161,7 +161,7 @@ export function BookReader({
             className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:bg-white/10"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-            Back to Five Worlds
+            Back to Solar System
           </Link>
 
           <div className="mt-8 grid items-end gap-10 lg:grid-cols-[1fr_320px]">
@@ -206,7 +206,7 @@ export function BookReader({
                   <dd className="mt-0.5 text-slate-100">{book.currentStatus}</dd>
                 </div>
                 <div className="flex items-center justify-between border-t border-white/10 pt-3 text-slate-300">
-                  <span>12 chapters</span>
+                  <span>{book.readingTimeMinutes} min read</span>
                   <span>{book.sources.length} cited sources</span>
                 </div>
                 <p className="text-[11px] text-slate-400">
@@ -222,8 +222,8 @@ export function BookReader({
       <div className="sticky top-[66px] z-20 border-b border-white/10 bg-[#06080f]/95 backdrop-blur-xl lg:hidden">
         <div className="flex items-center justify-between px-5 py-2.5">
           <span className="inline-flex items-center gap-2 text-xs text-slate-300">
-            <Compass className="h-3.5 w-3.5 text-amber-200" aria-hidden />
-            {book.name} · {Math.round(progress)}%
+            <BookOpen className="h-3.5 w-3.5 text-amber-200" aria-hidden />
+            {book.name} · {Math.round(progress)}% read
           </span>
           <button
             type="button"
@@ -237,7 +237,7 @@ export function BookReader({
         </div>
         {tocOpen && (
           <nav
-            aria-label="Story contents"
+            aria-label="Book contents"
             className="max-h-[65dvh] overflow-y-auto border-t border-white/10 bg-[#0b0f1c] px-5 py-4 shadow-2xl"
           >
             <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -261,9 +261,9 @@ export function BookReader({
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[220px_1fr]">
         {/* Desktop Sticky Contents */}
         <aside className="hidden lg:block">
-          <nav aria-label="Story contents" className="sticky top-24 space-y-1">
+          <nav aria-label="Book table of contents" className="sticky top-24 space-y-1">
             <p className="mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-              Story Contents
+              Table of Contents
             </p>
             {TOC_ITEMS.map((item) => (
               <a
@@ -539,7 +539,7 @@ export function BookReader({
               Source ledger
             </h2>
             <p className="mt-3 max-w-[68ch] text-sm text-slate-300">
-              Every factual figure and historical milestone in this story links back to the numbered entries below.
+              Every factual figure and historical milestone in this book links back to the numbered entries below.
             </p>
             <ol className="mt-6 space-y-3">
               {book.sources.map((src, idx) => (
@@ -586,54 +586,42 @@ export function BookReader({
                     <strong className="text-slate-200">{cr.asset}</strong> — {cr.creator} ({cr.license}). {cr.note}
                   </li>
                 ))}
-                <li>
-                  <strong className="text-slate-200">Universe entry background video &amp; poster</strong> — NASA Scientific Visualization Studio,{" "}
-                  <a
-                    href="https://svs.gsfc.nasa.gov/14950"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-white/30 underline-offset-2 hover:text-amber-200"
-                  >
-                    SVS #14950: Flying Through Galaxies
-                  </a>{" "}
-                  (Public Domain, NASA Media Usage Guidelines). Artist&apos;s concept visualization created for the Nancy Grace Roman Space Telescope mission.
-                </li>
               </ul>
             </div>
           </section>
 
-          {/* FINAL CTA — ONLY AT THE VERY BOTTOM OF EACH FULL STORY */}
+          {/* FINAL CTA — ONLY AT THE VERY BOTTOM OF EACH FULL BOOK */}
           <section className="mt-8 rounded-3xl border border-amber-200/30 bg-gradient-to-br from-amber-100/10 via-[#0d111e] to-[#0a0e19] p-8 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200">
               End of {book.editionNumber}
             </p>
             <h2 className="font-display mt-2 text-3xl font-semibold text-white">
-              Take this story offline
+              Take this book offline
             </h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
-              A typeset PDF dossier of <strong>{book.name}</strong> — cover page, contents, page numbers, vector diagrams, growth chart, metrics glossary, and full bibliography.
+              A professionally typeset PDF edition of <strong>{book.name}</strong> — complete with cover page, table of contents, page numbers, vector diagrams, growth chart, metrics glossary, and full bibliography.
             </p>
             <a
-              href={`/api/stories/${book.slug}/pdf`}
+              href={`/api/books/${book.slug}/pdf`}
               className="mt-6 inline-flex items-center gap-2.5 rounded-full bg-amber-200 px-7 py-3.5 text-sm font-semibold text-[#111318] shadow-[0_0_45px_-10px_rgba(251,191,36,0.6)] transition hover:bg-amber-100"
             >
               <Download className="h-4 w-4" aria-hidden />
-              Download the full company story (PDF)
+              Download this company book as PDF
             </a>
           </section>
 
-          {/* Adjacent Story Navigation */}
+          {/* Adjacent Book Navigation */}
           <nav
-            aria-label="Adjacent company stories"
+            aria-label="Adjacent company books"
             className="mt-10 grid gap-3 border-t border-white/10 pt-8 sm:grid-cols-2"
           >
             {prevBook ? (
               <Link
-                href={`/stories/${prevBook.slug}`}
+                href={`/books/${prevBook.slug}`}
                 className="group flex flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition hover:border-white/25 hover:bg-white/[0.05]"
               >
                 <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  <ArrowLeft className="h-3 w-3" aria-hidden /> Previous story
+                  <ArrowLeft className="h-3 w-3" aria-hidden /> Previous book
                 </span>
                 <span className="font-display mt-1 text-lg font-semibold text-[#faf6ee] group-hover:text-amber-200">
                   {prevBook.name}
@@ -644,11 +632,11 @@ export function BookReader({
             )}
             {nextBook && (
               <Link
-                href={`/stories/${nextBook.slug}`}
+                href={`/books/${nextBook.slug}`}
                 className="group flex flex-col items-end rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-right transition hover:border-white/25 hover:bg-white/[0.05]"
               >
                 <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  Next story <ArrowRight className="h-3 w-3" aria-hidden />
+                  Next book <ArrowRight className="h-3 w-3" aria-hidden />
                 </span>
                 <span className="font-display mt-1 text-lg font-semibold text-[#faf6ee] group-hover:text-amber-200">
                   {nextBook.name}

@@ -17,6 +17,37 @@
 
 ---
 
+## Live Screenshots
+
+Every image below is captured directly from the live production deployment at [orbitory-omega.vercel.app](https://orbitory-omega.vercel.app) and the generated PDF dossiers.
+
+### 1. Opening Universe (`01 / 03`) & Four Solar Systems (`02 / 03`)
+| Universe Opening (`1440×900`) | Four Solar Systems Chooser (`2×2`) |
+| :---: | :---: |
+| ![Orbitory universe opening screen over NASA SVS 14950](docs/screenshots/01-universe-home.png) | ![Orbitory four solar systems 2x2 chooser](docs/screenshots/02-four-systems.png) |
+
+### 2. Interactive 10-Planet Solar System & Planet Focus (`03 / 03`)
+| Big Tech Solar System (10 3D Planets · `5×2` Dock) | Focused Planet Preview Dialog (`NVIDIA`) |
+| :---: | :---: |
+| ![Big Tech 10-planet 3D solar system over NASA SVS 4851 star map](docs/screenshots/03-solar-system-big-tech.png) | ![Focused translucent NVIDIA preview panel](docs/screenshots/04-planet-preview-nvidia.png) |
+
+### 3. Long-Form Monograph Reader & Verified Data
+| Story Cover Hero (`NVIDIA`) | 5-Year SEC Form 10-K Growth Chart (`Microsoft`) |
+| :---: | :---: |
+| ![NVIDIA monograph cover hero and metadata sidebar](docs/screenshots/05-story-reader-nvidia.png) | ![Microsoft FY22-FY26 zero-based revenue and net income chart](docs/screenshots/06-story-growth-chart.png) |
+
+### 4. Verified Photography, Mobile Layout & Colorful Deck PDFs
+| Verified Archive Photo (`Waymo` — Wikimedia Commons) | Mobile View (`390×844` Responsive Chooser) |
+| :---: | :---: |
+| ![Waymo autonomous Jaguar I-PACE with Commons attribution](docs/screenshots/07-story-waymo-photo.png) | <img src="docs/screenshots/08-mobile-four-systems.png" alt="Orbitory mobile responsive four-system chooser" width="270" /> |
+
+#### Colorful Presentation-Deck PDF Dossiers (4-System Sample)
+*Actual rendered slides from **Zomato** (cover), **Google** (contents grid), **NVIDIA** (executive snapshot & KPI delta), and **OpenAI** (dark keynote growth chart):*
+
+![Colorful PPT/Keynote-style PDF deck showcase across four Orbitory solar systems](docs/screenshots/09-pdf-deck-showcase.png)
+
+---
+
 ## Table of Contents
 
 1. [What Is Orbitory? (Plain-Language Overview)](#what-is-orbitory-plain-language-overview)
@@ -383,6 +414,8 @@ orbitory/
 │       ├── nasa-galaxies-poster.jpg      # Static fallback for NASA SVS #14950
 │       ├── nasa-starmap-poster.jpg       # Static fallback for NASA SVS #4851
 │       └── companies/<slug>/*.jpg        # Verified local Wikimedia Commons JPEGs (40 dirs)
+├── docs/
+│   └── screenshots/                      # Live production UI & PDF deck screenshots for README
 ├── prisma/
 │   ├── schema.prisma                     # 28 PostgreSQL models (preserved backend)
 │   ├── migrations/                       # Versioned SQL migrations
